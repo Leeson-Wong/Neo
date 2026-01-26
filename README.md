@@ -3,11 +3,208 @@
 
 ## 快速开始
 
+### 项目简介
+
+**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力。通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。
+
+### 核心特性
+
+- **分层架构**：清晰的 `domain`(业务层)、`infra`(基础设施层)、`pages`(表现层) 三层分离
+- **服务管理**：基于 ServiceManager 的依赖注入和生命周期管理
+- **多阶段加载**：支持 GLOBAL/BUSINESS/FEATURE/LAZY 四个预定义阶段，可自定义扩展
+- **Agent 辅助**：内置 ark-layer Skill，智能检查代码规范、生成模板
+
+### 基础使用
+
+#### 1. 引入核心模块
+
+```typescript
+// 导入核心服务管理器
+import { serviceManager } from './core/ServiceManager'
+import { GLOBAL_PHASE, BUSINESS_PHASE } from './core/DefaultPhases'
+import { Service } from './core/Service'
+```
+
+#### 2. 创建业务服务
+
+```typescript
+// src/main/ets/domain/user/UserService.ets
+import { Service } from '../../core/Service'
+
+export class UserService extends Service {
+  private users: Map<string, UserInfo> = new Map()
+
+  constructor(depServices: Service[] = []) {
+    super(depServices, 'UserService')
+  }
+
+  // 初始化阶段（同步）
+  init(): void {
+    console.log('[UserService] 初始化')
+  }
+
+  // 加载阶段（异步）
+  async load(): Promise<void> {
+    console.log('[UserService] 加载数据')
+    // 从数据库或网络加载用户数据
+  }
+
+  // 获取用户信息
+  getUserInfo(userId: string): UserInfo | undefined {
+    return this.users.get(userId)
+  }
+
+  // 清理阶段
+  unload(): void {
+    this.users.clear()
+    console.log('[UserService] 清理完成')
+  }
+}
+```
+
+#### 3. 初始化应用服务
+
+```typescript
+// entry/src/main/ets/XXXApp.ets
+import { serviceManager } from '../core/ServiceManager'
+import { GLOBAL_PHASE, BUSINESS_PHASE } from '../core/DefaultPhases'
+import { StorageService } from '../infra/storage/StorageService'
+import { UserService } from '../domain/user/UserService'
+
+export class XXXApp {
+  static async init(context: Context): Promise<void> {
+    // 1. 注册应用上下文
+    serviceManager.register(context)
+
+    // 2. 加载全局核心服务（串行等待完成）
+    serviceManager.load({
+      phase: GLOBAL_PHASE,
+      sceneList: [
+        new StorageService([])
+      ]
+    })
+
+    // 3. 加载业务服务（串行等待完成）
+    serviceManager.load({
+      phase: BUSINESS_PHASE,
+      sceneList: [
+        new UserService([
+          serviceManager.get<StorageService>('StorageService')
+        ])
+      ]
+    })
+
+    // 4. 触发登录流程
+    await serviceManager.loginCallback()
+  }
+}
+```
+
+#### 4. 在页面中使用服务
+
+```typescript
+// entry/src/main/ets/pages/Index.ets
+import { serviceManager } from '../core/ServiceManager'
+import { UserService } from '../domain/user/UserService'
+
+@Entry
+@Component
+struct Index {
+  @State message: string = 'Hello World'
+  private userService: UserService = serviceManager.get<UserService>('UserService')!
+
+  aboutToAppear(): void {
+    const userInfo = this.userService.getUserInfo('user123')
+    if (userInfo) {
+      this.message = `Welcome, ${userInfo.name}!`
+    }
+  }
+
+  build() {
+    Row() {
+      Column() {
+        Text(this.message)
+          .fontSize(24)
+          .fontWeight(FontWeight.Bold)
+      }
+      .width('100%')
+    }
+    .height('100%')
+  }
+}
+```
+
+### 使用 Agent 辅助开发
+
+ark-layer 提供了内置的 Agent Skill，帮助你快速生成符合规范的代码。
+
+#### 调用方式
+
+```
+/ark-layer
+```
+
+#### 常用场景
+
+**1. 检查 Service 是否符合规范**
+```
+/ark-layer 检查 UserService 是否符合规范
+```
+
+**2. 创建新的 Service**
+```
+/ark-layer 创建一个 UserProfileService，依赖 StorageService
+```
+
+**3. 验证分层架构**
+```
+/ark-layer 检查项目是否符合分层规范
+```
+
+**4. 检测循环依赖**
+```
+/ark-layer 检查项目中是否存在循环依赖
+```
+
+**5. 生成完整示例**
+```
+/ark-layer 生成一个完整的订单管理 Service 示例
+```
+
+### 项目结构建议
+
+```
+entry/src/main/ets/
+├── XXXApp.ets          # 应用层服务编排
+├── core/                   # ark-layer 核心模块
+│   ├── Service.ets
+│   ├── ServiceManager.ets
+│   ├── DefaultPhases.ets
+│   └── ...
+├── infra/                  # 基础设施层
+│   ├── storage/           # 数据存储
+│   ├── network/           # 网络请求
+│   └── audio/             # 音频播放
+├── domain/                 # 业务领域层
+│   ├── user/              # 用户模块
+│   ├── focus/             # 专注模块
+│   └── achievement/       # 成就模块
+└── pages/                  # 表现层
+    ├── Index.ets
+    └── ...
+```
+
+### 进阶学习
+
+- **多阶段加载系统**：查看下方[多阶段加载系统使用指南](#多阶段加载系统使用指南)
+- **完整架构规范**：参考 [Agent.md](./Agent.md) 了解详细的架构设计原则
+- **最佳实践**：使用 `/ark-layer` Agent 获取实时的代码规范检查和建议
+
 ## 多阶段加载系统使用指南
 
 ### 概述
 
-ServiceManager 已从硬编码的两阶段加载(GLOBAL/BUSINESS)升级为可配置的多阶段加载系统,支持:
+本方案基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)开发，ServiceManager 已从硬编码的两阶段加载(GLOBAL/BUSINESS)升级为可配置的多阶段加载系统,支持:
 - 灵活定义多个加载阶段
 - 每个阶段可配置是否等待完成(串行/并行)
 - 节点间依赖关系自动解析和等待
@@ -249,7 +446,7 @@ class UserService extends Service {
 ### 完整示例
 
 ```typescript
-// entry/src/main/ets/AppService.ets
+// entry/src/main/ets/XXXApp.ets
 import { serviceManager } from './infra/baseservice/ServiceManager'
 import { GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE, createPhase } from './infra/baseservice/DefaultPhases'
 import { ConfigService } from './services/ConfigService'
@@ -257,7 +454,7 @@ import { DatabaseService } from './services/DatabaseService'
 import { UserService } from './services/UserService'
 import { AnalyticsService } from './services/AnalyticsService'
 
-export class AppService {
+export class XXXApp {
   static async init(context: Context) {
     // 1. 注册上下文
     serviceManager.register(context)
