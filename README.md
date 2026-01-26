@@ -5,11 +5,12 @@
 
 ### 项目简介
 
-**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力，基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)指导开发。通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。
+**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力，基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)指导开发。
+通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。除整体、局部结构外，其他部分不做约束根据实际业务细节调整。
 
 ### 核心特性
 
-- **分层架构**：清晰的 `domain`(业务层)、`infra`(基础设施层)、`pages`(表现层) 三层分离
+- **分层架构**：清晰的 `domain`(业务层)、`infra`(基础设施层)、`pages`(视图层) 三层分离
 - **服务管理**：基于 ServiceManager 的依赖注入和生命周期管理
 - **多阶段加载**：支持 GLOBAL/BUSINESS/FEATURE/LAZY 四个预定义阶段，可自定义扩展
 - **Agent 辅助**：内置 ark-layer Skill，智能检查代码规范、生成模板
@@ -189,7 +190,7 @@ entry/src/main/ets/
 │   ├── user/              # 用户模块
 │   ├── focus/             # 专注模块
 │   └── achievement/       # 成就模块
-└── pages/                  # 表现层
+└── pages/                  # 视图层
     ├── Index.ets
     └── ...
 ```

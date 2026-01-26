@@ -8,7 +8,7 @@
 ## 2. 目录层级规范 📂
 - `src/main/ets/infra/`: 基础设施层。存放无状态、通用的工具类（如音频播放器封装、Preferences 数据库适配）。
 - `src/main/ets/domain/`: 业务领域层。按功能划分文件夹（如 `/focus`, `/achievement`），存放实现 `IService` 的业务逻辑。
-- `src/main/ets/pages/`: 表现层。仅存放 ArkUI 组件，通过 `ServiceManager` 获取数据。
+- `src/main/ets/pages/`: 视图层。仅存放 ArkUI 组件，通过 `ServiceManager` 获取数据。
 
 ## 3. Service 生命周期与依赖 🌳
 - **Service 契约**：所有服务必须继承 `Service` 抽象类，实现 `init()`、`load()` 和 `unload()`。

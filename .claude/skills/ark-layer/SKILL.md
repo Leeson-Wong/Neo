@@ -23,7 +23,7 @@ instructions: |
 
 - **infra/** - 基础设施层：框架核心 + 无状态、通用工具类
 - **domain/** - 业务领域层：按功能划分的业务逻辑（user、focus、achievement）
-- **pages/** - 表现层：仅 ArkUI 组件，通过 ServiceManager 获取数据
+- **pages/** - 视图层：仅 ArkUI 组件，通过 ServiceManager 获取数据
 
 **关于 core/ 目录**：
 - `core/` 目录包含框架核心参考实现（Service、ServiceManager、DefaultPhases）
