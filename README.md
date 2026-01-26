@@ -5,7 +5,7 @@
 
 ### 项目简介
 
-**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力。通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。
+**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力，基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)指导开发。通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。
 
 ### 核心特性
 
@@ -204,7 +204,7 @@ entry/src/main/ets/
 
 ### 概述
 
-本方案基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)开发，ServiceManager 已从硬编码的两阶段加载(GLOBAL/BUSINESS)升级为可配置的多阶段加载系统,支持:
+ServiceManager 已从[原文章方案](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)硬编码的两阶段加载(GLOBAL/BUSINESS)升级为可配置的多阶段加载系统,支持:
 - 灵活定义多个加载阶段
 - 每个阶段可配置是否等待完成(串行/并行)
 - 节点间依赖关系自动解析和等待
