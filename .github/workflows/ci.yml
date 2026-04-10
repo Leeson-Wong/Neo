@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check ArkTS syntax
+        run: |
+          echo "Checking .ets files for basic syntax issues..."
+          find . -name "*.ets" -not -path "./.idea/*" | while read f; do
+            # Check for balanced braces
+            open=$(grep -o '{' "$f" | wc -l)
+            close=$(grep -o '}' "$f" | wc -l)
+            if [ "$open" -ne "$close" ]; then
+              echo "ERROR: Unbalanced braces in $f"
+              exit 1
+            fi
+          done
+          echo "Syntax check passed"
+
+      - name: Check exports in Index.ets
+        run: |
+          echo "Verifying all exports reference existing files..."
+          grep -oP 'from "\./(.+?)"' Index.ets | sed 's/from "\.\///;s/"//' | while read ref; do
+            dir=$(dirname "$ref")
+            file=$(basename "$ref")
+            if [ ! -f "${dir}/${file}.ets" ] && [ ! -f "${dir}/${file}/Index.ets" ]; then
+              echo "WARNING: Export references missing file: ${dir}/${file}.ets"
+            fi
+          done
+          echo "Export check complete"
+
+      - name: Lint — check file structure
+        run: |
+          echo "Verifying directory structure..."
+          test -f Index.ets || { echo "Missing Index.ets"; exit 1; }
+          test -f oh-package.json5 || { echo "Missing oh-package.json5"; exit 1; }
+          echo "Structure check passed"
+
+      - name: Count modules
+        run: |
+          echo "=== Module inventory ==="
+          echo "Core modules: $(find core -name '*.ets' | wc -l)"
+          echo "Infra modules: $(find infra -name '*.ets' | wc -l)"
+          echo "Theme modules: $(find theme -name '*.ets' | wc -l)"
+          echo "Examples: $(find examples -name '*.ets' | wc -l)"
+          echo "Total .ets files: $(find . -name '*.ets' -not -path './.idea/*' | wc -l)"
+          echo "Total lines: $(find . -name '*.ets' -not -path './.idea/*' -exec cat {} + | wc -l)"

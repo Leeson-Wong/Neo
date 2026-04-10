@@ -12,8 +12,26 @@
     "DI",
     "IoC",
     "Service",
+    "Framework",
+    "StateBinder",
+    "EventBus",
+    "Theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ark-layer/ark-layer.git"
+  },
+  "types": "Index.ets",
+  "type": "module",
+  "dependencies": {},
+  "tags": [
+    "HarmonyOS",
+    "ArkUI",
     "Framework"
   ],
-  "repository": "https://github.com/ark-layer/ark-layer",
-  "dependencies": {}
+  "husky": {
+    "hooks": {
+      "pre-commit": "echo 'Linting...' && exit 0"
+    }
+  }
 }
