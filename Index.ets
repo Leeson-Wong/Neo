@@ -92,6 +92,61 @@ export { TestHarness, MockServiceManager, MockContext } from "./infra/test/TestH
 export { SerializationService, TypeSerializer } from "./infra/serialization/SerializationService"
 
 // ========================
+// Infra — Navigation
+// ========================
+export { NavigationService } from "./infra/navigation/NavigationService"
+
+// ========================
+// Infra — Permission
+// ========================
+export { PermissionService } from "./infra/permission/PermissionService"
+
+// ========================
+// Infra — Storage
+// ========================
+export { StorageService } from "./infra/storage/StorageService"
+
+// ========================
+// Infra — Localization
+// ========================
+export { LocalizationService } from "./infra/localization/LocalizationService"
+
+// ========================
+// Infra — Notification
+// ========================
+export { NotificationService } from "./infra/notification/NotificationService"
+
+// ========================
+// Infra — Analytics
+// ========================
+export { AnalyticsService, consoleAnalyticsBackend } from "./infra/analytics/AnalyticsService"
+export type { AnalyticsBackend, AnalyticsEvent } from "./infra/analytics/AnalyticsService"
+
+// ========================
+// Infra — Lifecycle
+// ========================
+export { LifecycleService } from "./infra/lifecycle/LifecycleService"
+
+// ========================
+// Infra — Retry
+// ========================
+export { RetryPolicy, CircuitState } from "./infra/retry/RetryPolicy"
+export type { RetryConfig } from "./infra/retry/RetryPolicy"
+
+// ========================
+// Infra — Coroutine
+// ========================
+export { CoroutineScope } from "./infra/coroutine/CoroutineScope"
+
+// ========================
+// Infra — Data (additional)
+// ========================
+export { NetworkRepository } from "./infra/data/NetworkRepository"
+export type { NetworkConfig } from "./infra/data/NetworkRepository"
+export { CompositeRepository } from "./infra/data/CompositeRepository"
+export type { CompositeConfig } from "./infra/data/CompositeRepository"
+
+// ========================
 // Theme
 // ========================
 export { ThemeTokens, ColorTokens, TypographyTokens, SpacingTokens, RadiusTokens, TextStyle, defaultLightTheme, defaultDarkTheme } from "./theme/Theme"
