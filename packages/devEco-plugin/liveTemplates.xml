@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ark-layer Live Templates for DevEco Studio
+
+  安装: 将此文件放入 DevEco Studio templates 目录
+  ~/.config/JetBrains/DevEcoStudio/templates/ark-layer.xml
+
+  或通过 Settings → Editor → Live Templates → Import 导入
+-->
+<templateSet group="ark-layer">
+
+  <!-- Service 模板 -->
+  <template name="ark-service" value="export class $CLASS$Service extends Service {&#10;  private log = new LogService('$CLASS$Service')&#10;&#10;  constructor(services: Service[]) {&#10;    super(services)&#10;  }&#10;&#10;  init() {&#10;    this.log.info('Initialized')&#10;  }&#10;&#10;  async load(): Promise&lt;boolean&gt; {&#10;    this.log.info('Loading...')&#10;    return true&#10;  }&#10;&#10;  async unload(): Promise&lt;boolean&gt; {&#10;    return true&#10;  }&#10;}" description="Create a new ark-layer Service" toReformat="true" toShortenFQNames="true">
+    <variable name="CLASS" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- StateBinder Observable -->
+  <template name="ark-observable" value="private $NAME$Obs = new StateBinder.Observable&lt;$TYPE$&gt;($DEFAULT$)&#10;&#10;get$NAME$Observable() { return this.$NAME$Obs }" description="Add StateBinder Observable to Service" toReformat="true">
+    <variable name="NAME" expression="" defaultValue="&quot;data&quot;" alwaysStopAt="true" />
+    <variable name="TYPE" expression="" defaultValue="&quot;string&quot;" alwaysStopAt="true" />
+    <variable name="DEFAULT" expression="" defaultValue="&quot;''&quot;" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- StateBinder bind -->
+  <template name="ark-bind" value="StateBinder.bind($SERVICE$.get$NAME$Observable(), this, '$STATE$')" description="Bind Service Observable to @State" toReformat="true">
+    <variable name="SERVICE" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="STATE" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- Module 声明 -->
+  <template name="ark-module" value="const $NAME$Module = new ArkLayerModule('$NAME$', [&#10;  { tag: '$TAG$', phase: $PHASE$_PHASE, factory: () => new $SERVICE$([]) },&#10;])" description="Create ArkLayerModule declaration" toReformat="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="TAG" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="PHASE" expression="" defaultValue="&quot;BUSINESS&quot;" alwaysStopAt="true" />
+    <variable name="SERVICE" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- Scope 绑定 -->
+  <template name="ark-scope" value="const scope = scopeManager.createScope('$PAGE$')&#10;scope.bindTo(this)" description="Create and bind page Scope" toReformat="true">
+    <variable name="PAGE" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- EventBus 订阅 -->
+  <template name="ark-event-on" value="eventBus.on('$EVENT$', (payload) => {&#10;  $END$&#10;})" description="Subscribe to EventBus event" toReformat="true">
+    <variable name="EVENT" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- EventBus 发布 -->
+  <template name="ark-event-emit" value="eventBus.emit('$EVENT$', $PAYLOAD$ as Object)" description="Emit EventBus event" toReformat="true">
+    <variable name="EVENT" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="PAYLOAD" expression="" defaultValue="&quot;{}&quot;" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+  <!-- PreferenceRepository -->
+  <template name="ark-repo-pref" value="const $NAME$Repo = new PreferenceRepository&lt;$TYPE$&gt;('$STORE$', context)" description="Create PreferenceRepository" toReformat="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="TYPE" expression="" defaultValue="" alwaysStopAt="true" />
+    <variable name="STORE" expression="" defaultValue="" alwaysStopAt="true" />
+    <context><option name="ArkTS" value="true" /></context>
+  </template>
+
+</templateSet>

@@ -1,0 +1,10 @@
+{
+  "name": "create-ark-layer-app",
+  "version": "0.3.0",
+  "description": "Scaffold a new HarmonyOS app with ark-layer framework",
+  "bin": {
+    "create-ark-layer-app": "index.js"
+  },
+  "keywords": ["harmonyos", "ark-layer", "scaffold", "cli"],
+  "license": "MIT"
+}
