@@ -1,0 +1,19 @@
+{
+  "name": "ark-layer",
+  "version": "0.3.0",
+  "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",
+  "main": "Index.ets",
+  "author": "ark-layer",
+  "license": "MIT",
+  "keywords": [
+    "HarmonyOS",
+    "ArkUI",
+    "ArkTS",
+    "DI",
+    "IoC",
+    "Service",
+    "Framework"
+  ],
+  "repository": "https://github.com/ark-layer/ark-layer",
+  "dependencies": {}
+}

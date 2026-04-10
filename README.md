@@ -1,530 +1,346 @@
 # ark-layer
-基于一种通用中小型基于ArkTS的鸿蒙应用开发框架的架构约束
+
+**鸿蒙生态的 Koin + Spring 精华** — 轻量 DI 框架 + 实用生态模块
+
+基于 ArkTS 的鸿蒙应用开发框架，提供 IoC/DI、模块化、响应式状态绑定、数据访问、配置管理、事件总线等开箱即用的能力。
+
+## 核心特性
+
+| 特性 | 对标 | 说明 |
+|------|------|------|
+| ServiceManager + Service | Spring IoC | DI 容器 + 多阶段加载 + 依赖解析 |
+| ArkLayerModule | Koin Module | Koin 式可组合模块，`moduleA + moduleB` |
+| Scope | Koin Scope | 页面级作用域，绑定 aboutToAppear/aboutDisappear |
+| StateBinder | 鸿蒙独有 | Service 数据 → ArkUI @State 响应式桥 |
+| DataRepository | Spring Repository | Preferences / RDB / 内存 统一 CRUD |
+| ConfigService | Spring @Value | rawfile JSON 加载 + 点号路径访问 |
+| ProfileManager | Spring Profiles | 多环境 dev/staging/prod 切换 |
+| EventBus | Spring ApplicationEvent | 发布/订阅事件总线 |
+| CacheService | Spring @Cacheable | 内存 LRU + TTL 缓存 |
+| SchedulerService | Spring @Scheduled | 定时任务调度 |
+| InterceptorChain | Spring AOP | 轻量拦截器链（日志/性能/错误） |
+| ThemeManager | — | Design Token + 暗色模式 + 主题切换 |
+| ValidationService | Spring Validator | 数据校验框架 |
+| ConverterService | Spring ConversionService | 类型转换 |
+| SerializationService | — | 统一序列化（支持 Date/Set/Map） |
+| TestHarness | Spring TestContext | 测试工具集 |
 
 ## 快速开始
 
-### 项目简介
+### 1. 安装
 
-**ark-layer** 是一个基于 ArkTS 的轻量级鸿蒙应用开发框架，提供结构化的分层架构和服务管理能力，基于[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)指导开发。
-通过控制反转(IoC)和多阶段加载机制，帮助开发者构建可维护、可扩展的鸿蒙应用。除整体、局部结构外，其他部分不做约束根据实际业务细节调整。
-
-### 核心特性
-
-- **分层架构**：清晰的 `domain`(业务层)、`infra`(基础设施层)、`pages`(视图层) 三层分离
-- **服务管理**：基于 ServiceManager 的依赖注入和生命周期管理
-- **多阶段加载**：支持 GLOBAL/BUSINESS/FEATURE/LAZY 四个预定义阶段，可自定义扩展
-- **Agent 辅助**：内置 ark-layer Skill，智能检查代码规范、生成模板
-
-### 基础使用
-
-#### 1. 引入核心模块
-
-```typescript
-// 导入核心服务管理器
-import { serviceManager } from './core/ServiceManager'
-import { GLOBAL_PHASE, BUSINESS_PHASE } from './core/DefaultPhases'
-import { Service } from './core/Service'
+```bash
+ohpm install ark-layer
 ```
 
-#### 2. 创建业务服务
+### 2. 定义 Service
 
 ```typescript
-// src/main/ets/domain/user/UserService.ets
-import { Service } from '../../core/Service'
+import { Service } from 'ark-layer'
 
-export class UserService extends Service {
+class UserService extends Service {
   private users: Map<string, UserInfo> = new Map()
 
-  constructor(depServices: Service[] = []) {
-    super(depServices, 'UserService')
+  constructor(services: Service[]) {
+    super(services)
   }
 
-  // 初始化阶段（同步）
-  init(): void {
-    console.log('[UserService] 初始化')
+  init() {
+    console.info('[UserService] initialized')
   }
 
-  // 加载阶段（异步）
-  async load(): Promise<void> {
-    console.log('[UserService] 加载数据')
-    // 从数据库或网络加载用户数据
+  async load(): Promise<boolean> {
+    // 加载数据
+    return true
   }
 
-  // 获取用户信息
-  getUserInfo(userId: string): UserInfo | undefined {
-    return this.users.get(userId)
-  }
-
-  // 清理阶段
-  unload(): void {
+  async unload(): Promise<boolean> {
     this.users.clear()
-    console.log('[UserService] 清理完成')
+    return true
   }
 }
 ```
 
-#### 3. 初始化应用服务
+### 3. 使用 Module 声明依赖
 
 ```typescript
-// entry/src/main/ets/XXXApp.ets
-import { serviceManager } from '../core/ServiceManager'
-import { GLOBAL_PHASE, BUSINESS_PHASE } from '../core/DefaultPhases'
-import { StorageService } from '../infra/storage/StorageService'
-import { UserService } from '../domain/user/UserService'
+import { ArkLayerModule, GLOBAL_PHASE, BUSINESS_PHASE } from 'ark-layer'
 
-export class XXXApp {
-  static async init(context: Context): Promise<void> {
-    // 1. 注册应用上下文
-    serviceManager.register(context)
+const networkModule = new ArkLayerModule('Network', [
+  { tag: 'ApiService', phase: GLOBAL_PHASE, factory: () => new ApiService([]) },
+  { tag: 'AuthService', phase: GLOBAL_PHASE, factory: () => new AuthService([]) },
+])
 
-    // 2. 加载全局核心服务（串行等待完成）
-    serviceManager.load({
-      phase: GLOBAL_PHASE,
-      sceneList: [
-        new StorageService([])
-      ]
-    })
+const userModule = new ArkLayerModule('User', [
+  { tag: 'UserService', phase: BUSINESS_PHASE, factory: () => new UserService([]),
+    dependencies: ['AuthService'] },
+])
 
-    // 3. 加载业务服务（串行等待完成）
-    serviceManager.load({
-      phase: BUSINESS_PHASE,
-      sceneList: [
-        new UserService([
-          serviceManager.get<StorageService>('StorageService')
-        ])
-      ]
-    })
-
-    // 4. 触发登录流程
-    await serviceManager.loginCallback()
-  }
-}
+// 模块组合
+const appModule = networkModule.merge(userModule)
 ```
 
-#### 4. 在页面中使用服务
+### 4. 启动应用
 
 ```typescript
-// entry/src/main/ets/pages/Index.ets
-import { serviceManager } from '../core/ServiceManager'
-import { UserService } from '../domain/user/UserService'
+import { serviceManager } from 'ark-layer'
+
+// 在 EntryAbility.onCreate 中:
+serviceManager.register(context)
+serviceManager.loadModule(appModule)
+await serviceManager.loginCallback()
+```
+
+### 5. 在页面中使用
+
+```typescript
+import { serviceManager, StateBinder } from 'ark-layer'
 
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World'
-  private userService: UserService = serviceManager.get<UserService>('UserService')!
+  @State userList: UserInfo[] = []
+  private unbind: (() => void) | undefined
 
-  aboutToAppear(): void {
-    const userInfo = this.userService.getUserInfo('user123')
-    if (userInfo) {
-      this.message = `Welcome, ${userInfo.name}!`
-    }
+  aboutToAppear() {
+    const userService = serviceManager.get<UserService>('UserService')!
+    // 响应式绑定：Service 数据变更自动刷新 UI
+    this.unbind = StateBinder.bind(userService.getObservable(), this, 'userList')
+  }
+
+  aboutToDisappear() {
+    this.unbind?.()  // 清理绑定
   }
 
   build() {
-    Row() {
-      Column() {
-        Text(this.message)
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-      }
-      .width('100%')
+    List() {
+      ForEach(this.userList, (user: UserInfo) => {
+        ListItem() { Text(user.name) }
+      })
     }
-    .height('100%')
   }
 }
 ```
 
-### 使用 Agent 辅助开发
+## API 文档
 
-ark-layer 提供了内置的 Agent Skill，帮助你快速生成符合规范的代码。
+### Core — DI 容器
 
-#### 调用方式
+#### ServiceManager
 
-```
-/ark-layer
-```
+| 方法 | 说明 |
+|------|------|
+| `register(context)` | 注册应用上下文 |
+| `load(scene)` | 加载场景（传统方式） |
+| `loadModule(module)` | 加载 ArkLayerModule（推荐） |
+| `loginCallback()` | 触发启动流程 |
+| `logoutCallback()` | 触发卸载流程 |
+| `get<T>(tag)` | 获取服务实例 |
+| `ready(service)` | 判断服务是否就绪 |
+| `reset()` | 重置所有状态 |
 
-#### 常用场景
-
-**1. 检查 Service 是否符合规范**
-```
-/ark-layer 检查 UserService 是否符合规范
-```
-
-**2. 创建新的 Service**
-```
-/ark-layer 创建一个 UserProfileService，依赖 StorageService
-```
-
-**3. 验证分层架构**
-```
-/ark-layer 检查项目是否符合分层规范
-```
-
-**4. 检测循环依赖**
-```
-/ark-layer 检查项目中是否存在循环依赖
-```
-
-**5. 生成完整示例**
-```
-/ark-layer 生成一个完整的订单管理 Service 示例
-```
-
-### 项目结构建议
-
-```
-entry/src/main/ets/
-├── XXXApp.ets          # 应用层服务编排
-├── core/                   # ark-layer 核心模块
-│   ├── Service.ets
-│   ├── ServiceManager.ets
-│   ├── DefaultPhases.ets
-│   └── ...
-├── infra/                  # 基础设施层
-│   ├── storage/           # 数据存储
-│   ├── network/           # 网络请求
-│   └── audio/             # 音频播放
-├── domain/                 # 业务领域层
-│   ├── user/              # 用户模块
-│   ├── focus/             # 专注模块
-│   └── achievement/       # 成就模块
-└── pages/                  # 视图层
-    ├── Index.ets
-    └── ...
-```
-
-### 进阶学习
-
-- **多阶段加载系统**：查看下方[多阶段加载系统使用指南](#多阶段加载系统使用指南)
-- **完整架构规范**：参考 [Agent.md](./Agent.md) 了解详细的架构设计原则
-- **最佳实践**：使用 `/ark-layer` Agent 获取实时的代码规范检查和建议
-
-## 多阶段加载系统使用指南
-
-### 概述
-
-ServiceManager 已从[原文章方案](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)硬编码的两阶段加载(GLOBAL/BUSINESS)升级为可配置的多阶段加载系统,支持:
-- 灵活定义多个加载阶段
-- 每个阶段可配置是否等待完成(串行/并行)
-- 节点间依赖关系自动解析和等待
-
-### 核心概念
-
-#### Phase (阶段)
-
-阶段是服务加载的逻辑分组,每个阶段包含:
-- **name**: 阶段名称(唯一标识)
-- **priority**: 优先级(数字越小越先加载)
-- **waitForComplete**: 是否等待该阶段所有节点完成
-- **description**: 阶段描述(可选)
-
-#### 预定义阶段
-
-系统提供了 4 个预定义阶段(位于 `DefaultPhases.ets`):
+#### ArkLayerModule
 
 ```typescript
-// 1. GLOBAL (优先级 10) - 全局核心服务,串行等待
-GLOBAL_PHASE
+const module = new ArkLayerModule('Name', [
+  { tag: 'Svc1', phase: GLOBAL_PHASE, factory: () => new Svc1([]) },
+  { tag: 'Svc2', phase: BUSINESS_PHASE, factory: () => new Svc2([]),
+    dependencies: ['Svc1'] },
+])
 
-// 2. BUSINESS (优先级 20) - 业务核心服务,串行等待
-BUSINESS_PHASE
-
-// 3. FEATURE (优先级 30) - 功能服务,并行触发
-FEATURE_PHASE
-
-// 4. LAZY (优先级 40) - 延迟加载服务,并行触发
-LAZY_PHASE
+module.validate()   // 校验完整性（循环依赖、缺失依赖）
+module.merge(other)  // 组合模块
+module.load()        // 加载到 ServiceManager
 ```
 
-### 使用方式
-
-#### 方式一: 使用预定义阶段
+#### Scope
 
 ```typescript
-import { serviceManager } from './infra/baseservice/ServiceManager'
-import { GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE, LAZY_PHASE } from './infra/baseservice/DefaultPhases'
-import { MyService } from './services/MyService'
+import { scopeManager } from 'ark-layer'
 
-// 场景 1: 全局核心服务(串行等待)
-serviceManager.load({
-  phase: GLOBAL_PHASE,
-  sceneList: [
-    new ConfigService([]),
-    new DatabaseService([]),
-    new NetworkService([])
-  ]
+aboutToAppear() {
+  const scope = scopeManager.createScope('SettingsPage')
+  scope.bindTo(this)  // 自动绑定页面生命周期
+}
+
+// 页面销毁时自动 close scope，unload 所有服务
+```
+
+#### StateBinder
+
+```typescript
+// Service 端
+class UserService extends Service {
+  private userObs = new StateBinder.Observable<User[]>([])
+
+  getUserObservable() { return this.userObs }
+
+  async loadUsers() {
+    const users = await fetchUsers()
+    this.userObs.setValue(users)  // 自动通知 UI
+  }
+}
+
+// 页面端
+StateBinder.bind(service.getUserObservable(), this, 'userList')
+```
+
+### Infra — 基础设施
+
+#### DataRepository
+
+```typescript
+import { PreferenceRepository, MemoryRepository } from 'ark-layer'
+
+// Preferences KV 存储
+const repo = new PreferenceRepository<User>('users', context)
+await repo.save('u1', { name: 'Alice', age: 30 })
+const user = await repo.findById('u1')
+
+// 内存存储（测试用）
+const memRepo = new MemoryRepository<User>()
+```
+
+#### ConfigService
+
+```typescript
+import { ConfigService } from 'ark-layer'
+
+const config = new ConfigService(context)
+await config.load('config.json')
+const host = config.getString('database.host', 'localhost')
+const port = config.getNumber('database.port', 3306)
+```
+
+#### EventBus
+
+```typescript
+import { eventBus } from 'ark-layer'
+
+const unsub = eventBus.on('user:login', (payload) => {
+  console.info('User logged in')
 })
 
-// 场景 2: 业务核心服务(串行等待)
-serviceManager.load({
-  phase: BUSINESS_PHASE,
-  sceneList: [
-    new UserService([]),
-    new AuthService([])
-  ]
-})
+eventBus.emit('user:login', { userId: 'u1' })
+unsub()  // 取消订阅
+```
 
-// 场景 3: 功能服务(并行触发)
-serviceManager.load({
-  phase: FEATURE_PHASE,
-  sceneList: [
-    new AnalyticsService([]),
-    new NotificationService([])
-  ]
+#### CacheService
+
+```typescript
+import { CacheService } from 'ark-layer'
+
+const cache = new CacheService(100, 300000)  // max 100 items, default TTL 5min
+cache.set('user:u1', userData, 60000)
+const user = cache.get<UserData>('user:u1')
+
+// 带自动加载
+const data = await cache.getOrLoad('expensive:key', async () => {
+  return await fetchExpensiveData()
+}, 120000)
+```
+
+#### ThemeManager
+
+```typescript
+import { themeManager } from 'ark-layer'
+
+const tokens = themeManager.current()
+// tokens.colors.primary, tokens.typography.body.fontSize, tokens.spacing.md
+
+themeManager.setDarkMode(true)    // 切换暗色
+themeManager.applyTheme('brand')  // 应用自定义主题
+```
+
+#### InterceptorChain
+
+```typescript
+import { InterceptorChain, LogInterceptor, PerfInterceptor } from 'ark-layer'
+
+const chain = new InterceptorChain([
+  new LogInterceptor(),
+  new PerfInterceptor(500),
+])
+
+const result = await chain.execute('UserService', 'load', async () => {
+  return await userService.load()
 })
 ```
 
-#### 方式二: 创建自定义阶段
+#### ValidationService
 
 ```typescript
-import { createPhase } from './infra/baseservice/DefaultPhases'
+import { ValidationService } from 'ark-layer'
 
-// 创建自定义阶段
-const CUSTOM_PHASE = createPhase({
-  name: 'CUSTOM',
-  priority: 25,           // 在 BUSINESS(20) 和 FEATURE(30) 之间
-  waitForComplete: false, // 并行触发,不等待完成
-  description: '自定义阶段'
+const validator = new ValidationService()
+validator.addRules({
+  name: { required: true, minLength: 2 },
+  email: { required: true, pattern: /^.+@.+\..+$/ },
+  age: { required: true, min: 0, max: 150 },
 })
 
-// 使用自定义阶段
-serviceManager.load({
-  phase: CUSTOM_PHASE,
-  sceneList: [
-    new MyCustomService([])
-  ]
-})
+const errors = validator.validate({ name: 'A', email: 'bad', age: -1 })
 ```
 
-#### 方式三: 混合使用预定义和自定义阶段
+## 多阶段加载
 
+ark-layer 提供 4 个预定义阶段，按优先级自动排序加载：
+
+| 阶段 | 优先级 | 策略 | 用途 |
+|------|--------|------|------|
+| GLOBAL | 10 | 串行等待 | 基础设施（配置/数据库/网络） |
+| BUSINESS | 20 | 串行等待 | 核心业务（用户/认证/订单） |
+| FEATURE | 30 | 并行触发 | 功能服务（统计/通知/推荐） |
+| LAZY | 40 | 并行触发 | 非关键服务（日志/分析） |
+
+自定义阶段：
 ```typescript
-import { GLOBAL_PHASE } from './infra/baseservice/DefaultPhases'
-import { createPhase } from './infra/baseservice/DefaultPhases'
+import { createPhase } from 'ark-layer'
 
-// 定义额外的阶段
-const CACHED_PHASE = createPhase({
-  name: 'CACHED',
-  priority: 35, // 在 FEATURE(30) 之后
+const CACHE_PHASE = createPhase({
+  name: 'CACHE',
+  priority: 25,
   waitForComplete: false,
-  description: '缓存服务,并行加载'
-})
-
-// 加载多个阶段
-serviceManager.load({
-  phase: GLOBAL_PHASE,
-  sceneList: [coreServices]
-})
-
-serviceManager.load({
-  phase: BUSINESS_PHASE,
-  sceneList: [businessServices]
-})
-
-serviceManager.load({
-  phase: CACHED_PHASE,
-  sceneList: [cacheServices]
+  description: '缓存预热'
 })
 ```
 
-### 加载行为说明
+## 项目结构
 
-#### 串行等待 (waitForComplete: true)
-
-```typescript
-const SERIAL_PHASE = createPhase({
-  name: 'SERIAL',
-  priority: 10,
-  waitForComplete: true, // 串行等待
-  description: '串行阶段'
-})
-
-// 行为:
-// 1. 触发该阶段所有服务
-// 2. 等待所有服务依赖解析
-// 3. 等待所有服务加载完成(状态变为 WORKING)
-// 4. 才会进入下一阶段
+```
+ark-layer/
+├── Index.ets                    # Barrel export
+├── oh-package.json5             # OHPM 包配置
+├── core/                        # DI 核心
+│   ├── Service.ets              #   服务基类
+│   ├── ServiceManager.ets       #   IoC 容器
+│   ├── PhaseConfig.ets          #   Phase 定义
+│   ├── DefaultPhases.ets        #   预定义阶段
+│   ├── Scene.ets                #   场景接口
+│   ├── AppPropagation.ets       #   核心接口
+│   ├── ServiceLifeCycle.ets     #   生命周期枚举
+│   ├── ArkLayerModule.ets       #   可组合模块
+│   ├── Scope.ets                #   页面级作用域
+│   ├── StateBinder.ets          #   响应式状态绑定
+│   └── Interceptor.ets          #   拦截器接口 + 链
+├── infra/                       # 基础设施
+│   ├── data/                    #   数据访问层
+│   ├── config/                  #   配置管理
+│   ├── event/                   #   事件总线
+│   ├── cache/                   #   缓存服务
+│   ├── scheduler/               #   定时任务
+│   ├── log/                     #   日志服务
+│   ├── interceptors/            #   内置拦截器
+│   ├── validation/              #   数据校验
+│   ├── converter/               #   类型转换
+│   ├── serialization/           #   序列化
+│   └── test/                    #   测试工具
+├── theme/                       # 设计系统
+│   ├── Theme.ets                #   Design Token
+│   └── ThemeManager.ets         #   主题管理
+└── examples/                    # 示例应用
 ```
 
-#### 并行触发 (waitForComplete: false)
+## License
 
-```typescript
-const PARALLEL_PHASE = createPhase({
-  name: 'PARALLEL',
-  priority: 20,
-  waitForComplete: false, // 并行触发
-  description: '并行阶段'
-})
-
-// 行为:
-// 1. 触发该阶段所有服务
-// 2. 立即进入下一阶段(不等待完成)
-// 3. 服务在后台继续加载
-```
-
-#### 依赖关系等待
-
-**重要**: 即使是并行触发,节点间的依赖关系仍会自动等待
-
-```typescript
-// 示例: UserService 依赖 AuthService
-const authSvc = new AuthService([])
-const userSvc = new UserService([authSvc])
-
-serviceManager.load({
-  phase: PARALLEL_PHASE,
-  sceneList: [authSvc, userSvc]
-})
-
-// 即使 PARALLEL_PHASE 是并行触发:
-// - userSvc 也会等待 authSvc 完成后才开始加载
-// - 这是通过 depServices 依赖声明自动实现的
-```
-
-### 最佳实践
-
-#### 1. 阶段划分建议
-
-```typescript
-// ✅ 推荐: 4 层阶段架构
-1. GLOBAL (priority: 10)   - 基础设施(配置、数据库、网络)
-2. BUSINESS (priority: 20) - 业务核心(用户、认证、订单)
-3. FEATURE (priority: 30)  - 功能服务(统计、通知、推荐)
-4. LAZY (priority: 40)     - 延迟服务(日志、分析、上报)
-```
-
-#### 2. 优先级设置建议
-
-```typescript
-// ✅ 推荐: 使用 10 的倍数,方便插入新阶段
-GLOBAL: 10
-BUSINESS: 20
-FEATURE: 30
-LAZY: 40
-
-// 如果需要插入新阶段,可以:
-CACHED: 25  // 在 BUSINESS 和 FEATURE 之间
-```
-
-#### 3. 等待策略选择
-
-```typescript
-// ✅ 推荐: 关键服务串行等待
-waitForComplete: true  // 基础设施、核心业务
-
-// ✅ 推荐: 次要服务并行触发
-waitForComplete: false // 功能服务、辅助工具
-```
-
-#### 4. 依赖声明示例
-
-```typescript
-// ✅ 推荐: 明确声明依赖
-class UserService extends Service {
-  constructor() {
-    super([
-      serviceManager.get<AuthService>('AuthService'),
-      serviceManager.get<DatabaseService>('DatabaseService')
-    ])
-  }
-}
-
-// ❌ 避免: 隐式依赖
-class UserService extends Service {
-  constructor() {
-    super([]) // 依赖关系不明确
-  }
-
-  async load() {
-    // 如果在这里直接使用其他服务,可能会导致未初始化错误
-    const user = await authService.getUser() // ❌ 危险
-  }
-}
-```
-
-### 完整示例
-
-```typescript
-// entry/src/main/ets/XXXApp.ets
-import { serviceManager } from './infra/baseservice/ServiceManager'
-import { GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE, createPhase } from './infra/baseservice/DefaultPhases'
-import { ConfigService } from './services/ConfigService'
-import { DatabaseService } from './services/DatabaseService'
-import { UserService } from './services/UserService'
-import { AnalyticsService } from './services/AnalyticsService'
-
-export class XXXApp {
-  static async init(context: Context) {
-    // 1. 注册上下文
-    serviceManager.register(context)
-
-    // 2. 加载全局核心服务(串行等待)
-    serviceManager.load({
-      phase: GLOBAL_PHASE,
-      sceneList: [
-        new ConfigService([]),
-        new DatabaseService([])
-      ]
-    })
-
-    // 3. 加载业务核心服务(串行等待)
-    serviceManager.load({
-      phase: BUSINESS_PHASE,
-      sceneList: [
-        new UserService([
-          serviceManager.get<DatabaseService>('DatabaseService')
-        ])
-      ]
-    })
-
-    // 4. 加载功能服务(并行触发)
-    serviceManager.load({
-      phase: FEATURE_PHASE,
-      sceneList: [
-        new AnalyticsService([
-          serviceManager.get<UserService>('UserService')
-        ])
-      ]
-    })
-
-    // 5. 触发登录流程(多阶段自动加载)
-    await serviceManager.loginCallback()
-  }
-}
-```
-
-### 常见问题
-
-#### Q1: 如何确定服务的加载顺序?
-
-A: 服务加载顺序由两个因素决定:
-1. **阶段优先级 (priority)**: 数字越小越先加载
-2. **节点依赖 (depServices)**: 依赖关系会自动等待
-
-#### Q2: 并行阶段的服务会不会乱序?
-
-A: 不会。即使并行触发,依赖关系仍会保证:
-- UserService 依赖 AuthService,则 UserService 会等待 AuthService 完成后才开始
-
-#### Q3: 如何调试服务加载过程?
-
-A: 查看 console 日志,ServiceManager 会输出每个阶段的加载信息:
-```typescript
-[ServiceManager] Phase [GLOBAL] loading sequentially (waiting for completion)
-[ServiceManager] Phase [BUSINESS] loading sequentially (waiting for completion)
-[ServiceManager] Phase [FEATURE] triggered in parallel (not waiting)
-```
-
-#### Q4: 如何添加新的阶段?
-
-A: 使用 `createPhase` 函数:
-```typescript
-const MY_PHASE = createPhase({
-  name: 'MY_PHASE',
-  priority: 25, // 根据需要设置
-  waitForComplete: true, // 根据需要设置
-  description: '我的阶段'
-})
-```
+MIT

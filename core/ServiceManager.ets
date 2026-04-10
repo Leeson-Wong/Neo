@@ -2,6 +2,7 @@ import { ServiceLifeCycle } from "./ServiceLifeCycle";
 import { AppPropagation } from "./AppPropagation";
 import { Scene } from "./Scene";
 import { Phase, comparePhases } from "./PhaseConfig";
+import { ArkLayerModule } from "./ArkLayerModule";
 import { BusinessError } from "@kit.BasicServicesKit";
 
 interface LifecycleWaiter {
@@ -97,6 +98,14 @@ class ServiceManager implements AppPropagation {
       this.declareDeps(item)
       phaseScene.nodes.add(item)
     })
+  }
+
+  /**
+   * 加载模块（Koin 式声明）
+   * 将 ArkLayerModule 拆分为 Scene 并逐个加载
+   */
+  public loadModule = (module: ArkLayerModule) => {
+    module.load(this.context)
   }
 
   /**
@@ -330,4 +339,5 @@ class ServiceManager implements AppPropagation {
   }
 }
 
+export { ServiceManager }
 export const serviceManager = new ServiceManager

@@ -67,7 +67,7 @@ export const LAZY_PHASE = new Phase({
 /**
  * 预定义阶段集合
  */
-export const DefaultPhases = GLOBAL_PHASE || BUSINESS_PHASE || FEATURE_PHASE || LAZY_PHASE
+export const DefaultPhases: Phase[] = [GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE, LAZY_PHASE]
 
 /**
  * 创建自定义阶段
