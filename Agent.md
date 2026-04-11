@@ -1,12 +1,12 @@
-# ark-layer 架构准则 (v0.3)
+# neo 架构准则 (v0.3)
 
 ## 1. 核心定位
 
-**ark-layer** 是鸿蒙生态的 Koin + Spring 精华 — 轻量 DI 框架 + 实用生态模块。
+**neo** 是鸿蒙生态的 Koin + Spring 精华 — 轻量 DI 框架 + 实用生态模块。
 
 核心原则：
 - **控制反转**：UI 仅负责渲染，业务逻辑在 Service 层
-- **模块化**：ArkLayerModule 可组合，模块间故障隔离
+- **模块化**：NeoModule 可组合，模块间故障隔离
 - **响应式**：StateBinder 桥接 Service 数据与 ArkUI @State
 - **零代码生成**：运行时 DI，无编译期代码生成
 
@@ -28,9 +28,9 @@ core/           → 框架核心（ServiceManager / Module / Scope / StateBinder
 - 实现 `init()` / `load()` / `unload()` 生命周期
 - 通过构造函数 `depServices` 声明依赖
 
-### 3.2 ArkLayerModule
+### 3.2 NeoModule
 ```typescript
-const module = new ArkLayerModule('Name', [
+const module = new NeoModule('Name', [
   { tag: 'Svc', phase: GLOBAL_PHASE, factory: () => new Svc([]) },
 ])
 module.validate()  // 检测循环依赖、缺失依赖
@@ -60,7 +60,7 @@ class UserService extends Service {
 StateBinder.bind(service.getUserObservable(), this, 'userList')
 ```
 
-**这是 ark-layer 的核心差异化价值**：Service 数据变更自动触发 ArkUI 刷新。
+**这是 neo 的核心差异化价值**：Service 数据变更自动触发 ArkUI 刷新。
 
 ## 5. Scope 生命周期
 

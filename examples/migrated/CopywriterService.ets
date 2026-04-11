@@ -1,13 +1,13 @@
 /**
- * 迁移示例：文案 App → ark-layer v0.3
+ * 迁移示例：文案 App → neo v0.3
  *
- * 变更点：Service → ark-layer Service, StorageService → PreferenceRepository,
+ * 变更点：Service → neo Service, StorageService → PreferenceRepository,
  *         添加 StateBinder 响应式, EventBus 通知
  */
 import {
   Service, serviceManager, StateBinder, PreferenceRepository,
-  BUSINESS_PHASE, ArkLayerModule, eventBus, LogService
-} from 'ark-layer'
+  BUSINESS_PHASE, NeoModule, eventBus, LogService
+} from 'neo'
 
 interface CopyItem {
   id: string
@@ -69,6 +69,6 @@ export class CopywriterService extends Service {
   }
 }
 
-export const copywriterModule = new ArkLayerModule('CopywriterApp', [
+export const copywriterModule = new NeoModule('CopywriterApp', [
   { tag: 'CopywriterService', phase: BUSINESS_PHASE, factory: () => new CopywriterService([]) },
 ])

@@ -1,4 +1,4 @@
-# ark-layer
+# neo
 
 **鸿蒙生态的 Koin + Spring 精华** — 轻量 DI 框架 + 实用生态模块
 
@@ -9,7 +9,7 @@
 | 特性 | 对标 | 说明 |
 |------|------|------|
 | ServiceManager + Service | Spring IoC | DI 容器 + 多阶段加载 + 依赖解析 |
-| ArkLayerModule | Koin Module | Koin 式可组合模块，`moduleA + moduleB` |
+| NeoModule | Koin Module | Koin 式可组合模块，`moduleA + moduleB` |
 | Scope | Koin Scope | 页面级作用域，绑定 aboutToAppear/aboutDisappear |
 | StateBinder | 鸿蒙独有 | Service 数据 → ArkUI @State 响应式桥 |
 | DataRepository | Spring Repository | Preferences / RDB / 内存 统一 CRUD |
@@ -30,13 +30,13 @@
 ### 1. 安装
 
 ```bash
-ohpm install ark-layer
+ohpm install neo
 ```
 
 ### 2. 定义 Service
 
 ```typescript
-import { Service } from 'ark-layer'
+import { Service } from 'neo'
 
 class UserService extends Service {
   private users: Map<string, UserInfo> = new Map()
@@ -64,14 +64,14 @@ class UserService extends Service {
 ### 3. 使用 Module 声明依赖
 
 ```typescript
-import { ArkLayerModule, GLOBAL_PHASE, BUSINESS_PHASE } from 'ark-layer'
+import { NeoModule, GLOBAL_PHASE, BUSINESS_PHASE } from 'neo'
 
-const networkModule = new ArkLayerModule('Network', [
+const networkModule = new NeoModule('Network', [
   { tag: 'ApiService', phase: GLOBAL_PHASE, factory: () => new ApiService([]) },
   { tag: 'AuthService', phase: GLOBAL_PHASE, factory: () => new AuthService([]) },
 ])
 
-const userModule = new ArkLayerModule('User', [
+const userModule = new NeoModule('User', [
   { tag: 'UserService', phase: BUSINESS_PHASE, factory: () => new UserService([]),
     dependencies: ['AuthService'] },
 ])
@@ -83,7 +83,7 @@ const appModule = networkModule.merge(userModule)
 ### 4. 启动应用
 
 ```typescript
-import { serviceManager } from 'ark-layer'
+import { serviceManager } from 'neo'
 
 // 在 EntryAbility.onCreate 中:
 serviceManager.register(context)
@@ -94,7 +94,7 @@ await serviceManager.loginCallback()
 ### 5. 在页面中使用
 
 ```typescript
-import { serviceManager, StateBinder } from 'ark-layer'
+import { serviceManager, StateBinder } from 'neo'
 
 @Entry
 @Component
@@ -132,17 +132,17 @@ struct Index {
 |------|------|
 | `register(context)` | 注册应用上下文 |
 | `load(scene)` | 加载场景（传统方式） |
-| `loadModule(module)` | 加载 ArkLayerModule（推荐） |
+| `loadModule(module)` | 加载 NeoModule（推荐） |
 | `loginCallback()` | 触发启动流程 |
 | `logoutCallback()` | 触发卸载流程 |
 | `get<T>(tag)` | 获取服务实例 |
 | `ready(service)` | 判断服务是否就绪 |
 | `reset()` | 重置所有状态 |
 
-#### ArkLayerModule
+#### NeoModule
 
 ```typescript
-const module = new ArkLayerModule('Name', [
+const module = new NeoModule('Name', [
   { tag: 'Svc1', phase: GLOBAL_PHASE, factory: () => new Svc1([]) },
   { tag: 'Svc2', phase: BUSINESS_PHASE, factory: () => new Svc2([]),
     dependencies: ['Svc1'] },
@@ -156,7 +156,7 @@ module.load()        // 加载到 ServiceManager
 #### Scope
 
 ```typescript
-import { scopeManager } from 'ark-layer'
+import { scopeManager } from 'neo'
 
 aboutToAppear() {
   const scope = scopeManager.createScope('SettingsPage')
@@ -190,7 +190,7 @@ StateBinder.bind(service.getUserObservable(), this, 'userList')
 #### DataRepository
 
 ```typescript
-import { PreferenceRepository, MemoryRepository } from 'ark-layer'
+import { PreferenceRepository, MemoryRepository } from 'neo'
 
 // Preferences KV 存储
 const repo = new PreferenceRepository<User>('users', context)
@@ -204,7 +204,7 @@ const memRepo = new MemoryRepository<User>()
 #### ConfigService
 
 ```typescript
-import { ConfigService } from 'ark-layer'
+import { ConfigService } from 'neo'
 
 const config = new ConfigService(context)
 await config.load('config.json')
@@ -215,7 +215,7 @@ const port = config.getNumber('database.port', 3306)
 #### EventBus
 
 ```typescript
-import { eventBus } from 'ark-layer'
+import { eventBus } from 'neo'
 
 const unsub = eventBus.on('user:login', (payload) => {
   console.info('User logged in')
@@ -228,7 +228,7 @@ unsub()  // 取消订阅
 #### CacheService
 
 ```typescript
-import { CacheService } from 'ark-layer'
+import { CacheService } from 'neo'
 
 const cache = new CacheService(100, 300000)  // max 100 items, default TTL 5min
 cache.set('user:u1', userData, 60000)
@@ -243,7 +243,7 @@ const data = await cache.getOrLoad('expensive:key', async () => {
 #### ThemeManager
 
 ```typescript
-import { themeManager } from 'ark-layer'
+import { themeManager } from 'neo'
 
 const tokens = themeManager.current()
 // tokens.colors.primary, tokens.typography.body.fontSize, tokens.spacing.md
@@ -255,7 +255,7 @@ themeManager.applyTheme('brand')  // 应用自定义主题
 #### InterceptorChain
 
 ```typescript
-import { InterceptorChain, LogInterceptor, PerfInterceptor } from 'ark-layer'
+import { InterceptorChain, LogInterceptor, PerfInterceptor } from 'neo'
 
 const chain = new InterceptorChain([
   new LogInterceptor(),
@@ -270,7 +270,7 @@ const result = await chain.execute('UserService', 'load', async () => {
 #### ValidationService
 
 ```typescript
-import { ValidationService } from 'ark-layer'
+import { ValidationService } from 'neo'
 
 const validator = new ValidationService()
 validator.addRules({
@@ -284,7 +284,7 @@ const errors = validator.validate({ name: 'A', email: 'bad', age: -1 })
 
 ## 多阶段加载
 
-ark-layer 提供 4 个预定义阶段，按优先级自动排序加载：
+neo 提供 4 个预定义阶段，按优先级自动排序加载：
 
 | 阶段 | 优先级 | 策略 | 用途 |
 |------|--------|------|------|
@@ -295,7 +295,7 @@ ark-layer 提供 4 个预定义阶段，按优先级自动排序加载：
 
 自定义阶段：
 ```typescript
-import { createPhase } from 'ark-layer'
+import { createPhase } from 'neo'
 
 const CACHE_PHASE = createPhase({
   name: 'CACHE',
@@ -308,7 +308,7 @@ const CACHE_PHASE = createPhase({
 ## 项目结构
 
 ```
-ark-layer/
+neo/
 ├── Index.ets                    # Barrel export
 ├── oh-package.json5             # OHPM 包配置
 ├── core/                        # DI 核心
@@ -319,7 +319,7 @@ ark-layer/
 │   ├── Scene.ets                #   场景接口
 │   ├── AppPropagation.ets       #   核心接口
 │   ├── ServiceLifeCycle.ets     #   生命周期枚举
-│   ├── ArkLayerModule.ets       #   可组合模块
+│   ├── NeoModule.ets       #   可组合模块
 │   ├── Scope.ets                #   页面级作用域
 │   ├── StateBinder.ets          #   响应式状态绑定
 │   └── Interceptor.ets          #   拦截器接口 + 链

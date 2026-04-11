@@ -1,0 +1,10 @@
+{
+  "name": "create-neo-app",
+  "version": "0.3.0",
+  "description": "Scaffold a new HarmonyOS app with neo framework",
+  "bin": {
+    "create-neo-app": "index.js"
+  },
+  "keywords": ["harmonyos", "neo", "scaffold", "cli"],
+  "license": "MIT"
+}

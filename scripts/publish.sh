@@ -1,12 +1,12 @@
 #!/bin/bash
-# ark-layer 发布脚本
+# neo 发布脚本
 # 用法: ./scripts/publish.sh [patch|minor|major]
 
 set -e
 
 VERSION_TYPE=${1:-patch}
 
-echo "=== ark-layer publish script ==="
+echo "=== neo publish script ==="
 
 # 1. 读取当前版本
 CURRENT_VERSION=$(grep '"version"' oh-package.json5 | sed 's/.*: "\(.*\)".*/\1/')

@@ -2,7 +2,7 @@
 
 ## Phase 机制概述
 
-ark-layer 使用 Phase（阶段）机制来控制 Service 的加载顺序和并发策略。通过将 Service 分配到不同的 Phase，可以：
+neo 使用 Phase（阶段）机制来控制 Service 的加载顺序和并发策略。通过将 Service 分配到不同的 Phase，可以：
 
 1. **控制加载顺序**：确保关键服务先加载
 2. **优化启动性能**：并行加载非关键服务

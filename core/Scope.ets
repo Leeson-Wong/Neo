@@ -6,7 +6,7 @@ import { serviceManager } from "./ServiceManager"
  * Scope — 页面级作用域，绑定到 ArkUI 页面生命周期
  *
  * 借鉴 Koin 的 Scope Archetype（绑定到 Activity/Fragment 生命周期）
- * ark-layer 对应：Scope 绑定到 Page 生命周期（aboutToAppear/aboutDisappear）
+ * neo 对应：Scope 绑定到 Page 生命周期（aboutToAppear/aboutDisappear）
  *
  * 用法:
  *   // 在页面 aboutToAppear 中:

@@ -1,13 +1,13 @@
-// VitePress 配置 — ark-layer 文档站
+// VitePress 配置 — neo 文档站
 export default {
-  title: 'ark-layer',
+  title: 'neo',
   description: '鸿蒙生态的 Koin + Spring 精华',
   themeConfig: {
     nav: [
       { text: '指南', link: '/guide/getting-started' },
       { text: 'API', link: '/api/service-manager' },
       { text: '示例', link: '/examples/minimal' },
-      { text: 'GitHub', link: 'https://github.com/ark-layer/ark-layer' },
+      { text: 'GitHub', link: 'https://github.com/neo/neo' },
     ],
     sidebar: {
       '/guide/': [
@@ -51,7 +51,7 @@ export default {
       ],
       '/api/': [
         { text: 'ServiceManager', link: '/api/service-manager' },
-        { text: 'ArkLayerModule', link: '/api/module' },
+        { text: 'NeoModule', link: '/api/module' },
         { text: 'Scope', link: '/api/scope' },
         { text: 'StateBinder', link: '/api/state-binder' },
         { text: 'DataRepository', link: '/api/data-repository' },
@@ -62,7 +62,7 @@ export default {
       ],
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/ark-layer/ark-layer' },
+      { icon: 'github', link: 'https://github.com/neo/neo' },
     ],
   },
 }

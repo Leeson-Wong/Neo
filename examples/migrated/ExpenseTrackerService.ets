@@ -1,10 +1,10 @@
 /**
- * 迁移示例：记账 App → ark-layer v0.3
+ * 迁移示例：记账 App → neo v0.3
  */
 import {
   Service, serviceManager, StateBinder, PreferenceRepository,
-  BUSINESS_PHASE, ArkLayerModule, eventBus, LogService
-} from 'ark-layer'
+  BUSINESS_PHASE, NeoModule, eventBus, LogService
+} from 'neo'
 
 interface Expense {
   id: string
@@ -108,6 +108,6 @@ export class ExpenseTrackerService extends Service {
   }
 }
 
-export const expenseTrackerModule = new ArkLayerModule('ExpenseTrackerApp', [
+export const expenseTrackerModule = new NeoModule('ExpenseTrackerApp', [
   { tag: 'ExpenseTrackerService', phase: BUSINESS_PHASE, factory: () => new ExpenseTrackerService([]) },
 ])

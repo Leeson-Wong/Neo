@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * create-ark-layer-app — 脚手架工具
+ * create-neo-app — 脚手架工具
  *
- * 用法: npx create-ark-layer-app my-app
+ * 用法: npx create-neo-app my-app
  *
- * 生成一个新的 HarmonyOS 项目，预配置 ark-layer：
+ * 生成一个新的 HarmonyOS 项目，预配置 neo：
  * - Service 模板（domain/）
  * - 基础设施层（infra/）
  * - 入口页面（pages/）
  * - Module 声明
- * - oh-package.json5（已依赖 ark-layer）
+ * - oh-package.json5（已依赖 neo）
  */
 
 const fs = require('fs')
@@ -18,7 +18,7 @@ const path = require('path')
 
 const appName = process.argv[2]
 if (!appName) {
-  console.error('Usage: npx create-ark-layer-app <app-name>')
+  console.error('Usage: npx create-neo-app <app-name>')
   process.exit(1)
 }
 
@@ -50,22 +50,22 @@ const templates: Record<string, string> = {}
 templates['oh-package.json5'] = `{
   "name": "${appName}",
   "version": "1.0.0",
-  "description": "A HarmonyOS app built with ark-layer",
+  "description": "A HarmonyOS app built with neo",
   "main": "",
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "ark-layer": "^0.3.0"
+    "neo": "^0.3.0"
   }
 }`
 
 // MyApp.ets — 应用入口
 templates['entry/src/main/ets/MyApp.ets'] = `import {
-  serviceManager, ArkLayerModule, GLOBAL_PHASE, BUSINESS_PHASE
-} from 'ark-layer'
+  serviceManager, NeoModule, GLOBAL_PHASE, BUSINESS_PHASE
+} from 'neo'
 import { AppService } from './domain/app/AppService'
 
-const appModule = new ArkLayerModule('App', [
+const appModule = new NeoModule('App', [
   { tag: 'AppService', phase: BUSINESS_PHASE, factory: () => new AppService([]) },
 ])
 
@@ -78,7 +78,7 @@ export class MyApp {
 }`
 
 // AppService.ets — 业务 Service 模板
-templates['entry/src/main/ets/domain/app/AppService.ets'] = `import { Service, LogService, StateBinder } from 'ark-layer'
+templates['entry/src/main/ets/domain/app/AppService.ets'] = `import { Service, LogService, StateBinder } from 'neo'
 
 interface AppData {
   title: string
@@ -109,7 +109,7 @@ export class AppService extends Service {
 }`
 
 // Index.ets — 首页
-templates['entry/src/main/ets/pages/Index.ets'] = `import { serviceManager, StateBinder } from 'ark-layer'
+templates['entry/src/main/ets/pages/Index.ets'] = `import { serviceManager, StateBinder } from 'neo'
 import { AppService } from '../domain/app/AppService'
 
 @Entry
@@ -141,7 +141,7 @@ for (const [filePath, content] of Object.entries(templates)) {
 }
 
 console.log(`
-✅ Created ${appName} with ark-layer!
+✅ Created ${appName} with neo!
 
 Next steps:
   cd ${appName}

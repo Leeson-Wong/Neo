@@ -1,9 +1,9 @@
 /**
- * ark-layer EventBus 事件示例
+ * neo EventBus 事件示例
  *
  * 展示：on/emit/off、once、跨 Service 通信、late subscriber
  */
-import { eventBus, Service, serviceManager, ArkLayerModule, GLOBAL_PHASE, BUSINESS_PHASE } from 'ark-layer'
+import { eventBus, Service, serviceManager, NeoModule, GLOBAL_PHASE, BUSINESS_PHASE } from 'neo'
 
 // ========================
 // 事件类型定义

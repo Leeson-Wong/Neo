@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ark-layer Live Templates for DevEco Studio
+  neo Live Templates for DevEco Studio
 
   安装: 将此文件放入 DevEco Studio templates 目录
-  ~/.config/JetBrains/DevEcoStudio/templates/ark-layer.xml
+  ~/.config/JetBrains/DevEcoStudio/templates/neo.xml
 
   或通过 Settings → Editor → Live Templates → Import 导入
 -->
-<templateSet group="ark-layer">
+<templateSet group="neo">
 
   <!-- Service 模板 -->
-  <template name="ark-service" value="export class $CLASS$Service extends Service {&#10;  private log = new LogService('$CLASS$Service')&#10;&#10;  constructor(services: Service[]) {&#10;    super(services)&#10;  }&#10;&#10;  init() {&#10;    this.log.info('Initialized')&#10;  }&#10;&#10;  async load(): Promise&lt;boolean&gt; {&#10;    this.log.info('Loading...')&#10;    return true&#10;  }&#10;&#10;  async unload(): Promise&lt;boolean&gt; {&#10;    return true&#10;  }&#10;}" description="Create a new ark-layer Service" toReformat="true" toShortenFQNames="true">
+  <template name="ark-service" value="export class $CLASS$Service extends Service {&#10;  private log = new LogService('$CLASS$Service')&#10;&#10;  constructor(services: Service[]) {&#10;    super(services)&#10;  }&#10;&#10;  init() {&#10;    this.log.info('Initialized')&#10;  }&#10;&#10;  async load(): Promise&lt;boolean&gt; {&#10;    this.log.info('Loading...')&#10;    return true&#10;  }&#10;&#10;  async unload(): Promise&lt;boolean&gt; {&#10;    return true&#10;  }&#10;}" description="Create a new neo Service" toReformat="true" toShortenFQNames="true">
     <variable name="CLASS" expression="" defaultValue="" alwaysStopAt="true" />
     <context><option name="ArkTS" value="true" /></context>
   </template>
@@ -32,7 +32,7 @@
   </template>
 
   <!-- Module 声明 -->
-  <template name="ark-module" value="const $NAME$Module = new ArkLayerModule('$NAME$', [&#10;  { tag: '$TAG$', phase: $PHASE$_PHASE, factory: () => new $SERVICE$([]) },&#10;])" description="Create ArkLayerModule declaration" toReformat="true">
+  <template name="ark-module" value="const $NAME$Module = new NeoModule('$NAME$', [&#10;  { tag: '$TAG$', phase: $PHASE$_PHASE, factory: () => new $SERVICE$([]) },&#10;])" description="Create NeoModule declaration" toReformat="true">
     <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true" />
     <variable name="TAG" expression="" defaultValue="" alwaysStopAt="true" />
     <variable name="PHASE" expression="" defaultValue="&quot;BUSINESS&quot;" alwaysStopAt="true" />

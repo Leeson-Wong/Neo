@@ -2,7 +2,7 @@ import { ServiceLifeCycle } from "./ServiceLifeCycle";
 import { AppPropagation } from "./AppPropagation";
 import { Scene } from "./Scene";
 import { Phase, comparePhases } from "./PhaseConfig";
-import { ArkLayerModule } from "./ArkLayerModule";
+import { NeoModule } from "./NeoModule";
 import { BusinessError } from "@kit.BasicServicesKit";
 
 interface LifecycleWaiter {
@@ -102,9 +102,9 @@ class ServiceManager implements AppPropagation {
 
   /**
    * 加载模块（Koin 式声明）
-   * 将 ArkLayerModule 拆分为 Scene 并逐个加载
+   * 将 NeoModule 拆分为 Scene 并逐个加载
    */
-  public loadModule = (module: ArkLayerModule) => {
+  public loadModule = (module: NeoModule) => {
     module.load(this.context)
   }
 

@@ -1,5 +1,5 @@
 /**
- * ark-layer 单元测试 — 核心模块
+ * neo 单元测试 — 核心模块
  *
  * 注意：这些测试用 HarmonyOS 测试框架风格编写
  * 运行方式：在 DevEco Studio 中执行，或通过 ohosTest 运行
@@ -9,7 +9,7 @@ import {
   EventBus, CacheService, MemoryRepository, ValidationService,
   ConverterService, SerializationService, TestHarness,
   ServiceLifeCycle, SchedulerService
-} from 'ark-layer'
+} from 'neo'
 
 // ========================
 // EventBus 测试

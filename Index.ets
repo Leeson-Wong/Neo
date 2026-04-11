@@ -1,4 +1,4 @@
-// ark-layer — Lightweight DI + Ecosystem for HarmonyOS ArkUI
+// neo — Lightweight DI + Ecosystem for HarmonyOS ArkUI
 
 // ========================
 // Core — DI Container & Lifecycle
@@ -17,7 +17,7 @@ export { Scene } from "./core/Scene"
 // ========================
 // Core — Module & Scope
 // ========================
-export { ArkLayerModule, ModuleDeclaration } from "./core/ArkLayerModule"
+export { NeoModule, ModuleDeclaration } from "./core/NeoModule"
 export { Scope, ScopeManager, scopeManager } from "./core/Scope"
 
 // ========================

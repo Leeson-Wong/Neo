@@ -15,15 +15,15 @@ export interface ModuleDeclaration {
 }
 
 /**
- * ArkLayerModule — Koin 式可组合依赖模块
+ * NeoModule — Koin 式可组合依赖模块
  *
  * 用法:
- *   const networkModule = new ArkLayerModule('Network', [
+ *   const networkModule = new NeoModule('Network', [
  *     { tag: 'ApiService', phase: GLOBAL_PHASE, factory: () => new ApiService() },
  *     { tag: 'AuthService', phase: GLOBAL_PHASE, factory: () => new AuthService(), dependencies: ['ApiService'] },
  *   ])
  *
- *   const uiModule = new ArkLayerModule('UI', [
+ *   const uiModule = new NeoModule('UI', [
  *     { tag: 'ThemeService', phase: BUSINESS_PHASE, factory: () => new ThemeService() },
  *   ])
  *
@@ -33,7 +33,7 @@ export interface ModuleDeclaration {
  *   // 加载到 ServiceManager
  *   serviceManager.loadModule(appModule)
  */
-export class ArkLayerModule {
+export class NeoModule {
   readonly name: string
   readonly declarations: ModuleDeclaration[]
 
@@ -46,7 +46,7 @@ export class ArkLayerModule {
    * 模块组合 — 合并两个模块为一个新的模块
    * 同名声明以当前模块优先
    */
-  merge(other: ArkLayerModule): ArkLayerModule {
+  merge(other: NeoModule): NeoModule {
     const existingTags = new Set(this.declarations.map(d => d.tag))
     const merged = [...this.declarations]
     for (const decl of other.declarations) {
@@ -54,7 +54,7 @@ export class ArkLayerModule {
         merged.push(decl)
       }
     }
-    return new ArkLayerModule(`${this.name}+${other.name}`, merged)
+    return new NeoModule(`${this.name}+${other.name}`, merged)
   }
 
   /**
@@ -121,7 +121,7 @@ export class ArkLayerModule {
     // 先校验
     const errors = this.validate()
     if (errors.length > 0) {
-      console.error(`[ArkLayerModule] Module '${this.name}' validation failed:`)
+      console.error(`[NeoModule] Module '${this.name}' validation failed:`)
       errors.forEach(e => console.error(`  - ${e}`))
       return
     }
@@ -175,6 +175,6 @@ export class ArkLayerModule {
       serviceManager.load(scene)
     })
 
-    console.info(`[ArkLayerModule] Module '${this.name}' loaded (${this.declarations.length} services)`)
+    console.info(`[NeoModule] Module '${this.name}' loaded (${this.declarations.length} services)`)
   }
 }

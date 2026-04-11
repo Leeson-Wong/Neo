@@ -1,15 +1,15 @@
 /**
- * 迁移示例：壁纸 App → ark-layer v0.3
+ * 迁移示例：壁纸 App → neo v0.3
  *
  * 变更点：
- * 1. import { Service } from '../../core/Service' → import { Service } from 'ark-layer'
- * 2. 内置 StorageService → ark-layer PreferenceRepository
+ * 1. import { Service } from '../../core/Service' → import { Service } from 'neo'
+ * 2. 内置 StorageService → neo PreferenceRepository
  * 3. 添加 StateBinder 响应式数据绑定
  */
 import {
   Service, serviceManager, StateBinder, PreferenceRepository,
-  GLOBAL_PHASE, BUSINESS_PHASE, ArkLayerModule, eventBus, LogService
-} from 'ark-layer'
+  GLOBAL_PHASE, BUSINESS_PHASE, NeoModule, eventBus, LogService
+} from 'neo'
 
 // ── 数据模型 ────────────────────────────────────────────
 
@@ -176,7 +176,7 @@ export class WallpaperService extends Service {
 
 // ── 模块声明 ────────────────────────────────────────────
 
-export const wallpaperModule = new ArkLayerModule('WallpaperApp', [
+export const wallpaperModule = new NeoModule('WallpaperApp', [
   { tag: 'WallpaperService', phase: BUSINESS_PHASE, factory: () => new WallpaperService([]) },
 ])
 

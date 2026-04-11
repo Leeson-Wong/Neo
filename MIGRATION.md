@@ -1,14 +1,14 @@
-# Migration Guide — 迁移到 ark-layer v0.3
+# Migration Guide — 迁移到 neo v0.3
 
-本文档指导你将现有 HarmonyOS 应用迁移到 ark-layer 框架。
+本文档指导你将现有 HarmonyOS 应用迁移到 neo 框架。
 
-## Step 1: 安装 ark-layer
+## Step 1: 安装 neo
 
-将 ark-layer 源码复制到项目中（或通过 OHPM 安装）：
+将 neo 源码复制到项目中（或通过 OHPM 安装）：
 
 ```
 your-project/ets/
-├── ark-layer/    ← 放在这里
+├── neo/    ← 放在这里
 ├── pages/
 ├── domain/
 └── infra/
@@ -68,7 +68,7 @@ struct Index {
 
 ```typescript
 // AppModule.ets
-const appModule = new ArkLayerModule('App', [
+const appModule = new NeoModule('App', [
   { tag: 'DatabaseService', phase: GLOBAL_PHASE, factory: () => new DatabaseService([]) },
   { tag: 'UserService', phase: BUSINESS_PHASE, factory: () => new UserService([]),
     dependencies: ['DatabaseService'] },
@@ -149,7 +149,7 @@ Text('Hello').fontColor(tokens.colors.primary).fontSize(tokens.typography.body.f
 ## 常见问题
 
 ### Q: 必须一次性迁移吗？
-A: 不需要。ark-layer 的 ServiceManager 兼容旧的 `load(scene)` 方式，你可以逐步迁移。
+A: 不需要。neo 的 ServiceManager 兼容旧的 `load(scene)` 方式，你可以逐步迁移。
 
 ### Q: StateBinder 和 @Watch 有什么区别？
 A: `@Watch` 只能监听 ArkUI 自身的 @State 变化。StateBinder 桥接的是 Service 层的数据变更，这是 @Watch 做不到的。

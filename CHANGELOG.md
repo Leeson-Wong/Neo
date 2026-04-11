@@ -3,9 +3,9 @@
 ## [0.3.0] — 2026-04-11
 
 ### Added
-- **ArkLayerModule** — Koin 式可组合模块系统，支持 `merge()`、`validate()`、`load()`
+- **NeoModule** — Koin 式可组合模块系统，支持 `merge()`、`validate()`、`load()`
 - **Scope** — 页面级作用域，绑定 aboutToAppear/aboutDisappear 生命周期
-- **StateBinder** — Service→@State 响应式桥，ark-layer 核心差异化功能
+- **StateBinder** — Service→@State 响应式桥，neo 核心差异化功能
 - **DataRepository** — 抽象数据访问层
   - PreferenceRepository（@ohos.data.preferences KV 存储）
   - RdbRepository（@ohos.data.relationalStore SQLite）

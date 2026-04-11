@@ -1,10 +1,10 @@
 /**
- * 迁移示例：打卡 App → ark-layer v0.3
+ * 迁移示例：打卡 App → neo v0.3
  */
 import {
   Service, serviceManager, StateBinder, PreferenceRepository,
-  BUSINESS_PHASE, ArkLayerModule, eventBus, LogService
-} from 'ark-layer'
+  BUSINESS_PHASE, NeoModule, eventBus, LogService
+} from 'neo'
 
 interface Habit {
   id: string
@@ -144,6 +144,6 @@ export class HabitCheckinService extends Service {
   }
 }
 
-export const habitCheckinModule = new ArkLayerModule('HabitCheckinApp', [
+export const habitCheckinModule = new NeoModule('HabitCheckinApp', [
   { tag: 'HabitCheckinService', phase: BUSINESS_PHASE, factory: () => new HabitCheckinService([]) },
 ])

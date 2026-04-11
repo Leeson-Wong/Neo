@@ -1,13 +1,13 @@
 /**
- * ark-layer 性能基准测试
+ * neo 性能基准测试
  *
  * 度量关键操作的性能特征
  */
 import { describe, it, expect } from '@ohos/hypium'
 import {
   EventBus, CacheService, MemoryRepository,
-  StateBinder, ArkLayerModule, GLOBAL_PHASE
-} from 'ark-layer'
+  StateBinder, NeoModule, GLOBAL_PHASE
+} from 'neo'
 
 export default function BenchmarkTest() {
   describe('Performance Benchmarks', () => {
@@ -85,7 +85,7 @@ export default function BenchmarkTest() {
         })
       }
 
-      const module = new ArkLayerModule('Bench', declarations as [])
+      const module = new NeoModule('Bench', declarations as [])
 
       const start = Date.now()
       const errors = module.validate()

@@ -1,4 +1,4 @@
-# ark-layer Skill 结构说明
+# neo Skill 结构说明
 
 ## 概述
 
@@ -7,7 +7,7 @@
 ## 目录结构
 
 ```
-ark-layer/
+neo/
 ├── SKILL.md                    # 核心工作流程（342行）
 └── references/                 # 详细参考材料
     ├── architecture.md         # 架构设计原则和分层规则（364行）
@@ -171,7 +171,7 @@ ark-layer/
 
 ```
 .claude/skills/
-└── ark-layer.md  (667行)
+└── neo.md  (667行)
 ```
 
 **问题**：
@@ -182,7 +182,7 @@ ark-layer/
 ### 新结构（多文件）
 
 ```
-.claude/skills/ark-layer/
+.claude/skills/neo/
 ├── SKILL.md              (342行) - 核心工作流程
 └── references/           (4322行) - 详细参考材料
     ├── architecture.md
@@ -230,7 +230,7 @@ ark-layer/
 
 ## 版本历史
 
-- **v1.0** (2025-01-26): 从单文件 ark-layer.md (667行) 重构为渐进式披露结构
+- **v1.0** (2025-01-26): 从单文件 neo.md (667行) 重构为渐进式披露结构
   - 创建 SKILL.md (342行)
   - 拆分出 7 个详细参考文件 (4322行)
   - 符合渐进式披露原则

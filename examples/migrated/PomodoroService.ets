@@ -1,10 +1,10 @@
 /**
- * 迁移示例：番茄钟 App → ark-layer v0.3
+ * 迁移示例：番茄钟 App → neo v0.3
  */
 import {
   Service, serviceManager, StateBinder, PreferenceRepository,
-  BUSINESS_PHASE, ArkLayerModule, eventBus, LogService, SchedulerService
-} from 'ark-layer'
+  BUSINESS_PHASE, NeoModule, eventBus, LogService, SchedulerService
+} from 'neo'
 
 interface PomodoroSession {
   id: string
@@ -117,6 +117,6 @@ export class PomodoroService extends Service {
   }
 }
 
-export const pomodoroModule = new ArkLayerModule('PomodoroApp', [
+export const pomodoroModule = new NeoModule('PomodoroApp', [
   { tag: 'PomodoroService', phase: BUSINESS_PHASE, factory: () => new PomodoroService([]) },
 ])

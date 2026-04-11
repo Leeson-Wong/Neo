@@ -1,14 +1,14 @@
 /**
- * ark-layer 最小可用示例
+ * neo 最小可用示例
  *
  * 展示：ServiceManager 初始化 → Module 加载 → StateBinder 绑定 → EventBus 通信
  */
 import {
   Service, ServiceManager, serviceManager,
-  ArkLayerModule, GLOBAL_PHASE, BUSINESS_PHASE,
+  NeoModule, GLOBAL_PHASE, BUSINESS_PHASE,
   StateBinder, eventBus, Scope, scopeManager,
   LogService, CacheService
-} from 'ark-layer'
+} from 'neo'
 
 // ========================
 // 1. 定义 Service
@@ -60,7 +60,7 @@ class UserService extends Service {
 // 2. 声明 Module
 // ========================
 
-const appModule = new ArkLayerModule('MinimalApp', [
+const appModule = new NeoModule('MinimalApp', [
   {
     tag: 'UserService',
     phase: BUSINESS_PHASE,

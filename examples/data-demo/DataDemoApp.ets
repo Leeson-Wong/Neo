@@ -1,11 +1,11 @@
 /**
- * ark-layer 数据层示例
+ * neo 数据层示例
  *
  * 展示：PreferenceRepository / RdbRepository / MemoryRepository 的 CRUD 操作
  */
 import {
   PreferenceRepository, RdbRepository, MemoryRepository
-} from 'ark-layer'
+} from 'neo'
 
 // ========================
 // 数据模型
@@ -77,7 +77,7 @@ class NotesDemo {
     await this.repo.save('n1', {
       id: 'n1',
       title: 'Meeting Notes',
-      content: 'Discussed ark-layer architecture',
+      content: 'Discussed neo architecture',
       createdAt: Date.now(),
     })
 

@@ -1,5 +1,5 @@
 /**
- * ark-layer 集成测试
+ * neo 集成测试
  *
  * 测试跨模块协作：
  * - Module → ServiceManager → Scope 生命周期
@@ -9,11 +9,11 @@
  */
 import { describe, it, expect } from '@ohos/hypium'
 import {
-  Service, ServiceLifeCycle, ArkLayerModule,
+  Service, ServiceLifeCycle, NeoModule,
   GLOBAL_PHASE, BUSINESS_PHASE,
   EventBus, MemoryRepository, CacheService,
   StateBinder, ConfigService, TestHarness
-} from 'ark-layer'
+} from 'neo'
 
 // ========================
 // Module → ServiceManager 集成
@@ -23,7 +23,7 @@ export default function ModuleIntegrationTest() {
     const harness = new TestHarness()
 
     it('should validate module dependencies', () => {
-      const module = new ArkLayerModule('Test', [
+      const module = new NeoModule('Test', [
         { tag: 'ServiceA', phase: GLOBAL_PHASE, factory: () => new Service([]) },
         {
           tag: 'ServiceB',
@@ -38,7 +38,7 @@ export default function ModuleIntegrationTest() {
     })
 
     it('should detect circular dependencies', () => {
-      const module = new ArkLayerModule('Circular', [
+      const module = new NeoModule('Circular', [
         { tag: 'A', phase: GLOBAL_PHASE, factory: () => new Service([]), dependencies: ['B'] },
         { tag: 'B', phase: GLOBAL_PHASE, factory: () => new Service([]), dependencies: ['A'] },
       ])
@@ -48,7 +48,7 @@ export default function ModuleIntegrationTest() {
     })
 
     it('should detect missing dependencies', () => {
-      const module = new ArkLayerModule('Missing', [
+      const module = new NeoModule('Missing', [
         { tag: 'A', phase: GLOBAL_PHASE, factory: () => new Service([]), dependencies: ['NotFound'] },
       ])
 
@@ -57,10 +57,10 @@ export default function ModuleIntegrationTest() {
     })
 
     it('should merge modules', () => {
-      const moduleA = new ArkLayerModule('A', [
+      const moduleA = new NeoModule('A', [
         { tag: 'Svc1', phase: GLOBAL_PHASE, factory: () => new Service([]) },
       ])
-      const moduleB = new ArkLayerModule('B', [
+      const moduleB = new NeoModule('B', [
         { tag: 'Svc2', phase: BUSINESS_PHASE, factory: () => new Service([]) },
       ])
 

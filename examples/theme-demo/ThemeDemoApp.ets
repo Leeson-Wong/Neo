@@ -1,9 +1,9 @@
 /**
- * ark-layer 主题切换示例
+ * neo 主题切换示例
  *
  * 展示：ThemeManager 亮/暗色切换、自定义主题注册、StateBinder 集成
  */
-import { themeManager, StateBinder, ThemeTokens } from 'ark-layer'
+import { themeManager, StateBinder, ThemeTokens } from 'neo'
 
 @Entry
 @Component

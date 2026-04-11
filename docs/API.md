@@ -1,4 +1,4 @@
-# API Reference — ark-layer v0.3
+# API Reference — neo v0.3
 
 ## Core
 
@@ -21,7 +21,7 @@ logoutCallback(): void
 ```
 register(cxt: Context): void
 load(scene: Scene): void
-loadModule(module: ArkLayerModule): void
+loadModule(module: NeoModule): void
 loginCallback(): Promise<void>
 logoutCallback(): Promise<void>
 get<T>(tag: string): T | undefined
@@ -30,12 +30,12 @@ refreshNode(node: AppPropagation, lifecycle: ServiceLifeCycle): void
 reset(): void
 ```
 
-### ArkLayerModule
+### NeoModule
 ```
 constructor(name: string, declarations: ModuleDeclaration[])
 readonly name: string
 readonly declarations: ModuleDeclaration[]
-merge(other: ArkLayerModule): ArkLayerModule
+merge(other: NeoModule): NeoModule
 validate(): string[]
 load(context?: Context): void
 ```

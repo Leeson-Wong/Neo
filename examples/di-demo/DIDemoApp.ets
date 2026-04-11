@@ -1,14 +1,14 @@
 /**
- * ark-layer DI 完整示例
+ * neo DI 完整示例
  *
  * 展示：自定义 Service 依赖注入、Module 组合、Scope 页面生命周期
  */
 import {
-  Service, serviceManager, ArkLayerModule,
+  Service, serviceManager, NeoModule,
   GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE,
   Scope, scopeManager, StateBinder, ConfigService,
   eventBus, LogService
-} from 'ark-layer'
+} from 'neo'
 
 // ========================
 // 基础设施层 Services
@@ -98,13 +98,13 @@ class AnalyticsService extends Service {
 // ========================
 
 // 网络模块
-const networkModule = new ArkLayerModule('Network', [
+const networkModule = new NeoModule('Network', [
   { tag: 'DatabaseService', phase: GLOBAL_PHASE, factory: () => new DatabaseService([]) },
   { tag: 'AuthService', phase: GLOBAL_PHASE, factory: () => new AuthService([]) },
 ])
 
 // 业务模块（依赖网络模块）
-const businessModule = new ArkLayerModule('Business', [
+const businessModule = new NeoModule('Business', [
   {
     tag: 'UserService',
     phase: BUSINESS_PHASE,
@@ -114,7 +114,7 @@ const businessModule = new ArkLayerModule('Business', [
 ])
 
 // 功能模块（不阻塞启动）
-const featureModule = new ArkLayerModule('Feature', [
+const featureModule = new NeoModule('Feature', [
   { tag: 'AnalyticsService', phase: FEATURE_PHASE, factory: () => new AnalyticsService([]) },
 ])
 

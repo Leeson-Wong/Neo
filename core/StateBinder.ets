@@ -1,7 +1,7 @@
 /**
  * StateBinder — Service 数据 → ArkUI @State 响应式桥
  *
- * 这是 ark-layer 的核心差异化功能：
+ * 这是 neo 的核心差异化功能：
  * Service 层数据变更时，自动触发 ArkUI 的 @State 刷新。
  *
  * 原理：

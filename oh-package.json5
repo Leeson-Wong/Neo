@@ -1,9 +1,9 @@
 {
-  "name": "ark-layer",
+  "name": "neo",
   "version": "0.3.0",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",
   "main": "Index.ets",
-  "author": "ark-layer",
+  "author": "neo",
   "license": "MIT",
   "keywords": [
     "HarmonyOS",
@@ -19,7 +19,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/ark-layer/ark-layer.git"
+    "url": "https://github.com/neo/neo.git"
   },
   "types": "Index.ets",
   "type": "module",
