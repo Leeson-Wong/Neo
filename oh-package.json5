@@ -1,8 +1,7 @@
 {
-  "name": "neo",
+  "name": "neo-project",
   "version": "0.3.0",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",
-  "main": "Index.ets",
   "author": "neo",
   "license": "MIT",
   "keywords": [
@@ -21,17 +20,5 @@
     "type": "git",
     "url": "https://github.com/neo/neo.git"
   },
-  "types": "Index.ets",
-  "type": "module",
-  "dependencies": {},
-  "tags": [
-    "HarmonyOS",
-    "ArkUI",
-    "Framework"
-  ],
-  "husky": {
-    "hooks": {
-      "pre-commit": "echo 'Linting...' && exit 0"
-    }
-  }
+  "dependencies": {}
 }

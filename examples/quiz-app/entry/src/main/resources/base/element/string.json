@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Quiz App Entry Module"
+    },
+    {
+      "name": "ability_desc",
+      "value": "Quiz App Main Ability"
+    },
+    {
+      "name": "ability_label",
+      "value": "Quiz App"
+    },
+    {
+      "name": "app_name",
+      "value": "Quiz App"
+    }
+  ]
+}
