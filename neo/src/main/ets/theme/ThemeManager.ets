@@ -1,5 +1,5 @@
 import { ThemeTokens, defaultLightTheme, defaultDarkTheme } from "./Theme"
-import { StateBinder } from "../core/StateBinder"
+import { Observable } from "../core/Observable"
 
 /**
  * ThemeManager — 主题切换 + 暗色模式 + 多设备适配
@@ -22,9 +22,9 @@ import { StateBinder } from "../core/StateBinder"
  */
 export class ThemeManager {
   private themes: Map<string, ThemeTokens> = new Map()
-  private currentThemeName: string = 'light'
+  private currentThemeName_: string = 'light'
   private darkMode: boolean = false
-  private themeObservable: InstanceType<typeof StateBinder.Observable>
+  private themeObservable: Observable<ThemeTokens>
 
   constructor() {
     // 注册内置主题
@@ -32,7 +32,7 @@ export class ThemeManager {
     this.themes.set('dark', defaultDarkTheme)
 
     // 主题变化可观察
-    this.themeObservable = new StateBinder.Observable<ThemeTokens>(defaultLightTheme)
+    this.themeObservable = new Observable<ThemeTokens>(defaultLightTheme)
   }
 
   /**
@@ -45,8 +45,8 @@ export class ThemeManager {
   /**
    * 获取当前主题名称
    */
-  currentThemeName(): string {
-    return this.currentThemeName
+  getThemeName(): string {
+    return this.currentThemeName_
   }
 
   /**
@@ -62,7 +62,7 @@ export class ThemeManager {
   setDarkMode(dark: boolean): void {
     this.darkMode = dark
     const themeName = dark ? 'dark' : 'light'
-    this.currentThemeName = themeName
+    this.currentThemeName_ = themeName
     const tokens = this.themes.get(themeName) ?? defaultLightTheme
     this.themeObservable.setValue(tokens)
   }
@@ -83,7 +83,7 @@ export class ThemeManager {
       console.warn(`[ThemeManager] Theme '${name}' not found`)
       return
     }
-    this.currentThemeName = name
+    this.currentThemeName_ = name
     this.darkMode = name === 'dark'
     this.themeObservable.setValue(tokens)
   }
@@ -91,7 +91,7 @@ export class ThemeManager {
   /**
    * 获取主题变化观察者（配合 StateBinder 使用）
    */
-  observe(): InstanceType<typeof StateBinder.Observable> {
+  observe(): Observable<ThemeTokens> {
     return this.themeObservable
   }
 

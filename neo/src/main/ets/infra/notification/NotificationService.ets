@@ -23,6 +23,13 @@ export interface NotifyConfig {
   channelId?: string
 }
 
+/** 应用内通知事件载荷 */
+class NotificationPayload {
+  id: number = 0
+  title: string = ''
+  text: string = ''
+}
+
 export class NotificationService {
   private permissionGranted: boolean = false
   private notificationId: number = 0
@@ -32,7 +39,7 @@ export class NotificationService {
    */
   async requestPermission(): Promise<boolean> {
     try {
-      await notificationManager.requestEnableNotification()
+      await notificationManager.requestEnableNotification(undefined)
       this.permissionGranted = true
       return true
     } catch (e) {
@@ -77,7 +84,11 @@ export class NotificationService {
     try {
       await notificationManager.publish(request)
       // 同时通过 EventBus 广播应用内通知
-      eventBus.emit('notification:published', { id, title: config.title, text: config.text } as Object)
+      const payload = new NotificationPayload()
+      payload.id = id
+      payload.title = config.title
+      payload.text = config.text
+      eventBus.emit('notification:published', payload as Object)
     } catch (e) {
       console.error('[NotificationService] Publish failed:', e)
     }

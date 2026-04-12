@@ -109,4 +109,17 @@ export class SchedulerService {
   getRunningJobs(): string[] {
     return Array.from(this.jobs.keys())
   }
+
+  /**
+   * 如果任务已存在则取消
+   */
+  private cancelIfExists(name: string): void {
+    const timerId = this.jobs.get(name)
+    if (timerId !== undefined) {
+      clearInterval(timerId)
+      clearTimeout(timerId)
+      this.jobs.delete(name)
+      this.callbacks.delete(name)
+    }
+  }
 }

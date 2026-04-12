@@ -43,7 +43,7 @@ export class ConfigService {
       console.info(`[ConfigService] Loaded config: ${fileName}`)
     } catch (e) {
       console.error(`[ConfigService] Failed to load config '${fileName}':`, e)
-      throw e
+      throw new Error(`Failed to load config '${fileName}'`)
     }
   }
 
@@ -68,7 +68,8 @@ export class ConfigService {
         return defaultValue
       }
       const obj = current as Record<string, Object>
-      if (!(key in obj)) {
+      const objKeys = Object.keys(obj)
+      if (!objKeys.includes(key)) {
         return defaultValue
       }
       current = obj[key]
@@ -117,8 +118,9 @@ export class ConfigService {
 
     for (let i = 0; i < keys.length - 1; i++) {
       const key = keys[i]
-      if (!(key in current) || typeof current[key] !== 'object') {
-        current[key] = {} as Object
+      if (!Object.keys(current).includes(key) || typeof current[key] !== 'object') {
+        const emptyRecord: Record<string, Object> = {}
+        current[key] = emptyRecord as Object
       }
       current = current[key] as Record<string, Object>
     }
@@ -130,7 +132,7 @@ export class ConfigService {
    * 判断配置路径是否存在
    */
   has(path: string): boolean {
-    return this.get(path) !== undefined
+    return this.get<Object>(path) !== undefined
   }
 
   private mergeConfig(data: Record<string, Object>): void {
@@ -138,7 +140,12 @@ export class ConfigService {
   }
 
   private deepMerge(target: Object, source: Object): Object {
-    const result = { ...(target as Record<string, Object>) } as Record<string, Object>
+    const tgt = target as Record<string, Object>
+    const result: Record<string, Object> = {}
+    // Manual copy of target
+    for (const key of Object.keys(tgt)) {
+      result[key] = tgt[key]
+    }
     const src = source as Record<string, Object>
 
     for (const key of Object.keys(src)) {

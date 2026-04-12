@@ -3,6 +3,12 @@ import { Phase } from "./PhaseConfig"
 import { Scene } from "./Scene"
 import { serviceManager } from "./ServiceManager"
 
+/** Phase + Services 分组 */
+interface PhaseServiceGroup {
+  phase: Phase
+  services: AppPropagation[]
+}
+
 /**
  * 模块内服务声明
  * 借鉴 Koin 的 module { single { ... } } DSL 风格
@@ -143,11 +149,12 @@ export class NeoModule {
     }
 
     // 按 Phase 分组
-    const phaseMap = new Map<string, { phase: Phase, services: AppPropagation[] }>()
+    const phaseMap = new Map<string, PhaseServiceGroup>()
     for (const decl of this.declarations) {
       const phaseName = decl.phase.name
       if (!phaseMap.has(phaseName)) {
-        phaseMap.set(phaseName, { phase: decl.phase, services: [] })
+        const group: PhaseServiceGroup = { phase: decl.phase, services: [] }
+        phaseMap.set(phaseName, group)
       }
       const instance = getOrCreate(decl.tag)
       if (instance) {

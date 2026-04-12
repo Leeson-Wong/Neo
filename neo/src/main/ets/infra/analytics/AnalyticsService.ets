@@ -25,6 +25,9 @@ export interface AnalyticsEvent {
   sessionId: string
 }
 
+/** 空参数 Record */
+const EMPTY_PARAMS: Record<string, Object> = {}
+
 export class AnalyticsService {
   private backends: AnalyticsBackend[] = []
   private queue: AnalyticsEvent[] = []
@@ -50,10 +53,11 @@ export class AnalyticsService {
   /**
    * 跟踪事件
    */
-  track(name: string, params: Record<string, Object> = {}): void {
+  track(name: string, params?: Record<string, Object>): void {
+    const eventParams: Record<string, Object> = params ?? EMPTY_PARAMS
     const event: AnalyticsEvent = {
       name,
-      params,
+      params: eventParams,
       timestamp: Date.now(),
       sessionId: this.sessionId,
     }
@@ -127,11 +131,14 @@ export class AnalyticsService {
 }
 
 /** 内置控制台后端 */
-export const consoleAnalyticsBackend: AnalyticsBackend = {
-  name: 'console',
-  async send(events: AnalyticsEvent[]) {
+export class ConsoleAnalyticsBackend implements AnalyticsBackend {
+  name: string = 'console'
+
+  async send(events: AnalyticsEvent[]): Promise<void> {
     for (const event of events) {
       console.info(`[Analytics] ${event.name}`, JSON.stringify(event.params))
     }
   }
 }
+
+export const consoleAnalyticsBackend: AnalyticsBackend = new ConsoleAnalyticsBackend()

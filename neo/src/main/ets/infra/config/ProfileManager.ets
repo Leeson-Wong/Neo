@@ -41,7 +41,9 @@ export class ProfileManager {
    * key 为环境名（'base' 为公共基础配置，其余为环境特定配置）
    */
   async loadProfiles(profileFiles: Record<string, string>): Promise<void> {
-    for (const [name, file] of Object.entries(profileFiles)) {
+    const names = Object.keys(profileFiles)
+    for (const name of names) {
+      const file = profileFiles[name]
       const config = new ConfigService(this.context)
       await config.load(file)
 

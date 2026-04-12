@@ -22,6 +22,9 @@
 
 type EventCallback = (payload: Object) => void
 
+/** 空事件载荷 */
+class EmptyPayload {}
+
 export class EventBus {
   private listeners: Map<string, Set<EventCallback>> = new Map()
   private history: Map<string, Object> = new Map()     // 保留最近一次事件用于 late subscriber
@@ -73,7 +76,7 @@ export class EventBus {
 
     callbacks.forEach(fn => {
       try {
-        fn(payload ?? {})
+        fn(payload ?? new EmptyPayload())
       } catch (e) {
         console.error(`[EventBus] Error in handler for '${event}':`, e)
       }

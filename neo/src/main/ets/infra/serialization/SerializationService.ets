@@ -50,7 +50,7 @@ export class SerializationService {
    * 从 JSON 字符串反序列化
    */
   parse<T>(json: string): T {
-    const parsed = JSON.parse(json)
+    const parsed: Object = JSON.parse(json) as Object
     return this.processDeserialize(parsed) as T
   }
 
@@ -72,7 +72,9 @@ export class SerializationService {
     }
 
     // 检查是否为已注册的自定义类型
-    for (const [typeName, serializer] of this.serializers) {
+    const serializerKeys = Array.from(this.serializers.keys())
+    for (const typeName of serializerKeys) {
+      const serializer = this.serializers.get(typeName)!
       if (value.constructor && value.constructor.name === typeName) {
         const result: Record<string, Object> = {}
         result[this.typeKey] = typeName as Object
@@ -107,7 +109,8 @@ export class SerializationService {
     // 检查是否为带类型标记的对象
     if (typeof value === 'object' && !Array.isArray(value)) {
       const obj = value as Record<string, Object>
-      if (this.typeKey in obj && 'value' in obj) {
+      const objKeys = Object.keys(obj)
+      if (objKeys.includes(this.typeKey) && objKeys.includes('value')) {
         const typeName = obj[this.typeKey] as string
         const serializer = this.serializers.get(typeName)
         if (serializer) {

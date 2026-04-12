@@ -2,6 +2,14 @@
 
 ## Core
 
+### Observable<T>
+```
+constructor(initialValue: T)
+getValue(): T
+setValue(newValue: T): void
+onChange(listener: (value: T) => void): () => void
+```
+
 ### Service (abstract class)
 ```
 constructor(services: Service[])
@@ -71,13 +79,7 @@ activeCount(): number
 ### StateBinder
 ```
 static bind<T>(observable, component, stateKey): () => void
-static bindAll(bindings): () => void
-
-StateBinder.Observable<T>
-  constructor(initialValue: T)
-  getValue(): T
-  setValue(newValue: T): void
-  onChange(listener): () => void
+static bindAll(bindingFactories: Array<() => () => void>): () => void
 ```
 
 ### InterceptorChain

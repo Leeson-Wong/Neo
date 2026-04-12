@@ -1,4 +1,4 @@
-import { StateBinder } from "../../core/StateBinder"
+import { Observable } from "../../core/Observable"
 import { resourceManager } from "@kit.LocalizationKit"
 
 /**
@@ -20,11 +20,11 @@ export class LocalizationService {
   private context: Context
   private currentLang: string = 'zh'
   private translations: Map<string, Record<string, Object>> = new Map()
-  private langObservable: InstanceType<typeof StateBinder.Observable>
+  private langObservable: Observable<string>
 
   constructor(context: Context) {
     this.context = context
-    this.langObservable = new StateBinder.Observable<string>('zh')
+    this.langObservable = new Observable<string>('zh')
   }
 
   /**
@@ -49,7 +49,7 @@ export class LocalizationService {
       console.info(`[LocalizationService] Loaded language: ${lang}`)
     } catch (e) {
       console.error(`[LocalizationService] Failed to load language '${lang}':`, e)
-      throw e
+      throw new Error(`Failed to load language '${lang}'`)
     }
   }
 
@@ -68,7 +68,7 @@ export class LocalizationService {
         return path
       }
       const obj = current as Record<string, Object>
-      if (!(key in obj)) return path
+      if (!Object.keys(obj).includes(key)) return path
       current = obj[key]
     }
 
@@ -76,8 +76,9 @@ export class LocalizationService {
 
     // 参数替换: t('hello', { name: 'World' }) → "Hello, World!"
     if (params) {
-      for (const [key, value] of Object.entries(params)) {
-        result = result.replace(`{${key}}`, value)
+      const paramKeys = Object.keys(params)
+      for (const key of paramKeys) {
+        result = result.replace(`{${key}}`, params[key])
       }
     }
 
@@ -101,7 +102,7 @@ export class LocalizationService {
   /**
    * 获取语言变化观察者（配合 StateBinder 使用）
    */
-  observe(): InstanceType<typeof StateBinder.Observable> {
+  observe(): Observable<string> {
     return this.langObservable
   }
 

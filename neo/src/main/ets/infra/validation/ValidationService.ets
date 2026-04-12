@@ -42,8 +42,9 @@ export class ValidationService {
    * 批量添加规则
    */
   addRules(rules: Record<string, ValidationRule>): ValidationService {
-    for (const [field, rule] of Object.entries(rules)) {
-      this.rules.set(field, rule)
+    const fields = Object.keys(rules)
+    for (const field of fields) {
+      this.rules.set(field, rules[field])
     }
     return this
   }

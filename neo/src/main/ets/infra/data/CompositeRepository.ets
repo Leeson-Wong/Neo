@@ -1,4 +1,4 @@
-import { DataRepository } from "./DataRepository"
+import { DataRepository, SaveAllItem } from "./DataRepository"
 
 /**
  * CompositeRepository — 多级数据源策略
@@ -41,7 +41,7 @@ export class CompositeRepository<T> implements DataRepository<T> {
     await Promise.all(writes)
   }
 
-  async saveAll(entities: Array<{ id: string, data: T }>): Promise<void> {
+  async saveAll(entities: SaveAllItem<T>[]): Promise<void> {
     const writes: Promise<void>[] = []
     if (this.config.memory) writes.push(this.config.memory.saveAll(entities))
     if (this.config.local) writes.push(this.config.local.saveAll(entities))

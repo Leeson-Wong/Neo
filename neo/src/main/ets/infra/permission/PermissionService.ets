@@ -18,8 +18,10 @@ export class PermissionService {
   private atManager: abilityAccessCtrl.AtManager
   private tokenID: number
   private grantedCache: Set<string> = new Set()
+  private context: Context
 
   constructor(context: Context) {
+    this.context = context
     this.atManager = abilityAccessCtrl.createAtManager()
     const bundleInfo = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT)
     this.tokenID = bundleInfo.appInfo.accessTokenId
@@ -53,7 +55,7 @@ export class PermissionService {
     if (alreadyGranted) return true
 
     try {
-      const result = await this.atManager.requestPermissionsFromUser(undefined, [permission as Permissions])
+      const result = await this.atManager.requestPermissionsFromUser(this.context, [permission as Permissions])
       const granted = result.authResults[0] === 0
       if (granted) {
         this.grantedCache.add(permission)

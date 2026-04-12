@@ -1,4 +1,4 @@
-import { DataRepository } from "./DataRepository"
+import { DataRepository, SaveAllItem } from "./DataRepository"
 import { preferences } from "@kit.ArkData"
 
 /**
@@ -12,6 +12,7 @@ export class PreferenceRepository<T> implements DataRepository<T> {
   private context: Context
   private prefs: preferences.Preferences | undefined
   private cache: Map<string, string> = new Map()
+  private knownKeys: Set<string> = new Set()
 
   constructor(storeName: string, context: Context) {
     this.storeName = storeName
@@ -34,73 +35,111 @@ export class PreferenceRepository<T> implements DataRepository<T> {
   }
 
   async save(id: string, entity: T): Promise<void> {
-    const store = await this.getStore()
-    const json = this.serialize(entity)
-    this.cache.set(id, json)
-    await store.put(id, json)
-    await store.flush()
+    try {
+      const store = await this.getStore()
+      const json = this.serialize(entity)
+      this.cache.set(id, json)
+      this.knownKeys.add(id)
+      await store.put(id, json)
+      await store.flush()
+    } catch (e) {
+      console.error(`[PreferenceRepository] save failed for '${id}'`, e)
+    }
   }
 
-  async saveAll(entities: Array<{ id: string, data: T }>): Promise<void> {
-    const store = await this.getStore()
-    for (const item of entities) {
-      const json = this.serialize(item.data)
-      this.cache.set(item.id, json)
-      await store.put(item.id, json)
+  async saveAll(entities: SaveAllItem<T>[]): Promise<void> {
+    try {
+      const store = await this.getStore()
+      for (const item of entities) {
+        const json = this.serialize(item.data)
+        this.cache.set(item.id, json)
+        this.knownKeys.add(item.id)
+        await store.put(item.id, json)
+      }
+      await store.flush()
+    } catch (e) {
+      console.error('[PreferenceRepository] saveAll failed', e)
     }
-    await store.flush()
   }
 
   async findById(id: string): Promise<T | undefined> {
-    // 先查内存缓存
-    const cached = this.cache.get(id)
-    if (cached !== undefined) {
-      return this.deserialize(cached)
-    }
-    const store = await this.getStore()
-    const json = await store.get(id, '') as string
-    if (!json) {
+    try {
+      // 先查内存缓存
+      const cached = this.cache.get(id)
+      if (cached !== undefined) {
+        return this.deserialize(cached)
+      }
+      const store = await this.getStore()
+      const json = await store.get(id, '') as string
+      if (!json) {
+        return undefined
+      }
+      this.cache.set(id, json)
+      return this.deserialize(json)
+    } catch (e) {
+      console.error(`[PreferenceRepository] findById failed for '${id}'`, e)
       return undefined
     }
-    this.cache.set(id, json)
-    return this.deserialize(json)
   }
 
   async findAll(): Promise<T[]> {
-    const store = await this.getStore()
-    const allKeys = store.getAllKeys()
-    const results: T[] = []
-    for (const key of allKeys) {
-      const json = this.cache.get(key) ?? await store.get(key, '') as string
-      if (json) {
-        this.cache.set(key, json)
-        results.push(this.deserialize(json))
+    try {
+      const results: T[] = []
+      const keys = Array.from(this.knownKeys)
+      for (const key of keys) {
+        const cached = this.cache.get(key)
+        if (cached !== undefined) {
+          results.push(this.deserialize(cached))
+          continue
+        }
+        const store = await this.getStore()
+        const json = await store.get(key, '') as string
+        if (json) {
+          this.cache.set(key, json)
+          results.push(this.deserialize(json))
+        }
       }
+      return results
+    } catch (e) {
+      console.error('[PreferenceRepository] findAll failed', e)
+      return []
     }
-    return results
   }
 
   async deleteById(id: string): Promise<void> {
-    const store = await this.getStore()
-    this.cache.delete(id)
-    await store.delete(id)
-    await store.flush()
+    try {
+      const store = await this.getStore()
+      this.cache.delete(id)
+      this.knownKeys.delete(id)
+      await store.delete(id)
+      await store.flush()
+    } catch (e) {
+      console.error(`[PreferenceRepository] deleteById failed for '${id}'`, e)
+    }
   }
 
   async deleteAll(): Promise<void> {
-    const store = await this.getStore()
-    this.cache.clear()
-    await store.clear()
-    await store.flush()
+    try {
+      const store = await this.getStore()
+      this.cache.clear()
+      this.knownKeys.clear()
+      await store.clear()
+      await store.flush()
+    } catch (e) {
+      console.error('[PreferenceRepository] deleteAll failed', e)
+    }
   }
 
   async count(): Promise<number> {
-    const store = await this.getStore()
-    return store.getAllKeys().length
+    return this.knownKeys.size
   }
 
   async existsById(id: string): Promise<boolean> {
-    const store = await this.getStore()
-    return store.has(id)
+    try {
+      const store = await this.getStore()
+      return store.has(id)
+    } catch (e) {
+      return this.knownKeys.has(id)
+    }
   }
 }

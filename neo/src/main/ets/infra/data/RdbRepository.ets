@@ -1,4 +1,4 @@
-import { DataRepository } from "./DataRepository"
+import { DataRepository, SaveAllItem } from "./DataRepository"
 import { relationalStore } from "@kit.ArkData"
 
 /**
@@ -18,7 +18,7 @@ export class RdbRepository<T> implements DataRepository<T> {
    * @param storeName  RDB 数据库文件名
    * @param tableName  表名
    * @param context    应用上下文
-   * @param createSql  建表 SQL（如 'CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT)'）
+   * @param createSql  建表 SQL
    */
   constructor(storeName: string, tableName: string, context: Context, createSql: string) {
     this.storeName = storeName
@@ -47,6 +47,10 @@ export class RdbRepository<T> implements DataRepository<T> {
     return JSON.parse(json) as T
   }
 
+  private createPredicates(): relationalStore.RdbPredicates {
+    return new relationalStore.RdbPredicates(this.tableName)
+  }
+
   async save(id: string, entity: T): Promise<void> {
     const store = await this.getStore()
     const json = this.serialize(entity)
@@ -55,7 +59,8 @@ export class RdbRepository<T> implements DataRepository<T> {
     const valueBucket: relationalStore.ValuesBucket = {
       'data': json
     }
-    const rowsAffected = await store.update(valueBucket, relationalStore.predicatesFrom(this.tableName).equalTo('id', id))
+    const predicates = this.createPredicates().equalTo('id', id)
+    const rowsAffected = await store.update(valueBucket, predicates)
 
     if (rowsAffected === 0) {
       const insertBucket: relationalStore.ValuesBucket = {
@@ -66,7 +71,7 @@ export class RdbRepository<T> implements DataRepository<T> {
     }
   }
 
-  async saveAll(entities: Array<{ id: string, data: T }>): Promise<void> {
+  async saveAll(entities: SaveAllItem<T>[]): Promise<void> {
     for (const item of entities) {
       await this.save(item.id, item.data)
     }
@@ -74,7 +79,7 @@ export class RdbRepository<T> implements DataRepository<T> {
 
   async findById(id: string): Promise<T | undefined> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName).equalTo('id', id)
+    const predicates = this.createPredicates().equalTo('id', id)
     const resultSet = await store.query(predicates, ['data'])
 
     try {
@@ -90,7 +95,7 @@ export class RdbRepository<T> implements DataRepository<T> {
 
   async findAll(): Promise<T[]> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName)
+    const predicates = this.createPredicates()
     const resultSet = await store.query(predicates, ['data'])
 
     const results: T[] = []
@@ -107,19 +112,19 @@ export class RdbRepository<T> implements DataRepository<T> {
 
   async deleteById(id: string): Promise<void> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName).equalTo('id', id)
+    const predicates = this.createPredicates().equalTo('id', id)
     await store.delete(predicates)
   }
 
   async deleteAll(): Promise<void> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName)
+    const predicates = this.createPredicates()
     await store.delete(predicates)
   }
 
   async count(): Promise<number> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName)
+    const predicates = this.createPredicates()
     const resultSet = await store.query(predicates, ['COUNT(*) as cnt'])
 
     try {
@@ -134,7 +139,7 @@ export class RdbRepository<T> implements DataRepository<T> {
 
   async existsById(id: string): Promise<boolean> {
     const store = await this.getStore()
-    const predicates = relationalStore.predicatesFrom(this.tableName).equalTo('id', id)
+    const predicates = this.createPredicates().equalTo('id', id)
     const resultSet = await store.query(predicates, ['id'])
 
     try {

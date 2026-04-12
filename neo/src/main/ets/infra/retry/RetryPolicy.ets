@@ -19,9 +19,9 @@ export interface RetryConfig {
   baseDelay: number            // 基础延迟（ms）
   maxDelay: number             // 最大延迟（ms）
   backoffMultiplier: number    // 退避倍数
-  retryableErrors?: string[]   // 可重试的错误类型
-  circuitThreshold?: number    // 熔断阈值（连续失败次数）
-  circuitResetTime?: number    // 熔断恢复时间（ms）
+  retryableErrors: string[]    // 可重试的错误类型
+  circuitThreshold: number     // 熔断阈值（连续失败次数）
+  circuitResetTime: number     // 熔断恢复时间（ms）
 }
 
 export enum CircuitState {
@@ -36,7 +36,7 @@ export class RetryPolicy {
   private circuitState: CircuitState = CircuitState.CLOSED
   private lastFailureTime: number = 0
 
-  constructor(config: Partial<RetryConfig> & { maxRetries: number }) {
+  constructor(config: RetryConfig) {
     this.config = {
       maxRetries: config.maxRetries,
       baseDelay: config.baseDelay ?? 1000,

@@ -23,6 +23,7 @@ export { Scope, ScopeManager, scopeManager } from "./src/main/ets/core/Scope"
 // ========================
 // Core — State Binding
 // ========================
+export { Observable } from "./src/main/ets/core/Observable"
 export { StateBinder } from "./src/main/ets/core/StateBinder"
 
 // ========================

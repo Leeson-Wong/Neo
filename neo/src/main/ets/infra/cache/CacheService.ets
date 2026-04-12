@@ -86,7 +86,7 @@ export class CacheService {
    * 判断缓存是否存在且未过期
    */
   has(key: string): boolean {
-    return this.get(key) !== undefined
+    return this.get<Object>(key) !== undefined
   }
 
   /**
@@ -128,7 +128,7 @@ export class CacheService {
   private evictIfNeeded(): void {
     if (this.cache.size >= this.maxSize) {
       // LRU：删除最早插入的（Map 迭代顺序 = 插入顺序）
-      const firstKey = this.cache.keys().next().value
+      const firstKey: string | undefined = this.cache.keys().next().value as string | undefined
       if (firstKey !== undefined) {
         this.cache.delete(firstKey)
       }

@@ -1,3 +1,6 @@
+import { PreferenceRepository } from "./PreferenceRepository"
+import { MemoryRepository } from "./MemoryRepository"
+
 /**
  * DataRepository<T> — 抽象数据仓库接口
  *
@@ -9,12 +12,19 @@
  *   await userRepo.save('u1', { name: 'Alice', age: 30 })
  *   const user = await userRepo.findById('u1')
  */
+
+/** 批量保存的条目类型 */
+export interface SaveAllItem<T> {
+  id: string
+  data: T
+}
+
 export interface DataRepository<T> {
   /** 保存/更新 */
   save(id: string, entity: T): Promise<void>
 
   /** 批量保存 */
-  saveAll(entities: Array<{ id: string, data: T }>): Promise<void>
+  saveAll(entities: SaveAllItem<T>[]): Promise<void>
 
   /** 按 ID 查找 */
   findById(id: string): Promise<T | undefined>
@@ -40,13 +50,10 @@ export interface DataRepository<T> {
  */
 export class RepositoryFactory {
   static createPreference<T>(name: string, context: Context): DataRepository<T> {
-    // 动态导入避免编译依赖
-    const { PreferenceRepository } = require('./PreferenceRepository')
     return new PreferenceRepository<T>(name, context)
   }
 
   static createMemory<T>(): DataRepository<T> {
-    const { MemoryRepository } = require('./MemoryRepository')
     return new MemoryRepository<T>()
   }
 }

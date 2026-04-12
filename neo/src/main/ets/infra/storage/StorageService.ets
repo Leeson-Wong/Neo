@@ -23,6 +23,7 @@ export class StorageService {
   private context: Context
   private prefs: preferences.Preferences | undefined
   private cache: Map<string, string> = new Map()
+  private knownKeys: Set<string> = new Set()
   private migrations: Map<number, MigrationFn> = new Map()
   private currentVersion: number = 1
 
@@ -44,6 +45,7 @@ export class StorageService {
   async set(key: string, value: string): Promise<void> {
     this.ensureInit()
     this.cache.set(key, value)
+    this.knownKeys.add(key)
     await this.prefs!.put(key, value)
     await this.prefs!.flush()
   }
@@ -78,7 +80,7 @@ export class StorageService {
     if (!str) return defaultValue
     try {
       return JSON.parse(str) as T
-    } catch {
+    } catch (_e) {
       return defaultValue
     }
   }
@@ -86,6 +88,7 @@ export class StorageService {
   async remove(key: string): Promise<void> {
     this.ensureInit()
     this.cache.delete(key)
+    this.knownKeys.delete(key)
     await this.prefs!.delete(key)
     await this.prefs!.flush()
   }
@@ -98,6 +101,7 @@ export class StorageService {
   async clear(): Promise<void> {
     this.ensureInit()
     this.cache.clear()
+    this.knownKeys.clear()
     await this.prefs!.clear()
     await this.prefs!.flush()
   }
@@ -114,16 +118,19 @@ export class StorageService {
     while (current < to) {
       const migration = this.migrations.get(current)
       if (migration) {
-        // 获取所有数据
-        const allKeys = this.prefs!.getAllKeys()
+        // 获取所有数据（从 knownKeys 跟踪）
+        const allKeys = Array.from(this.knownKeys)
         const data: Record<string, string> = {}
         for (const key of allKeys) {
           data[key] = await this.prefs!.get(key, '') as string
         }
 
         const migrated = migration(data)
-        for (const [key, value] of Object.entries(migrated)) {
+        const migratedKeys = Object.keys(migrated)
+        for (const key of migratedKeys) {
+          const value = migrated[key]
           await this.prefs!.put(key, value)
+          this.knownKeys.add(key)
         }
       }
       current++

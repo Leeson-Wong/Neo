@@ -1,23 +1,16 @@
 import { AppPropagation } from "./AppPropagation"
 import { ServiceLifeCycle } from "./ServiceLifeCycle"
 import { serviceManager } from "./ServiceManager"
+import { Service } from "./Service"
 
 /**
  * Scope — 页面级作用域，绑定到 ArkUI 页面生命周期
- *
- * 借鉴 Koin 的 Scope Archetype（绑定到 Activity/Fragment 生命周期）
- * neo 对应：Scope 绑定到 Page 生命周期（aboutToAppear/aboutDisappear）
- *
- * 用法:
- *   // 在页面 aboutToAppear 中:
- *   const scope = scopeManager.createScope('SettingsPage')
- *   scope.link(page)  // 自动绑定页面生命周期
- *
- *   // 在页面中获取作用域内的 Service
- *   const service = scope.get<MyService>('MyService')
- *
- *   // 页面 aboutToDisappear 时自动 cleanup
  */
+
+/** 页面生命周期接口 — bindTo() 参数 */
+interface PageLifecycle {
+  aboutToDisappear?: () => void
+}
 
 /**
  * 作用域实例 — 管理一组页面级 Service 的生命周期
@@ -82,8 +75,8 @@ export class Scope {
     // 并行 unload 所有作用域内的服务
     const unloadTasks: Promise<boolean>[] = []
     this.services.forEach(service => {
-      if ('unload' in service && typeof (service as Record<string, Object>)['unload'] === 'function') {
-        unloadTasks.push((service as Service).unload())
+      if (service instanceof Service) {
+        unloadTasks.push(service.unload())
       }
     })
 
@@ -105,11 +98,11 @@ export class Scope {
    *     this.scope.bindTo(this)
    *   }
    */
-  bindTo(page: { aboutToDisappear?: () => void }): void {
-    const originalDisappear = page.aboutToDisappear?.bind(page)
+  bindTo(page: PageLifecycle): void {
+    const originalDisappear = page.aboutToDisappear
     const scopeRef = this
 
-    page.aboutToDisappear = function () {
+    page.aboutToDisappear = () => {
       scopeRef.close()
       if (originalDisappear) {
         originalDisappear()
@@ -184,14 +177,22 @@ export class ScopeManager {
     })
     return count
   }
+
+  /**
+   * 关闭并移除所有作用域
+   */
+  async removeAllScopes(): Promise<void> {
+    const ids: string[] = []
+    this.scopes.forEach((_, id) => {
+      ids.push(id)
+    })
+    for (const id of ids) {
+      await this.removeScope(id)
+    }
+  }
 }
 
 /**
  * 全局 ScopeManager 单例
  */
 export const scopeManager = new ScopeManager()
-
-// Internal type reference for Service.unload
-interface Service {
-  unload(): Promise<boolean>
-}

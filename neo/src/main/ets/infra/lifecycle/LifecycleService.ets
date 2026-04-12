@@ -1,6 +1,11 @@
 import { serviceManager } from "../../core/ServiceManager"
 import { eventBus } from "../event/EventBus"
 
+/** 前台事件载荷 */
+class ForegroundPayload {
+  wasBackgroundDuration: number = 0
+}
+
 /**
  * LifecycleService — 应用级生命周期管理
  *
@@ -36,7 +41,9 @@ export class LifecycleService {
     this.isForeground = true
     const wasBackgroundDuration = Date.now() - this.lastForegroundTime
 
-    eventBus.emit('lifecycle:foreground', { wasBackgroundDuration } as Object)
+    const fgPayload = new ForegroundPayload()
+    fgPayload.wasBackgroundDuration = wasBackgroundDuration
+    eventBus.emit('lifecycle:foreground', fgPayload as Object)
 
     try {
       await serviceManager.loginCallback()

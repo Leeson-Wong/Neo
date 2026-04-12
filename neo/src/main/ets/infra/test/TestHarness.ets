@@ -17,9 +17,12 @@ import { ServiceLifeCycle } from "../../core/ServiceLifeCycle"
  *   harness.assertLifecycle('UserService', ServiceLifeCycle.WORKING)
  */
 
+/** Mock ResourceManager — 测试用空实现 */
+class MockResourceManager {}
+
 /** Mock 上下文 — 测试用，无需真实 AbilityContext */
 export class MockContext {
-  resourceManager: Object = {}
+  resourceManager: Object = new MockResourceManager()
   filesDir: string = '/tmp/test'
   cacheDir: string = '/tmp/test/cache'
   tempDir: string = '/tmp/test/temp'

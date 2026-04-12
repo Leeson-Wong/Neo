@@ -14,8 +14,9 @@ import { Scope, scopeManager } from "../../core/Scope"
  *   nav.back()
  */
 export class NavigationService {
-  private routes: Map<string, NavRouteConfig> = new Map()
+  private routes: Map<string, NavRouteConfigImpl> = new Map()
   private navStack: NavPathStack | undefined
+  private currentRouteName: string | undefined
 
   /**
    * 设置导航栈
@@ -27,8 +28,8 @@ export class NavigationService {
   /**
    * 注册路由
    */
-  register(name: string, config?: NavRouteConfig): void {
-    this.routes.set(name, config ?? {})
+  register(name: string, config?: NavRouteConfigImpl): void {
+    this.routes.set(name, config ?? new NavRouteConfigImpl())
   }
 
   /**
@@ -42,6 +43,7 @@ export class NavigationService {
 
     // 创建页面 Scope
     scopeManager.createScope(name)
+    this.currentRouteName = name
 
     this.navStack.pushPathByName(name, param)
   }
@@ -52,10 +54,9 @@ export class NavigationService {
   back(): void {
     if (!this.navStack) return
 
-    // 关闭当前页面的 Scope
-    const top = this.navStack.getParent()
-    if (top) {
-      scopeManager.removeScope(top.name)
+    // 关闭当前页面的 Scope（通过跟踪的名称）
+    if (this.currentRouteName) {
+      scopeManager.removeScope(this.currentRouteName)
     }
 
     this.navStack.pop()
@@ -70,6 +71,7 @@ export class NavigationService {
     // 关闭当前 Scope，创建新的
     scopeManager.removeScope(name)
     scopeManager.createScope(name)
+    this.currentRouteName = name
 
     this.navStack.replacePathByName(name, param)
   }
@@ -78,16 +80,16 @@ export class NavigationService {
    * 清空导航栈
    */
   clear(): void {
-    scopeManager.scopes?.forEach((_, id) => scopeManager.removeScope(id))
+    scopeManager.removeAllScopes()
     this.navStack?.clear()
+    this.currentRouteName = undefined
   }
 
   /**
    * 获取当前页面名称
    */
   getCurrentRoute(): string | undefined {
-    // NavPathStack 没有直接暴露当前路由名，需要从 Scope 推断
-    return undefined
+    return this.currentRouteName
   }
 
   /**
@@ -98,7 +100,7 @@ export class NavigationService {
   }
 }
 
-interface NavRouteConfig {
-  scope?: boolean        // 是否自动创建 Scope（默认 true）
-  animated?: boolean     // 是否有转场动画
+class NavRouteConfigImpl {
+  scope: boolean = true
+  animated: boolean = true
 }

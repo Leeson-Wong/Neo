@@ -47,7 +47,7 @@ export class CoroutineScope {
 
     const promise = task().then(() => {
       this.tasks.delete(taskId)
-    }).catch(e => {
+    }).catch((e: Error) => {
       this.tasks.delete(taskId)
       if (!this.cancelled) {
         console.error(`[CoroutineScope] Task ${taskId} failed:`, e)

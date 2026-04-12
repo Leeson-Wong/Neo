@@ -73,12 +73,13 @@ export class InterceptorChain {
     target: () => Promise<T>,
     args: Object[] = []
   ): Promise<T> {
+    const metadata: Record<string, Object> = {}
     const context: InterceptorContext = {
       serviceName,
       methodName,
       args,
       startTime: Date.now(),
-      metadata: {}
+      metadata
     }
 
     // 前置拦截

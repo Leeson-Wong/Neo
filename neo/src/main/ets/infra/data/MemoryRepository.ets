@@ -1,4 +1,4 @@
-import { DataRepository } from "./DataRepository"
+import { DataRepository, SaveAllItem } from "./DataRepository"
 
 /**
  * MemoryRepository — 纯内存实现，用于开发和测试
@@ -13,7 +13,7 @@ export class MemoryRepository<T> implements DataRepository<T> {
     this.store.set(id, entity)
   }
 
-  async saveAll(entities: Array<{ id: string, data: T }>): Promise<void> {
+  async saveAll(entities: SaveAllItem<T>[]): Promise<void> {
     for (const item of entities) {
       this.store.set(item.id, item.data)
     }

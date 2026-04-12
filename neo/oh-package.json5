@@ -1,27 +1,13 @@
 {
   "name": "neo",
   "version": "0.3.0",
-  "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",
+  "description": "Lightweight DI framework + utility ecosystem for HarmonyOS ArkUI",
   "main": "Index.ets",
-  "author": "neo",
-  "license": "MIT",
   "types": "Index.ets",
   "type": "module",
-  "keywords": [
-    "HarmonyOS",
-    "ArkUI",
-    "ArkTS",
-    "DI",
-    "IoC",
-    "Service",
-    "Framework",
-    "StateBinder",
-    "EventBus",
-    "Theme"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/neo/neo.git"
-  },
+  "author": "LeesonWong",
+  "license": "MIT",
+  "repository": "https://github.com/Leeson-Wong/QuizApp",
+  "keywords": ["harmonyos", "arkui", "di", "framework", "service", "observable", "arkts"],
   "dependencies": {}
 }

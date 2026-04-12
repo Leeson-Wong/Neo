@@ -1,18 +1,13 @@
-import { DataRepository } from "./DataRepository"
+import { DataRepository, SaveAllItem } from "./DataRepository"
 import { http } from "@kit.NetworkKit"
 
 /**
  * NetworkRepository — 基于 HTTP 网络请求的 DataRepository
- *
- * 适合 RESTful API 数据源，自动 JSON 序列化
- *
- * 用法:
- *   const userRepo = new NetworkRepository<User>({
- *     baseUrl: 'https://api.example.com/users',
- *     headers: { 'Authorization': 'Bearer xxx' },
- *   })
- *   const user = await userRepo.findById('u1')
  */
+
+/** 默认 HTTP 头 */
+const DEFAULT_CONTENT_TYPE: Record<string, string> = {}
+
 export interface NetworkConfig {
   baseUrl: string
   headers?: Record<string, string>
@@ -24,6 +19,7 @@ export class NetworkRepository<T> implements DataRepository<T> {
 
   constructor(config: NetworkConfig) {
     this.config = config
+    DEFAULT_CONTENT_TYPE['Content-Type'] = 'application/json'
   }
 
   private buildUrl(id?: string): string {
@@ -41,7 +37,7 @@ export class NetworkRepository<T> implements DataRepository<T> {
     try {
       const options: http.HttpRequestOptions = {
         method,
-        header: this.config.headers ?? { 'Content-Type': 'application/json' },
+        header: this.config.headers ?? DEFAULT_CONTENT_TYPE,
         readTimeout: this.config.timeout ?? 10000,
         connectTimeout: this.config.timeout ?? 10000,
       }
@@ -67,7 +63,7 @@ export class NetworkRepository<T> implements DataRepository<T> {
     await this.request(http.RequestMethod.PUT, this.buildUrl(id), entity as Object)
   }
 
-  async saveAll(entities: Array<{ id: string, data: T }>): Promise<void> {
+  async saveAll(entities: SaveAllItem<T>[]): Promise<void> {
     await Promise.all(entities.map(e => this.save(e.id, e.data)))
   }
 
@@ -101,7 +97,7 @@ export class NetworkRepository<T> implements DataRepository<T> {
     try {
       const result = await this.findById(id)
       return result !== undefined
-    } catch {
+    } catch (_e) {
       return false
     }
   }
