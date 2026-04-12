@@ -1,6 +1,6 @@
 {
   "name": "neo-project",
-  "version": "0.3.0",
+  "version": "0.0.1",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",
   "author": "neo",
   "license": "MIT",
@@ -18,7 +18,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/neo/neo.git"
+    "url": "https://github.com/Leeson-Wong/Neo.git"
   },
   "dependencies": {}
 }

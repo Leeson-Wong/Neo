@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "TaskFlow",
+    "env": "prod",
+    "version": "0.0.1"
+  },
+  "sync": {
+    "intervalMs": 60000,
+    "maxRetries": 5
+  },
+  "cache": {
+    "maxSize": 500,
+    "ttlMs": 600000
+  },
+  "reminder": {
+    "advanceMs": 3600000
+  },
+  "logging": {
+    "level": "WARN"
+  }
+}

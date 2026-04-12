@@ -1,0 +1,19 @@
+{
+  "string": [
+    { "name": "tab_tasks", "value": "Tasks" },
+    { "name": "tab_categories", "value": "Categories" },
+    { "name": "tab_stats", "value": "Stats" },
+    { "name": "tab_settings", "value": "Settings" },
+    { "name": "btn_add_task", "value": "Add Task" },
+    { "name": "btn_save", "value": "Save" },
+    { "name": "btn_delete", "value": "Delete" },
+    { "name": "label_title", "value": "Title" },
+    { "name": "label_description", "value": "Description" },
+    { "name": "label_priority", "value": "Priority" },
+    { "name": "label_category", "value": "Category" },
+    { "name": "empty_no_tasks", "value": "No tasks yet. Tap + to create one!" },
+    { "name": "settings_theme", "value": "Dark Mode" },
+    { "name": "settings_language", "value": "Language" },
+    { "name": "settings_env", "value": "Environment" }
+  ]
+}

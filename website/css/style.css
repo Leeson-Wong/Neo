@@ -1,0 +1,127 @@
+/* Neo Website — Custom Styles */
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+/* Selection */
+::selection {
+  background: #3B82F6;
+  color: white;
+}
+
+/* Fade-in animation for sections */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Code blocks */
+pre code {
+  line-height: 1.6;
+}
+
+/* Feature cards hover */
+.feature-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.1);
+}
+
+.dark .feature-card:hover {
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.15);
+}
+
+/* Table styling */
+table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+  background-color: rgba(59, 130, 246, 0.04);
+}
+
+.dark table tbody tr:hover {
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+/* Phase arrow connector on mobile */
+@media (max-width: 640px) {
+  .flex-col > div[class*="bg-primary"] {
+    position: relative;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Nav link active state */
+nav a[href] {
+  position: relative;
+}
+
+/* API card */
+.api-card {
+  transition: border-color 0.2s ease;
+}
+
+.api-card:hover {
+  border-color: #3B82F6;
+}
+
+/* Pulse animation for badge */
+@keyframes gentle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: gentle-pulse 2s ease-in-out infinite;
+}
+
+/* Responsive table */
+@media (max-width: 640px) {
+  table {
+    font-size: 0.8rem;
+  }
+  table th, table td {
+    padding: 0.5rem;
+  }
+}
+
+/* Print styles */
+@media print {
+  nav, footer { display: none; }
+  .fade-in { opacity: 1; transform: none; }
+}

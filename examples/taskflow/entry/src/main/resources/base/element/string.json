@@ -1,0 +1,11 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "TaskFlow Entry Module" },
+    { "name": "ability_desc", "value": "TaskFlow Main Ability" },
+    { "name": "ability_label", "value": "TaskFlow" },
+    { "name": "tab_tasks", "value": "Tasks" },
+    { "name": "tab_categories", "value": "Categories" },
+    { "name": "tab_stats", "value": "Stats" },
+    { "name": "tab_settings", "value": "Settings" }
+  ]
+}

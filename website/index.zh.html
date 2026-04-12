@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neo — 鸿蒙 ArkUI 轻量级 DI 框架</title>
+  <meta name="description" content="Neo 是面向鸿蒙 HarmonyOS ArkUI 的轻量级依赖注入框架及实用工具生态。">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A' },
+            neo: { dark: '#0F172A', card: '#1E293B' }
+          },
+          fontFamily: {
+            sans: ['Noto Sans SC', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-white dark:bg-neo-dark text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-neo-dark/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img src="assets/logo.svg" alt="Neo" class="h-8 w-8">
+        <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent">Neo</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm">
+        <a href="#philosophy" class="hover:text-primary-500 transition-colors">设计理念</a>
+        <a href="#features" class="hover:text-primary-500 transition-colors">功能特性</a>
+        <a href="#quickstart" class="hover:text-primary-500 transition-colors">快速开始</a>
+        <a href="#architecture" class="hover:text-primary-500 transition-colors">架构设计</a>
+        <a href="#comparison" class="hover:text-primary-500 transition-colors">方案对比</a>
+        <a href="#api" class="hover:text-primary-500 transition-colors">API 参考</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="text-sm px-3 py-1 rounded-full border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">English</a>
+        <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <a href="https://github.com/Leeson-Wong/Neo" target="_blank" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero" class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-neo-dark dark:via-neo-dark dark:to-primary-900/20"></div>
+    <div class="max-w-7xl mx-auto relative">
+      <div class="text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium mb-8">
+          <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
+          面向鸿蒙的开源 DI 框架
+        </div>
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6">
+          <span class="bg-gradient-to-r from-primary-800 via-primary-500 to-primary-400 bg-clip-text text-transparent">构建 ArkUI 应用</span>
+          <br>
+          <span class="text-gray-900 dark:text-white">的正确姿势</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
+          Neo 是一个轻量级依赖注入框架，内置 30+ 实用模块，助你构建可扩展的鸿蒙应用。
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div class="relative flex-1 max-w-lg">
+            <div class="bg-gray-900 dark:bg-gray-800 rounded-xl p-4 font-mono text-sm text-gray-300 overflow-x-auto">
+              <span class="text-gray-500"># 安装</span><br>
+              <span class="text-primary-400">ohpm</span> install neo
+            </div>
+          </div>
+        </div>
+        <!-- Mini code preview -->
+        <div class="max-w-2xl mx-auto bg-gray-900 dark:bg-gray-800 rounded-2xl p-6 text-left shadow-2xl shadow-primary-500/10">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <span class="ml-4 text-gray-500 text-sm font-mono">EntryAbility.ets</span>
+          </div>
+          <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">import</span> { serviceManager } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+<span class="text-purple-400">import</span> { appModule } <span class="text-purple-400">from</span> <span class="text-green-400">'./modules/AppModule'</span>
+
+<span class="text-gray-500">// 3 行代码启动整个应用</span>
+serviceManager.<span class="text-yellow-300">register</span>(<span class="text-purple-400">this</span>.context)
+serviceManager.<span class="text-yellow-300">loadModule</span>(appModule)
+serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design Philosophy -->
+  <section id="philosophy" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">设计理念</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">源自真实鸿蒙项目的实战沉淀——为中小团队对抗混乱代码而生。</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 mb-12">
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <h3 class="text-lg font-semibold mb-3 text-primary-600">问题</h3>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+            在中小型鸿蒙开发团队中，业务逻辑往往平铺在组件和页面中。层级浅、耦合高、内聚差。随着功能叠加，维护成本指数级增长——代码变成一件"百衲衣"，谁也不敢重构。看似面向对象，实则面向过程，补丁叠补丁是常态。
+          </p>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <h3 class="text-lg font-semibold mb-3 text-primary-600">方案</h3>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Neo 施加两种约束：(1) <strong>结构化的四层架构</strong>（基础设施 → 领域 → 功能 → 应用入口），层级边界有明确的渗透规则；(2) <strong>模块化服务约束</strong>，通过分阶段、依赖感知的启动编排——借鉴 Java/Bean 世界的 IoC 概念，适配 ArkUI。
+          </p>
+        </div>
+      </div>
+      <!-- 4-Layer Architecture Diagram -->
+      <div class="max-w-3xl mx-auto">
+        <h3 class="text-center text-lg font-semibold mb-6">四层架构</h3>
+        <div class="flex flex-col gap-3">
+          <div class="bg-primary-100 dark:bg-primary-900/30 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-800 dark:text-primary-300">应用入口</div>
+            <div class="text-sm text-primary-600 dark:text-primary-400">页面、路由、一多适配</div>
+          </div>
+          <div class="bg-primary-200 dark:bg-primary-800/40 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-800 dark:text-primary-200">Features 功能模块</div>
+            <div class="text-sm text-primary-600 dark:text-primary-400">只处理页面交互，不处理数据逻辑</div>
+          </div>
+          <div class="bg-primary-300 dark:bg-primary-700/50 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-900 dark:text-primary-100">Domains 领域建模</div>
+            <div class="text-sm text-primary-700 dark:text-primary-300">业务数据获取与跨功能服务</div>
+          </div>
+          <div class="bg-primary-400 dark:bg-primary-600/60 rounded-xl p-5 text-center">
+            <div class="font-bold text-white">Infra 基础设施</div>
+            <div class="text-sm text-primary-100">无状态设计，三方 SDK、数据库、网络</div>
+          </div>
+        </div>
+      </div>
+      <!-- Startup optimization -->
+      <div class="mt-12 max-w-3xl mx-auto bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+        <h3 class="text-lg font-semibold mb-3 text-primary-600">经过验证的启动优化</h3>
+        <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+          在已上线项目中，Neo 的分阶段加载将冷启动 TTID 从 675ms 降至 335ms。核心服务同步加载（应用立即可交互），非关键服务在后台继续加载。每个模块的生命周期可控、可观测。结构化不是为了"炫技"，而是为业务服务的工程手段。
+        </p>
+        <div class="flex items-center justify-center gap-8 text-center">
+          <div>
+            <div class="text-3xl font-bold text-red-500 line-through">675ms</div>
+            <div class="text-xs text-gray-500">优化前</div>
+          </div>
+          <div class="text-2xl text-gray-400">&#x2192;</div>
+          <div>
+            <div class="text-3xl font-bold text-green-500">335ms</div>
+            <div class="text-xs text-gray-500">使用 Neo 后</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">一站式工具集</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">30+ 生产就绪模块，覆盖 DI、状态管理、数据持久化、网络、主题等。</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="feature-grid-zh">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">三步快速上手</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">1</div>
+          <h3 class="text-lg font-semibold mb-3">安装</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>ohpm install neo</code></pre>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">2</div>
+          <h3 class="text-lg font-semibold mb-3">定义模块</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">const</span> app = <span class="text-purple-400">new</span> <span class="text-yellow-300">NeoModule</span>(<span class="text-green-400">'App'</span>, [
+  { tag: <span class="text-green-400">'TaskService'</span>,
+    phase: BUSINESS_PHASE,
+    factory: () => <span class="text-purple-400">new</span> <span class="text-yellow-300">TaskService</span>() }
+])</code></pre>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">3</div>
+          <h3 class="text-lg font-semibold mb-3">启动</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>serviceManager.<span class="text-yellow-300">register</span>(context)
+serviceManager.<span class="text-yellow-300">loadModule</span>(app)
+serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section id="architecture" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">分阶段加载</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">服务按确定性阶段加载，确保依赖在使用前已就绪。</p>
+      </div>
+      <div class="max-w-4xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-stretch gap-4">
+          <div class="flex-1 bg-primary-900 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-300 mb-2">优先级 10</div>
+            <h4 class="text-lg font-bold mb-2">GLOBAL</h4>
+            <p class="text-sm text-primary-200">配置、数据库、日志</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-700 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-700 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-300 mb-2">优先级 20</div>
+            <h4 class="text-lg font-bold mb-2">BUSINESS</h4>
+            <p class="text-sm text-primary-200">核心业务、CRUD、同步</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-500 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-500 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-100 mb-2">优先级 30</div>
+            <h4 class="text-lg font-bold mb-2">FEATURE</h4>
+            <p class="text-sm text-primary-100">主题、国际化、分析</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-300 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-300 text-primary-900 rounded-2xl p-6">
+            <div class="text-xs font-mono text-primary-600 mb-2">优先级 40</div>
+            <h4 class="text-lg font-bold mb-2">LAZY</h4>
+            <p class="text-sm text-primary-700">按需加载</p>
+          </div>
+        </div>
+        <div class="mt-8 bg-gray-100 dark:bg-gray-800 rounded-xl p-6">
+          <pre class="text-sm font-mono text-gray-700 dark:text-gray-300 overflow-x-auto"><code><span class="text-gray-500">// 在默认阶段之间创建自定义阶段</span>
+<span class="text-purple-400">import</span> { createPhase } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+
+<span class="text-purple-400">const</span> CACHE_PHASE = <span class="text-yellow-300">createPhase</span>({
+  name: <span class="text-green-400">'CACHE'</span>,
+  priority: <span class="text-orange-400">15</span>,  <span class="text-gray-500">// 在 GLOBAL(10) 和 BUSINESS(20) 之间</span>
+  waitForComplete: <span class="text-orange-400">false</span>,
+  description: <span class="text-green-400">'缓存预热'</span>
+})</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="comparison" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">为什么选择 Neo？</h2>
+      </div>
+      <div class="max-w-4xl mx-auto overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-gray-200 dark:border-gray-700">
+              <th class="text-left py-4 px-4 font-semibold">特性</th>
+              <th class="text-center py-4 px-4 font-semibold text-primary-600">Neo</th>
+              <th class="text-center py-4 px-4 font-semibold">Koin</th>
+              <th class="text-center py-4 px-4 font-semibold">Spring</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-body-zh">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Example Showcase -->
+  <section id="example" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">真实项目示例</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">TaskFlow — 一个完整使用所有 Neo 模块的任务管理应用。</p>
+      </div>
+      <div class="max-w-4xl mx-auto bg-gray-900 dark:bg-gray-800 rounded-2xl p-8 shadow-2xl">
+        <div class="flex items-center gap-2 mb-6">
+          <div class="w-3 h-3 rounded-full bg-red-500"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="ml-4 text-gray-500 text-sm font-mono">TaskService.ets</span>
+        </div>
+        <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">export class</span> <span class="text-yellow-300">TaskService</span> <span class="text-purple-400">extends</span> Service {
+  <span class="text-purple-400">private</span> tasks = <span class="text-purple-400">new</span> <span class="text-yellow-300">Observable</span>&lt;Task[]&gt;([])
+
+  <span class="text-purple-400">async</span> addTask(task: Task): <span class="text-yellow-300">Promise</span>&lt;Task&gt; {
+    <span class="text-purple-400">return await this</span>.interceptorChain.<span class="text-yellow-300">execute</span>(
+      <span class="text-green-400">'TaskService'</span>, <span class="text-green-400">'addTask'</span>,
+      <span class="text-purple-400">async</span> () => {
+        <span class="text-purple-400">this</span>.tasks.<span class="text-yellow-300">setValue</span>([...<span class="text-purple-400">this</span>.tasks.<span class="text-yellow-300">getValue</span>(), task])
+        <span class="text-yellow-300">eventBus</span>.<span class="text-yellow-300">emit</span>(<span class="text-green-400">'task:added'</span>, { task })
+        <span class="text-purple-400">return</span> task
+      }
+    )
+  }
+}</code></pre>
+      </div>
+      <div class="mt-8 grid sm:grid-cols-3 gap-6 text-center">
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">30+</div>
+          <div class="text-sm text-gray-500 mt-1">模块使用</div>
+        </div>
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">25+</div>
+          <div class="text-sm text-gray-500 mt-1">源码文件</div>
+        </div>
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">5</div>
+          <div class="text-sm text-gray-500 mt-1">UI 页面</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Reference -->
+  <section id="api" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">API 速览</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto" id="api-grid-zh">
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2">
+        <img src="assets/logo.svg" alt="Neo" class="h-6 w-6">
+        <span class="font-semibold">Neo</span>
+        <span class="text-gray-500 text-sm ml-2">MIT 许可证</span>
+      </div>
+      <div class="flex items-center gap-6 text-sm text-gray-500">
+        <a href="https://github.com/Leeson-Wong/Neo" target="_blank" class="hover:text-primary-500 transition-colors">GitHub</a>
+        <a href="#quickstart" class="hover:text-primary-500 transition-colors">文档</a>
+        <a href="#example" class="hover:text-primary-500 transition-colors">示例</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Chinese-specific initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme()
+      renderFeatures('feature-grid-zh', featuresZH)
+      renderComparison('comparison-body-zh', comparisonZH)
+      renderApi('api-grid-zh', apiZH)
+      observeSections()
+    })
+  </script>
+</body>
+</html>

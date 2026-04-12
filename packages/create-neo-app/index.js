@@ -55,7 +55,7 @@ templates['oh-package.json5'] = `{
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "neo": "^0.3.0"
+    "neo": "^0.0.1"
   }
 }`
 

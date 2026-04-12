@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "TaskFlow",
+    "env": "staging",
+    "version": "0.0.1"
+  },
+  "sync": {
+    "intervalMs": 120000,
+    "maxRetries": 3
+  },
+  "cache": {
+    "maxSize": 300,
+    "ttlMs": 450000
+  },
+  "reminder": {
+    "advanceMs": 3600000
+  },
+  "logging": {
+    "level": "INFO"
+  }
+}

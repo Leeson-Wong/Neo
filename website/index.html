@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neo — Lightweight DI Framework for HarmonyOS ArkUI</title>
+  <meta name="description" content="Neo is a lightweight dependency injection framework and utility ecosystem for HarmonyOS ArkUI applications.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A' },
+            neo: { dark: '#0F172A', card: '#1E293B' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-white dark:bg-neo-dark text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-neo-dark/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img src="assets/logo.svg" alt="Neo" class="h-8 w-8">
+        <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent">Neo</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm">
+        <a href="#philosophy" class="hover:text-primary-500 transition-colors">Philosophy</a>
+        <a href="#features" class="hover:text-primary-500 transition-colors">Features</a>
+        <a href="#quickstart" class="hover:text-primary-500 transition-colors">Quick Start</a>
+        <a href="#architecture" class="hover:text-primary-500 transition-colors">Architecture</a>
+        <a href="#comparison" class="hover:text-primary-500 transition-colors">Comparison</a>
+        <a href="#api" class="hover:text-primary-500 transition-colors">API</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="lang-toggle" class="text-sm px-3 py-1 rounded-full border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">中文</button>
+        <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <a href="https://github.com/Leeson-Wong/Neo" target="_blank" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero" class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-neo-dark dark:via-neo-dark dark:to-primary-900/20"></div>
+    <div class="max-w-7xl mx-auto relative">
+      <div class="text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium mb-8">
+          <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
+          <span data-i18n="hero_badge">Open-source DI for HarmonyOS</span>
+        </div>
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6">
+          <span class="bg-gradient-to-r from-primary-800 via-primary-500 to-primary-400 bg-clip-text text-transparent" data-i18n="hero_title">Build ArkUI Apps</span>
+          <br>
+          <span class="text-gray-900 dark:text-white" data-i18n="hero_title_sub">the Right Way</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto" data-i18n="hero_desc">
+          Neo is a lightweight dependency injection framework with 30+ utility modules — everything you need to build scalable HarmonyOS applications.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div class="relative flex-1 max-w-lg">
+            <div class="bg-gray-900 dark:bg-gray-800 rounded-xl p-4 font-mono text-sm text-gray-300 overflow-x-auto">
+              <span class="text-gray-500"># Install</span><br>
+              <span class="text-primary-400">ohpm</span> install neo
+            </div>
+          </div>
+        </div>
+        <!-- Mini code preview -->
+        <div class="max-w-2xl mx-auto bg-gray-900 dark:bg-gray-800 rounded-2xl p-6 text-left shadow-2xl shadow-primary-500/10">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <span class="ml-4 text-gray-500 text-sm font-mono">EntryAbility.ets</span>
+          </div>
+          <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">import</span> { serviceManager } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+<span class="text-purple-400">import</span> { appModule } <span class="text-purple-400">from</span> <span class="text-green-400">'./modules/AppModule'</span>
+
+<span class="text-gray-500">// 3 lines to wire up your entire app</span>
+serviceManager.<span class="text-yellow-300">register</span>(<span class="text-purple-400">this</span>.context)
+serviceManager.<span class="text-yellow-300">loadModule</span>(appModule)
+serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design Philosophy -->
+  <section id="philosophy" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="phil_title">Design Philosophy</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-3xl mx-auto" data-i18n="phil_desc">Born from real-world HarmonyOS projects — structuring small &amp; medium teams against chaotic codebases.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 mb-12">
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <h3 class="text-lg font-semibold mb-3 text-primary-600" data-i18n="phil_problem_title">The Problem</h3>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed" data-i18n="phil_problem">
+            In small-to-medium HarmonyOS teams, business logic is often flat-spread across pages and components.
+            Layering is shallow, coupling is high, and cohesion is low. As features pile up, maintenance cost
+            grows exponentially — making the codebase a "patch-covered garment" that no one dares to refactor.
+          </p>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <h3 class="text-lg font-semibold mb-3 text-primary-600" data-i18n="phil_solution_title">The Solution</h3>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed" data-i18n="phil_solution">
+            Neo applies two constraints: (1) a <strong>structured 4-layer architecture</strong> (infra → domains → features → app entry)
+            with clear boundary permeation rules; (2) <strong>modular service constraints</strong> with phased, dependency-aware startup
+            ordering — borrowing IoC concepts from the Java/Bean world, adapted for ArkUI.
+          </p>
+        </div>
+      </div>
+      <!-- 4-Layer Architecture Diagram -->
+      <div class="max-w-3xl mx-auto">
+        <h3 class="text-center text-lg font-semibold mb-6" data-i18n="phil_layers_title">4-Layer Architecture</h3>
+        <div class="flex flex-col gap-3">
+          <div class="bg-primary-100 dark:bg-primary-900/30 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-800 dark:text-primary-300">App Entry</div>
+            <div class="text-sm text-primary-600 dark:text-primary-400" data-i18n="phil_l1">Pages, routing, multi-device adaptation</div>
+          </div>
+          <div class="bg-primary-200 dark:bg-primary-800/40 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-800 dark:text-primary-200">Features</div>
+            <div class="text-sm text-primary-600 dark:text-primary-400" data-i18n="phil_l2">Feature modules — page interaction only, no data logic</div>
+          </div>
+          <div class="bg-primary-300 dark:bg-primary-700/50 rounded-xl p-5 text-center">
+            <div class="font-bold text-primary-900 dark:text-primary-100">Domains</div>
+            <div class="text-sm text-primary-700 dark:text-primary-300" data-i18n="phil_l3">Business domain modeling, data acquisition, cross-feature services</div>
+          </div>
+          <div class="bg-primary-400 dark:bg-primary-600/60 rounded-xl p-5 text-center">
+            <div class="font-bold text-white">Infra</div>
+            <div class="text-sm text-primary-100" data-i18n="phil_l4">Stateless infrastructure — 3rd-party SDKs, databases, networking</div>
+          </div>
+        </div>
+      </div>
+      <!-- Startup optimization -->
+      <div class="mt-12 max-w-3xl mx-auto bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+        <h3 class="text-lg font-semibold mb-3 text-primary-600" data-i18n="phil_perf_title">Proven Startup Optimization</h3>
+        <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4" data-i18n="phil_perf">
+          In a production project, Neo's phased loading brought cold-start TTID from 675ms down to 335ms.
+          Core services load synchronously (app is interactive immediately), while non-critical services
+          continue loading in the background. Every module's lifecycle is controllable and observable.
+        </p>
+        <div class="flex items-center justify-center gap-8 text-center">
+          <div>
+            <div class="text-3xl font-bold text-red-500 line-through">675ms</div>
+            <div class="text-xs text-gray-500">Before</div>
+          </div>
+          <div class="text-2xl text-gray-400">&#x2192;</div>
+          <div>
+            <div class="text-3xl font-bold text-green-500">335ms</div>
+            <div class="text-xs text-gray-500">After Neo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="features_title">Everything You Need</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" data-i18n="features_desc">30+ production-ready modules covering DI, state, data, networking, and more.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="feature-grid">
+        <!-- Features injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="qs_title">Get Started in 3 Steps</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">1</div>
+          <h3 class="text-lg font-semibold mb-3" data-i18n="qs1_title">Install</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>ohpm install neo</code></pre>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">2</div>
+          <h3 class="text-lg font-semibold mb-3" data-i18n="qs2_title">Define Modules</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">const</span> app = <span class="text-purple-400">new</span> <span class="text-yellow-300">NeoModule</span>(<span class="text-green-400">'App'</span>, [
+  { tag: <span class="text-green-400">'TaskService'</span>,
+    phase: BUSINESS_PHASE,
+    factory: () => <span class="text-purple-400">new</span> <span class="text-yellow-300">TaskService</span>() }
+])</code></pre>
+        </div>
+        <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">3</div>
+          <h3 class="text-lg font-semibold mb-3" data-i18n="qs3_title">Bootstrap</h3>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>serviceManager.<span class="text-yellow-300">register</span>(context)
+serviceManager.<span class="text-yellow-300">loadModule</span>(app)
+serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section id="architecture" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="arch_title">Phase-Based Loading</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" data-i18n="arch_desc">Services load in deterministic phases, ensuring dependencies are ready before use.</p>
+      </div>
+      <div class="max-w-4xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-stretch gap-4">
+          <div class="flex-1 bg-primary-900 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-300 mb-2">Priority 10</div>
+            <h4 class="text-lg font-bold mb-2">GLOBAL</h4>
+            <p class="text-sm text-primary-200">Config, Database, Logging</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-700 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-700 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-300 mb-2">Priority 20</div>
+            <h4 class="text-lg font-bold mb-2">BUSINESS</h4>
+            <p class="text-sm text-primary-200">Core logic, CRUD, Sync</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-500 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-500 text-white rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-primary-100 mb-2">Priority 30</div>
+            <h4 class="text-lg font-bold mb-2">FEATURE</h4>
+            <p class="text-sm text-primary-100">Theme, i18n, Analytics</p>
+            <div class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-primary-300 rotate-45 z-10"></div>
+          </div>
+          <div class="flex-1 bg-primary-300 text-primary-900 rounded-2xl p-6">
+            <div class="text-xs font-mono text-primary-600 mb-2">Priority 40</div>
+            <h4 class="text-lg font-bold mb-2">LAZY</h4>
+            <p class="text-sm text-primary-700">On-demand loading</p>
+          </div>
+        </div>
+        <div class="mt-8 bg-gray-100 dark:bg-gray-800 rounded-xl p-6">
+          <pre class="text-sm font-mono text-gray-700 dark:text-gray-300 overflow-x-auto"><code><span class="text-gray-500">// Create custom phases between defaults</span>
+<span class="text-purple-400">import</span> { createPhase } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+
+<span class="text-purple-400">const</span> CACHE_PHASE = <span class="text-yellow-300">createPhase</span>({
+  name: <span class="text-green-400">'CACHE'</span>,
+  priority: <span class="text-orange-400">15</span>,  <span class="text-gray-500">// between GLOBAL(10) and BUSINESS(20)</span>
+  waitForComplete: <span class="text-orange-400">false</span>,
+  description: <span class="text-green-400">'Cache pre-warming'</span>
+})</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="comparison" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="cmp_title">Why Neo?</h2>
+      </div>
+      <div class="max-w-4xl mx-auto overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-gray-200 dark:border-gray-700">
+              <th class="text-left py-4 px-4 font-semibold" data-i18n="cmp_feature">Feature</th>
+              <th class="text-center py-4 px-4 font-semibold text-primary-600">Neo</th>
+              <th class="text-center py-4 px-4 font-semibold">Koin</th>
+              <th class="text-center py-4 px-4 font-semibold">Spring</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-body">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Example Showcase -->
+  <section id="example" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="ex_title">Real-World Example</h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" data-i18n="ex_desc">TaskFlow — a complete task management app using every Neo module.</p>
+      </div>
+      <div class="max-w-4xl mx-auto bg-gray-900 dark:bg-gray-800 rounded-2xl p-8 shadow-2xl">
+        <div class="flex items-center gap-2 mb-6">
+          <div class="w-3 h-3 rounded-full bg-red-500"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="ml-4 text-gray-500 text-sm font-mono">TaskService.ets</span>
+        </div>
+        <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">export class</span> <span class="text-yellow-300">TaskService</span> <span class="text-purple-400">extends</span> Service {
+  <span class="text-purple-400">private</span> tasks = <span class="text-purple-400">new</span> <span class="text-yellow-300">Observable</span>&lt;Task[]&gt;([])
+
+  <span class="text-purple-400">async</span> addTask(task: Task): <span class="text-yellow-300">Promise</span>&lt;Task&gt; {
+    <span class="text-purple-400">return await this</span>.interceptorChain.<span class="text-yellow-300">execute</span>(
+      <span class="text-green-400">'TaskService'</span>, <span class="text-green-400">'addTask'</span>,
+      <span class="text-purple-400">async</span> () => {
+        <span class="text-purple-400">this</span>.tasks.<span class="text-yellow-300">setValue</span>([...<span class="text-purple-400">this</span>.tasks.<span class="text-yellow-300">getValue</span>(), task])
+        <span class="text-yellow-300">eventBus</span>.<span class="text-yellow-300">emit</span>(<span class="text-green-400">'task:added'</span>, { task })
+        <span class="text-purple-400">return</span> task
+      }
+    )
+  }
+}</code></pre>
+      </div>
+      <div class="mt-8 grid sm:grid-cols-3 gap-6 text-center">
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">30+</div>
+          <div class="text-sm text-gray-500 mt-1" data-i18n="ex_modules">Modules Used</div>
+        </div>
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">25+</div>
+          <div class="text-sm text-gray-500 mt-1" data-i18n="ex_files">Source Files</div>
+        </div>
+        <div class="p-6 rounded-xl bg-white dark:bg-neo-card shadow">
+          <div class="text-3xl font-bold text-primary-600">5</div>
+          <div class="text-sm text-gray-500 mt-1" data-i18n="ex_pages">UI Pages</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Reference -->
+  <section id="api" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900/50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="api_title">API at a Glance</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto" id="api-grid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2">
+        <img src="assets/logo.svg" alt="Neo" class="h-6 w-6">
+        <span class="font-semibold">Neo</span>
+        <span class="text-gray-500 text-sm ml-2">MIT License</span>
+      </div>
+      <div class="flex items-center gap-6 text-sm text-gray-500">
+        <a href="https://github.com/Leeson-Wong/Neo" target="_blank" class="hover:text-primary-500 transition-colors">GitHub</a>
+        <a href="#quickstart" class="hover:text-primary-500 transition-colors">Documentation</a>
+        <a href="#example" class="hover:text-primary-500 transition-colors">Examples</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

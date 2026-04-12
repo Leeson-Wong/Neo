@@ -1,13 +1,13 @@
 {
   "name": "neo",
-  "version": "0.3.0",
+  "version": "0.0.1",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS ArkUI",
   "main": "Index.ets",
   "types": "Index.ets",
   "type": "module",
   "author": "LeesonWong",
   "license": "MIT",
-  "repository": "https://github.com/Leeson-Wong/QuizApp",
+  "repository": "https://github.com/Leeson-Wong/Neo",
   "keywords": ["harmonyos", "arkui", "di", "framework", "service", "observable", "arkts"],
   "dependencies": {}
 }
