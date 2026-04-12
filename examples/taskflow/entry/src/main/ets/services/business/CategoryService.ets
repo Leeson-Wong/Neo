@@ -1,4 +1,4 @@
-import { Service, Observable, SerializationService, TypeSerializer, LogService } from 'neo'
+import { Service, Observable, SerializationService, TypeSerializer, MemoryRepository, LogService } from 'neo'
 import type { Category } from '../../data/TaskModels'
 import { createCategory } from '../../data/TaskModels'
 import { MOCK_CATEGORIES } from '../../data/MockData'
@@ -6,12 +6,12 @@ import { MOCK_CATEGORIES } from '../../data/MockData'
 export class CategoryService extends Service {
   override tag = 'CategoryService'
   private log = new LogService('CategoryService')
+  private repo: MemoryRepository<Category> = new MemoryRepository<Category>()
 
   private categoriesObs: Observable<Category[]> = new Observable<Category[]>([])
   private serializer: SerializationService = new SerializationService()
 
   init(): void {
-    // Register custom serializer for Category type
     this.serializer.register('Category', {
       serialize: (value: Object) => {
         const cat = value as Category
@@ -34,24 +34,18 @@ export class CategoryService extends Service {
         }) as Object
       }
     } as TypeSerializer)
-    this.log.info('CategoryService initialized with custom serializer')
+    this.log.info('CategoryService initialized')
   }
 
   override async load(): Promise<boolean> {
-    // Try to load from DataStore first, fallback to mock data
-    const dataStore = this.depServices.find(s => s.tag === 'DataStoreService')
-    if (dataStore) {
-      const repo = (dataStore as unknown as { getCategoryRepository(): { findAll(): Promise<Category[]> } }).getCategoryRepository()
-      const categories = await repo.findAll()
-      if (categories.length > 0) {
-        this.categoriesObs.setValue(categories)
-        return true
-      }
+    // Load from MemoryRepository first, fallback to mock data
+    const categories = await this.repo.findAll()
+    if (categories.length > 0) {
+      this.categoriesObs.setValue(categories)
+    } else {
+      this.categoriesObs.setValue([...MOCK_CATEGORIES])
+      this.log.info(`Loaded ${MOCK_CATEGORIES.length} default categories`)
     }
-
-    // Load mock categories
-    this.categoriesObs.setValue([...MOCK_CATEGORIES])
-    this.log.info(`Loaded ${MOCK_CATEGORIES.length} default categories`)
     return true
   }
 
@@ -70,6 +64,7 @@ export class CategoryService extends Service {
   addCategory(partial: Partial<Category>): Category {
     const category = createCategory(partial)
     this.categoriesObs.setValue([...this.categoriesObs.getValue(), category])
+    this.repo.save(category.id, category)
     this.log.info(`Category added: ${category.name}`)
     return category
   }
@@ -77,14 +72,15 @@ export class CategoryService extends Service {
   updateCategory(category: Category): void {
     const cats = this.categoriesObs.getValue().map(c => c.id === category.id ? category : c)
     this.categoriesObs.setValue(cats)
+    this.repo.save(category.id, category)
   }
 
   deleteCategory(id: string): void {
     this.categoriesObs.setValue(this.categoriesObs.getValue().filter(c => c.id !== id))
+    this.repo.deleteById(id)
     this.log.info(`Category deleted: ${id}`)
   }
 
-  // Serialize/deserialize using SerializationService
   serialize(category: Category): string {
     return this.serializer.stringify(category as Object)
   }

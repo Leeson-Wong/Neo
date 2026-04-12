@@ -1,6 +1,6 @@
 import {
   Service, Observable, eventBus, LogService,
-  InterceptorChain, SerializationService
+  InterceptorChain, SerializationService, MemoryRepository
 } from 'neo'
 import type { Task } from '../../data/TaskModels'
 import { createTask, SyncStatus } from '../../data/TaskModels'
@@ -9,8 +9,8 @@ export class TaskService extends Service {
   override tag = 'TaskService'
   private log = new LogService('TaskService')
   private serializer: SerializationService = new SerializationService().registerBuiltins()
+  private repo: MemoryRepository<Task> = new MemoryRepository<Task>()
 
-  // Reactive state via Observable
   private tasksObs: Observable<Task[]> = new Observable<Task[]>([])
   private filterObs: Observable<string> = new Observable<string>('all')
 
@@ -21,20 +21,15 @@ export class TaskService extends Service {
   }
 
   override async load(): Promise<boolean> {
-    // Get interceptor chain from AppLogService dependency
     const logSvc = this.depServices.find(s => s.tag === 'AppLogService')
     if (logSvc && typeof (logSvc as Record<string, Object>)['getInterceptorChain'] === 'function') {
       this.interceptorChain = (logSvc as unknown as { getInterceptorChain(): InterceptorChain }).getInterceptorChain()
     }
 
-    // Load tasks from DataStoreService
-    const dataStore = this.depServices.find(s => s.tag === 'DataStoreService')
-    if (dataStore) {
-      const repo = (dataStore as unknown as { getTaskRepository(): { findAll(): Promise<Task[]> } }).getTaskRepository()
-      const tasks = await repo.findAll()
-      if (tasks.length > 0) {
-        this.tasksObs.setValue(tasks)
-      }
+    // Load tasks from MemoryRepository
+    const tasks = await this.repo.findAll()
+    if (tasks.length > 0) {
+      this.tasksObs.setValue(tasks)
     }
 
     this.log.info(`TaskService loaded with ${this.tasksObs.getValue().length} tasks`)
@@ -63,7 +58,7 @@ export class TaskService extends Service {
     const execute = async (): Promise<Task> => {
       const tasks = [...this.tasksObs.getValue(), task]
       this.tasksObs.setValue(tasks)
-      this.persistTasks()
+      await this.repo.save(task.id, task)
 
       eventBus.emit('task:added', { task })
       eventBus.emit('task:countChanged', { count: tasks.length })
@@ -82,7 +77,7 @@ export class TaskService extends Service {
     const execute = async (): Promise<void> => {
       const tasks = this.tasksObs.getValue().map(t => t.id === task.id ? task : t)
       this.tasksObs.setValue(tasks)
-      this.persistTasks()
+      await this.repo.save(task.id, task)
 
       eventBus.emit('task:updated', { task })
     }
@@ -114,7 +109,7 @@ export class TaskService extends Service {
     const execute = async (): Promise<void> => {
       const tasks = this.tasksObs.getValue().filter(t => t.id !== taskId)
       this.tasksObs.setValue(tasks)
-      this.persistTasks()
+      await this.repo.deleteById(taskId)
 
       eventBus.emit('task:deleted', { taskId })
       eventBus.emit('task:countChanged', { count: tasks.length })
@@ -140,17 +135,7 @@ export class TaskService extends Service {
     return tasks.filter(t => t.categoryId === filter)
   }
 
-  // Serialize tasks for persistence
   serializeTasks(): string {
     return this.serializer.stringify(this.tasksObs.getValue())
-  }
-
-  private persistTasks(): void {
-    const dataStore = this.depServices.find(s => s.tag === 'DataStoreService')
-    if (!dataStore) return
-
-    const repo = (dataStore as unknown as { getMemoryTaskRepo(): { saveAll(items: Object[]): Promise<void> } }).getMemoryTaskRepo()
-    const items = this.tasksObs.getValue().map(t => ({ id: t.id, entity: t }))
-    repo.saveAll(items)
   }
 }

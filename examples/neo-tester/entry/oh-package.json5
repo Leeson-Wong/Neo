@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Neo Tester entry module",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "neo": "file:../../../neo"
+  }
+}

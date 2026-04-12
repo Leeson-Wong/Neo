@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Neo Tester Entry Module" },
+    { "name": "ability_desc", "value": "Neo Tester Main Ability" },
+    { "name": "ability_label", "value": "Neo Tester" }
+  ]
+}

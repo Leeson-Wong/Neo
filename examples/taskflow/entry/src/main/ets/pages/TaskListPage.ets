@@ -1,8 +1,8 @@
 import { serviceManager, StateBinder, Observable, eventBus } from 'neo'
+import { router } from '@kit.ArkUI'
 import { TaskItem } from '../components/TaskItem'
 import { EmptyState } from '../components/EmptyState'
 import type { Task } from '../data/TaskModels'
-import { SyncStatus } from '../data/TaskModels'
 
 @Component
 export struct TaskListPage {
@@ -20,7 +20,6 @@ export struct TaskListPage {
     }>('TaskService')
 
     if (taskSvc) {
-      // Bind reactive state via StateBinder
       const unbindTasks = StateBinder.bind<Task[]>(
         taskSvc.getTasksObservable(), this, 'tasks'
       )
@@ -29,20 +28,13 @@ export struct TaskListPage {
       )
       this.unbinds.push(unbindTasks, unbindFilter)
 
-      // Initial load
       this.tasks = taskSvc.getFilteredTasks()
       this.isLoading = false
     }
-
-    // Listen for sync events via EventBus
-    eventBus.on('sync:completed', (payload: Object) => {
-      console.info(`Sync completed: ${JSON.stringify(payload)}`)
-    })
   }
 
   aboutToDisappear() {
     this.unbinds.forEach(fn => fn())
-    eventBus.offAll('sync:completed')
   }
 
   build() {
@@ -106,9 +98,7 @@ export struct TaskListPage {
         .fontColor('#FFFFFF')
         .position({ x: '80%', y: '85%' })
         .onClick(() => {
-          // Navigate to task detail for new task
-          const navSvc = serviceManager.get<{ push(route: string): void }>('NavService')
-          navSvc?.push('taskDetail')
+          router.pushUrl({ url: 'pages/TaskDetailPage' })
         })
     }
     .width('100%')

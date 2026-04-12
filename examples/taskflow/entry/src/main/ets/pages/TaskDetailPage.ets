@@ -1,7 +1,8 @@
 import {
-  serviceManager, StateBinder, Scope, scopeManager,
-  eventBus, LogService
+  serviceManager, Scope, scopeManager,
+  eventBus, LogService, ValidationService
 } from 'neo'
+import { router } from '@kit.ArkUI'
 import type { Task } from '../data/TaskModels'
 import { Priority, SyncStatus, createTask } from '../data/TaskModels'
 
@@ -22,10 +23,8 @@ export struct TaskDetailPage {
   private log = new LogService('TaskDetailPage')
 
   aboutToAppear() {
-    // Create page-level scope for lifecycle management
     this.pageScope = scopeManager.createScope('taskDetail')
 
-    // Listen for task events via EventBus within this scope
     const unsub = eventBus.on('task:updated', (payload: Object) => {
       this.log.info('Received task update event')
     })
@@ -40,25 +39,16 @@ export struct TaskDetailPage {
 
   private validate(): boolean {
     this.errors = []
-    const validationMgr = serviceManager.get<{
-      validateTask(data: Record<string, Object>): Object[]
-    }>('ValidationMgr')
+    const validation = new ValidationService()
+    validation.addRule({
+      field: 'title',
+      check: (val: Object) => String(val).trim().length > 0,
+      message: 'Title is required'
+    })
 
-    if (validationMgr) {
-      const results = validationMgr.validateTask({
-        title: this.title,
-        description: this.description,
-        categoryId: this.categoryId,
-        dueDate: this.dueDate ? new Date(this.dueDate).getTime() : 0
-      })
-      if (results.length > 0) {
-        this.errors = results.map((e: Object) => (e as Record<string, string>)['message'] ?? 'Validation error')
-        return false
-      }
-    }
-
-    if (!this.title.trim()) {
-      this.errors.push('Title is required')
+    const results = validation.validate({ title: this.title } as Record<string, Object>)
+    if (results.length > 0) {
+      this.errors = results.map((e: Record<string, string>) => e['message'] ?? 'Validation error')
       return false
     }
     return true
@@ -98,8 +88,7 @@ export struct TaskDetailPage {
       })
     }
 
-    const navSvc = serviceManager.get<{ back(): void }>('NavService')
-    navSvc?.back()
+    router.back()
   }
 
   build() {
@@ -110,7 +99,6 @@ export struct TaskDetailPage {
           .fontWeight(FontWeight.Bold)
           .margin({ top: 16 })
 
-        // Validation errors
         if (this.errors.length > 0) {
           Column({ space: 4 }) {
             ForEach(this.errors, (err: string) => {
@@ -125,7 +113,6 @@ export struct TaskDetailPage {
           .backgroundColor('#FEF2F2')
         }
 
-        // Title input
         Column() {
           Text('Title')
             .fontSize(12)
@@ -137,7 +124,6 @@ export struct TaskDetailPage {
         }
         .alignItems(HorizontalAlign.Start)
 
-        // Description input
         Column() {
           Text('Description')
             .fontSize(12)
@@ -150,7 +136,6 @@ export struct TaskDetailPage {
         }
         .alignItems(HorizontalAlign.Start)
 
-        // Priority selector
         Column() {
           Text('Priority')
             .fontSize(12)
@@ -169,7 +154,6 @@ export struct TaskDetailPage {
         }
         .alignItems(HorizontalAlign.Start)
 
-        // Category selector
         Column() {
           Text('Category')
             .fontSize(12)
@@ -181,7 +165,6 @@ export struct TaskDetailPage {
         }
         .alignItems(HorizontalAlign.Start)
 
-        // Save button
         Button(this.isEdit ? 'Update' : 'Create Task')
           .width('100%')
           .height(48)

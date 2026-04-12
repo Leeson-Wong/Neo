@@ -1,6 +1,5 @@
-import { serviceManager, Observable, StateBinder } from 'neo'
+import { serviceManager } from 'neo'
 import { StatsChart } from '../components/StatsChart'
-import { Priority } from '../data/TaskModels'
 
 @Component
 export struct StatsPage {
@@ -9,7 +8,6 @@ export struct StatsPage {
   @State active: number = 0
   @State urgent: number = 0
   @State overdue: number = 0
-  private unbind: (() => void) | undefined
 
   aboutToAppear() {
     const statsSvc = serviceManager.get<{ getStats(): Record<string, number> }>('StatsService')
@@ -23,10 +21,6 @@ export struct StatsPage {
     }
   }
 
-  aboutToDisappear() {
-    this.unbind?.()
-  }
-
   build() {
     Scroll() {
       Column({ space: 16 }) {
@@ -35,7 +29,6 @@ export struct StatsPage {
           .fontWeight(FontWeight.Bold)
           .padding({ top: 16, bottom: 8 })
 
-        // Overview cards
         Row({ space: 8 }) {
           this.StatCard('Total', this.total, '#3B82F6')
           this.StatCard('Done', this.completed, '#10B981')
@@ -51,35 +44,11 @@ export struct StatsPage {
         .width('100%')
         .justifyContent(FlexAlign.SpaceEvenly)
 
-        // Chart visualization
         StatsChart({
           completed: this.completed,
           active: this.active,
           urgent: this.urgent
         })
-
-        // Sync status
-        Row() {
-          Text('Sync Status')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-        }
-        .width('100%')
-        .padding({ left: 16, top: 8 })
-
-        Row() {
-          Button('Sync Now')
-            .backgroundColor('#3B82F6')
-            .fontColor('#FFFFFF')
-            .borderRadius(8)
-            .onClick(() => {
-              const syncSvc = serviceManager.get<{ syncAll(): Promise<number> }>('SyncService')
-              syncSvc?.syncAll()
-            })
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .padding(16)
       }
     }
     .width('100%')

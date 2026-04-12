@@ -1,0 +1,8 @@
+{
+  "name": "neo-tester",
+  "version": "1.0.0",
+  "description": "Neo framework test harness for HarmonyOS",
+  "author": "neo",
+  "license": "MIT",
+  "dependencies": {}
+}

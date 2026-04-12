@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "Neo Tester",
+    "env": "dev",
+    "version": "1.0.0"
+  },
+  "cache": {
+    "maxSize": 50,
+    "ttlMs": 30000
+  }
+}
