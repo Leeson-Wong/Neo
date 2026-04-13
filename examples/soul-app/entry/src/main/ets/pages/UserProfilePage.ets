@@ -5,6 +5,10 @@ import { UserProfile } from '../data/Models'
 import { Avatar } from '../components/CommonComponents'
 import { router } from '@kit.ArkUI'
 
+interface UserProfileParams {
+  user: UserProfile
+}
+
 @Entry
 @Component
 struct UserProfilePage {
@@ -12,9 +16,9 @@ struct UserProfilePage {
   @State isFriend: boolean = false
 
   aboutToAppear(): void {
-    const params = router.getParams() as Map<string, Object>
-    if (params?.get('user')) {
-      this.user = params.get('user') as UserProfile
+    const params = router.getParams() as UserProfileParams
+    if (params?.user) {
+      this.user = params.user
     }
   }
 

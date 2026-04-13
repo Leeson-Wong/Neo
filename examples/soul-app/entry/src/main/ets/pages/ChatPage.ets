@@ -4,6 +4,11 @@ import { IMService } from '../services/business/IMService'
 import { ChatMessage, UserProfile } from '../data/Models'
 import { router } from '@kit.ArkUI'
 
+interface ChatPageParams {
+  conversationId: string
+  targetUser: UserProfile
+}
+
 @Entry
 @Component
 struct ChatPage {
@@ -14,15 +19,11 @@ struct ChatPage {
   private imSvc?: IMService
 
   aboutToAppear(): void {
-    const params = router.getParams() as Map<string, Object>
+    const params = router.getParams() as ChatPageParams
     if (params) {
-      const convId = params.get('conversationId')
-      if (convId) {
-        this.conversationId = convId as string
-      }
-      const target = params.get('targetUser')
-      if (target) {
-        this.targetName = (target as UserProfile).nickname
+      this.conversationId = params.conversationId
+      if (params.targetUser) {
+        this.targetName = params.targetUser.nickname
       }
     }
     this.imSvc = serviceManager.get<IMService>('IMService')

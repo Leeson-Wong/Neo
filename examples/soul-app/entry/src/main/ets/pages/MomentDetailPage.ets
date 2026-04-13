@@ -4,6 +4,10 @@ import { MomentService } from '../services/business/MomentService'
 import { Moment, MomentComment } from '../data/Models'
 import { router } from '@kit.ArkUI'
 
+interface MomentDetailParams {
+  momentId: string
+}
+
 @Entry
 @Component
 struct MomentDetailPage {
@@ -13,8 +17,8 @@ struct MomentDetailPage {
 
   aboutToAppear(): void {
     this.momentSvc = serviceManager.get<MomentService>('MomentService')
-    const params = router.getParams() as Map<string, Object>
-    const momentId = (params?.get('momentId') as string) ?? ''
+    const params = router.getParams() as MomentDetailParams
+    const momentId = params?.momentId ?? ''
     this.loadMoment(momentId)
   }
 
