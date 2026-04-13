@@ -1,0 +1,11 @@
+{
+  "name": "soul-app",
+  "version": "1.0.0",
+  "description": "Soul-style social app example built with Neo framework",
+  "author": "neo",
+  "license": "MIT",
+  "dependencies": {
+    "neo": "file:../../neo"
+  },
+  "overrides": {}
+}

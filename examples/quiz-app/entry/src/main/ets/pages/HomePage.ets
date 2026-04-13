@@ -23,7 +23,7 @@ export struct HomePage {
     this.isDarkMode = themeService.isDarkMode()
 
     this.unbind = StateBinder.bindAll([
-      { observable: dataService.getCategoriesObservable(), component: this as Record<string, Object>, stateKey: 'categories' },
+      () => StateBinder.bind<QuizCategory[]>(dataService.getCategoriesObservable(), this as Object, 'categories'),
     ])
   }
 

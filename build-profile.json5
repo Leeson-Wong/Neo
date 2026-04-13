@@ -1,12 +1,33 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\LeesonWong\\.ohos\\config\\default_Neo_4fKV0Hj2XTTsHAvw28PSd7ZytZOTLyFvQ4el3yR-ODw=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001A5E7F10C5C1FE0EDF4621CC82433094372EC50EB7E2D9369AECA93E4187BECC426DBFC5A253E9",
+          "profile": "C:\\Users\\LeesonWong\\.ohos\\config\\default_Neo_4fKV0Hj2XTTsHAvw28PSd7ZytZOTLyFvQ4el3yR-ODw=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\LeesonWong\\.ohos\\config\\default_Neo_4fKV0Hj2XTTsHAvw28PSd7ZytZOTLyFvQ4el3yR-ODw=.p12",
+          "storePassword": "0000001A11A36AAA232A34954D97549C4830CF190A53539CEFC653EDF58245B3A9BAA7385F0DA512C9F3"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
-        "runtimeOS": "HarmonyOS"
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "6.0.2(22)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
       }
     ]
   },
@@ -17,7 +38,21 @@
       "targets": [
         {
           "name": "default",
-          "applyToProducts": ["default"]
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "srcPath": "./examples/quiz-app/entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
         }
       ]
     }

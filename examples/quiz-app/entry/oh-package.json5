@@ -1,7 +1,7 @@
 {
   "name": "entry",
   "version": "1.0.0",
-  "description": "Quiz App entry module",
+  "description": "Please describe the basic information.",
   "main": "",
   "author": "",
   "license": "",
@@ -9,3 +9,4 @@
     "neo": "file:../../../neo"
   }
 }
+

@@ -2,7 +2,7 @@
  * QuizService — 答题引擎：会话管理、进度跟踪
  * BUSINESS_PHASE 服务，依赖 QuizDataService
  */
-import { Service, StateBinder, eventBus, LogService } from 'neo'
+import { Service, Observable, eventBus, LogService } from 'neo'
 import { Question, QuizProgress } from '../data/QuizModels'
 import { QuizDataService } from './QuizDataService'
 
@@ -10,13 +10,13 @@ export class QuizService extends Service {
   private log = new LogService('QuizService')
 
   /** 当前题目 Observable */
-  private currentQuestionObs = new StateBinder.Observable<Question | null>(null)
+  private currentQuestionObs = new Observable<Question | null>(null)
   /** 答题进度 Observable */
-  private progressObs = new StateBinder.Observable<QuizProgress>({
+  private progressObs = new Observable<QuizProgress>({
     currentIndex: 0, totalQuestions: 0, answeredCount: 0, percent: 0
   })
   /** 已选选项 Observable */
-  private selectedOptionObs = new StateBinder.Observable<string>('')
+  private selectedOptionObs = new Observable<string>('')
 
   /** 会话状态 */
   private categoryId: string = ''
@@ -80,11 +80,11 @@ export class QuizService extends Service {
     if (this.currentIndex >= this.questions.length) {
       // 答题完成，发布事件
       this.log.info('Quiz completed!')
-      eventBus.emit('quiz:completed', {
-        categoryId: this.categoryId,
-        answers: this.answers,
-        questionCount: this.questions.length,
-      } as Object)
+      const completedPayload = new Map<string, Object>()
+      completedPayload.set('categoryId', this.categoryId)
+      completedPayload.set('answers', this.answers as Object)
+      completedPayload.set('questionCount', this.questions.length as Object)
+      eventBus.emit('quiz:completed', completedPayload as Object)
       return
     }
 

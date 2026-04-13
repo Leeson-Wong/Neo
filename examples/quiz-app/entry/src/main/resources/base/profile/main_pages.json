@@ -1,9 +1,7 @@
 {
   "src": [
     "pages/Index",
-    "pages/HomePage",
     "pages/QuizPage",
-    "pages/ResultPage",
-    "pages/HistoryPage"
+    "pages/ResultPage"
   ]
 }

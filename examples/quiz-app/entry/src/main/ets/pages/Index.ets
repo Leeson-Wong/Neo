@@ -1,6 +1,7 @@
 /**
  * Index — Tab 导航宿主页面（首页 + 历史记录）
  */
+import { router } from '@kit.ArkUI'
 import { serviceManager, StateBinder } from 'neo'
 import { ThemeService } from '../services/ThemeService'
 import { QuizService } from '../services/QuizService'
@@ -16,9 +17,9 @@ struct Index {
 
   aboutToAppear() {
     const themeService = serviceManager.get<ThemeService>('ThemeService')!
-    this.unbind = StateBinder.bind(
+    this.unbind = StateBinder.bind<string>(
       themeService.getThemeNameObservable(),
-      this as Record<string, Object>,
+      this as Object,
       'themeName'
     )
   }
@@ -34,6 +35,7 @@ struct Index {
           onStartQuiz: (categoryId: string) => {
             const quizService = serviceManager.get<QuizService>('QuizService')!
             quizService.startQuiz(categoryId)
+            router.pushUrl({ url: 'pages/QuizPage' })
           },
         })
       }

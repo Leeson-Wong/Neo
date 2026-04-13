@@ -1,7 +1,7 @@
 {
   "name": "quiz-app",
   "version": "1.0.0",
-  "description": "Quiz App example built with Neo framework for HarmonyOS",
+  "description": "Quiz app example built with Neo framework",
   "author": "neo",
   "license": "MIT",
   "dependencies": {}

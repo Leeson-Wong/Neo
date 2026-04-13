@@ -1,0 +1,54 @@
+// ========== GameService — LAZY_PHASE ==========
+import { Service, Observable } from 'neo'
+import { Game, GameSession, UserProfile } from '../../data/Models'
+import { MOCK_GAMES, MOCK_USERS } from '../../data/MockData'
+import { MockApi } from '../../data/MockApi'
+
+export class GameService extends Service {
+  override tag = 'GameService'
+  private gamesObs = new Observable<Game[]>([])
+  private sessionsObs = new Observable<GameSession[]>([])
+
+  override init(): void {}
+
+  async load(): Promise<boolean> {
+    this.gamesObs.setValue(MOCK_GAMES)
+    return true
+  }
+
+  async getGames(): Promise<Game[]> {
+    return this.gamesObs.getValue()
+  }
+
+  async startSession(gameId: string, players: UserProfile[]): Promise<GameSession> {
+    await MockApi.delay(300)
+    const game = this.gamesObs.getValue().find(g => g.id === gameId)
+    if (!game) throw new Error('Game not found')
+    const session: GameSession = {
+      id: MockApi.generateId(),
+      game,
+      players,
+      status: 'waiting',
+      scores: {},
+      startedAt: Date.now(),
+    }
+    const current = this.sessionsObs.getValue()
+    this.sessionsObs.setValue([...current, session])
+    return session
+  }
+
+  async joinSession(sessionId: string, player: UserProfile): Promise<void> {
+    await MockApi.delay(200)
+    const sessions = this.sessionsObs.getValue().map(s => {
+      if (s.id === sessionId) {
+        return { ...s, players: [...s.players, player] }
+      }
+      return s
+    })
+    this.sessionsObs.setValue(sessions)
+  }
+
+  getGamesObservable(): Observable<Game[]> {
+    return this.gamesObs
+  }
+}

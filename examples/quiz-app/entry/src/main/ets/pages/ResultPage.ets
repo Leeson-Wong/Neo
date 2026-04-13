@@ -2,6 +2,7 @@
  * ResultPage — 结果分析展示页
  * 绑定 ResultService.resultObs → @State result
  */
+import { router } from '@kit.ArkUI'
 import { serviceManager, StateBinder } from 'neo'
 import { ResultService } from '../services/ResultService'
 import { ThemeService } from '../services/ThemeService'
@@ -9,18 +10,12 @@ import { QuizResult, DimensionScore } from '../data/QuizModels'
 import { ResultHeader } from '../components/ResultHeader'
 import { DimensionBar } from '../components/DimensionBar'
 
-@Builder
-function ResultPageBuilder() {
-  ResultPage()
-}
-
+@Entry
 @Component
 struct ResultPage {
   @State result: QuizResult | null = null
   @State isDarkMode: boolean = false
   private unbind: (() => void) | undefined
-  private onBackHome: () => void = () => {}
-  private onRetry: () => void = () => {}
 
   aboutToAppear() {
     const resultService = serviceManager.get<ResultService>('ResultService')!
@@ -28,9 +23,9 @@ struct ResultPage {
 
     this.isDarkMode = themeService.isDarkMode()
 
-    this.unbind = StateBinder.bind(
+    this.unbind = StateBinder.bind<QuizResult | null>(
       resultService.getResultObservable(),
-      this as Record<string, Object>,
+      this as Object,
       'result'
     )
   }
@@ -47,7 +42,7 @@ struct ResultPage {
           .fontSize(24)
           .fontColor(this.isDarkMode ? '#E5E7EB' : '#374151')
           .onClick(() => {
-            this.onBackHome()
+            router.back()
           })
 
         Blank()
@@ -105,7 +100,7 @@ struct ResultPage {
                 .layoutWeight(1)
                 .height(48)
                 .onClick(() => {
-                  this.onRetry()
+                  router.back()
                 })
 
               Button('回到首页')
@@ -117,7 +112,8 @@ struct ResultPage {
                 .height(48)
                 .margin({ left: 12 })
                 .onClick(() => {
-                  this.onBackHome()
+                  router.clear()
+                  router.pushUrl({ url: 'pages/Index' })
                 })
             }
             .width('100%')

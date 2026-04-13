@@ -1,0 +1,61 @@
+// ========== MatchService — BUSINESS_PHASE ==========
+import { Service, Observable, eventBus } from 'neo'
+import { MatchProfile, MatchResult, UserProfile } from '../../data/Models'
+import { MOCK_MATCH_PROFILES, MOCK_USERS } from '../../data/MockData'
+import { MockApi } from '../../data/MockApi'
+
+export class MatchService extends Service {
+  override tag = 'MatchService'
+  private recommendationsObs = new Observable<MatchProfile[]>([])
+  private matchedObs = new Observable<MatchResult[]>([])
+
+  override init(): void {}
+
+  async load(): Promise<boolean> {
+    this.recommendationsObs.setValue(MOCK_MATCH_PROFILES)
+    return true
+  }
+
+  async getRecommendations(): Promise<MatchProfile[]> {
+    const profiles = await MockApi.call(MOCK_MATCH_PROFILES, { delay: 300 })
+    this.recommendationsObs.setValue(profiles)
+    eventBus.emit('match:recommendationReady', { profiles })
+    return profiles
+  }
+
+  async like(targetUserId: string): Promise<boolean> {
+    await MockApi.delay(200)
+    // Random match
+    const matched = Math.random() > 0.5
+    if (matched) {
+      const target = MOCK_USERS.find(u => u.id === targetUserId) ?? MOCK_USERS[0]
+      const result: MatchResult = {
+        targetUser: target,
+        matchedAt: Date.now(),
+        matchType: 'recommend',
+      }
+      const current = this.matchedObs.getValue()
+      this.matchedObs.setValue([...current, result])
+      eventBus.emit('match:matched', { match: result })
+    }
+    return matched
+  }
+
+  async skip(targetUserId: string): Promise<void> {
+    await MockApi.delay(100)
+    const recs = this.recommendationsObs.getValue().filter(r => r.user.id !== targetUserId)
+    this.recommendationsObs.setValue(recs)
+  }
+
+  async getMatchedUsers(): Promise<MatchResult[]> {
+    return this.matchedObs.getValue()
+  }
+
+  getRecommendationsObservable(): Observable<MatchProfile[]> {
+    return this.recommendationsObs
+  }
+
+  getMatchedObservable(): Observable<MatchResult[]> {
+    return this.matchedObs
+  }
+}

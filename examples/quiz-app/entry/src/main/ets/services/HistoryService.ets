@@ -2,7 +2,7 @@
  * HistoryService — 历史记录持久化
  * BUSINESS_PHASE 服务，监听 'result:calculated' 自动保存
  */
-import { Service, StateBinder, PreferenceRepository, eventBus, LogService } from 'neo'
+import { Service, Observable, PreferenceRepository, eventBus, LogService } from 'neo'
 import { QuizResult } from '../data/QuizModels'
 
 export class HistoryService extends Service {
@@ -11,9 +11,9 @@ export class HistoryService extends Service {
   private unsubs: (() => void)[] = []
 
   /** 历史记录 Observable */
-  private historyObs = new StateBinder.Observable<QuizResult[]>([])
+  private historyObs = new Observable<QuizResult[]>([])
 
-  getHistoryObservable() { return this.historyObs }
+  getHistoryObservable(): Observable<QuizResult[]> { return this.historyObs }
 
   init() {
     this.log.info('HistoryService initialized')

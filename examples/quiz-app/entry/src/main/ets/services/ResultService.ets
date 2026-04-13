@@ -2,7 +2,7 @@
  * ResultService — 结果计算服务
  * BUSINESS_PHASE 服务，监听 EventBus 'quiz:completed' 计算结果
  */
-import { Service, StateBinder, eventBus, LogService } from 'neo'
+import { Service, Observable, eventBus, LogService } from 'neo'
 import {
   QuizResult, DimensionScore, Question, Dimension
 } from '../data/QuizModels'
@@ -22,11 +22,11 @@ export class ResultService extends Service {
   private log = new LogService('ResultService')
 
   /** 结果 Observable */
-  private resultObs = new StateBinder.Observable<QuizResult | null>(null)
+  private resultObs = new Observable<QuizResult | null>(null)
 
   private unsubs: (() => void)[] = []
 
-  getResultObservable() { return this.resultObs }
+  getResultObservable(): Observable<QuizResult | null> { return this.resultObs }
 
   init() {
     this.log.info('ResultService initialized, subscribing to quiz:completed')

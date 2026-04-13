@@ -2,18 +2,15 @@
  * QuizPage — 逐题答题页
  * 绑定 QuizService 的 currentQuestion / progress / selectedOption
  */
-import { serviceManager, StateBinder } from 'neo'
+import { router } from '@kit.ArkUI'
+import { serviceManager, StateBinder, eventBus } from 'neo'
 import { QuizService } from '../services/QuizService'
 import { ThemeService } from '../services/ThemeService'
 import { Question, QuizProgress } from '../data/QuizModels'
 import { QuestionCard } from '../components/QuestionCard'
 import { ProgressBar } from '../components/ProgressBar'
 
-@Builder
-function QuizPageBuilder() {
-  QuizPage()
-}
-
+@Entry
 @Component
 struct QuizPage {
   @State currentQuestion: Question | null = null
@@ -22,6 +19,7 @@ struct QuizPage {
   @State isDarkMode: boolean = false
   @State isCompleted: boolean = false
   private unbind: (() => void) | undefined
+  private eventUnsub: (() => void) | undefined
 
   aboutToAppear() {
     const quizService = serviceManager.get<QuizService>('QuizService')!
@@ -30,14 +28,23 @@ struct QuizPage {
     this.isDarkMode = themeService.isDarkMode()
 
     this.unbind = StateBinder.bindAll([
-      { observable: quizService.currentQuestionObservable, component: this as Record<string, Object>, stateKey: 'currentQuestion' },
-      { observable: quizService.progressObservable, component: this as Record<string, Object>, stateKey: 'progress' },
-      { observable: quizService.selectedOptionObservable, component: this as Record<string, Object>, stateKey: 'selectedOption' },
+      () => StateBinder.bind<Question | null>(quizService.currentQuestionObservable, this as Object, 'currentQuestion'),
+      () => StateBinder.bind<QuizProgress>(quizService.progressObservable, this as Object, 'progress'),
+      () => StateBinder.bind<string>(quizService.selectedOptionObservable, this as Object, 'selectedOption'),
     ])
+
+    // 监听答题完成，跳转结果页
+    this.eventUnsub = eventBus.on('quiz:completed', () => {
+      this.isCompleted = true
+      setTimeout(() => {
+        router.replaceUrl({ url: 'pages/ResultPage' })
+      }, 1500)
+    })
   }
 
   aboutToDisappear() {
     this.unbind?.()
+    this.eventUnsub?.()
   }
 
   build() {
@@ -48,7 +55,7 @@ struct QuizPage {
           .fontSize(24)
           .fontColor(this.isDarkMode ? '#E5E7EB' : '#374151')
           .onClick(() => {
-            // 返回首页
+            router.back()
           })
 
         Blank()
@@ -87,10 +94,6 @@ struct QuizPage {
             onSubmit: () => {
               const quizService = serviceManager.get<QuizService>('QuizService')!
               quizService.submitAnswer()
-              // 检查是否完成
-              if (this.progress.percent >= 100) {
-                this.isCompleted = true
-              }
             },
           })
         }
@@ -118,5 +121,3 @@ struct QuizPage {
     .backgroundColor(this.isDarkMode ? '#0F172A' : '#F8FAFC')
   }
 }
-
-export { QuizPage }

@@ -1,8 +1,10 @@
 {
   "apiType": "stageMode",
   "buildOption": {
-    "arkOptions": {
-      "types": ["ets"]
+    "resOptions": {
+      "copyCodeResource": {
+        "enable": false
+      }
     }
   },
   "buildOptionSet": [
@@ -11,17 +13,24 @@
       "arkOptions": {
         "obfuscation": {
           "ruleOptions": {
-            "enable": true,
-            "files": ["./obfuscation-rules.txt"]
-          }
+            "enable": false,
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
+          },
+          "consumerFiles": [
+            "./consumer-rules.txt"
+          ]
         }
-      }
-    }
+      },
+    },
   ],
   "targets": [
     {
-      "name": "default",
-      "runtimeOS": "HarmonyOS"
+      "name": "default"
+    },
+    {
+      "name": "ohosTest"
     }
   ]
 }

@@ -20,9 +20,9 @@ export struct HistoryPage {
 
     this.isDarkMode = themeService.isDarkMode()
 
-    this.unbind = StateBinder.bind(
+    this.unbind = StateBinder.bind<QuizResult[]>(
       historyService.getHistoryObservable(),
-      this as Record<string, Object>,
+      this as Object,
       'history'
     )
   }

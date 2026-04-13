@@ -1,0 +1,49 @@
+// ========== UserService — BUSINESS_PHASE ==========
+import { Service, Observable } from 'neo'
+import { UserProfile, UserSettings } from '../../data/Models'
+import { MOCK_CURRENT_USER, MOCK_SETTINGS, MOCK_USERS } from '../../data/MockData'
+import { MockApi } from '../../data/MockApi'
+
+export class UserService extends Service {
+  override tag = 'UserService'
+  private profileObs = new Observable<UserProfile>(MOCK_CURRENT_USER)
+  private settingsObs = new Observable<UserSettings>(MOCK_SETTINGS)
+
+  override init(): void {}
+
+  async load(): Promise<boolean> {
+    this.profileObs.setValue(MOCK_CURRENT_USER)
+    this.settingsObs.setValue(MOCK_SETTINGS)
+    return true
+  }
+
+  async getProfile(userId?: string): Promise<UserProfile> {
+    await MockApi.delay(200)
+    if (!userId || userId === 'me') return this.profileObs.getValue()
+    return MOCK_USERS.find(u => u.id === userId) ?? MOCK_USERS[0]
+  }
+
+  async updateProfile(updates: Partial<UserProfile>): Promise<void> {
+    await MockApi.delay(300)
+    const current = this.profileObs.getValue()
+    this.profileObs.setValue({ ...current, ...updates })
+  }
+
+  async updateSettings(updates: Partial<UserSettings>): Promise<void> {
+    await MockApi.delay(200)
+    const current = this.settingsObs.getValue()
+    this.settingsObs.setValue({ ...current, ...updates })
+  }
+
+  getSettings(): UserSettings {
+    return this.settingsObs.getValue()
+  }
+
+  getProfileObservable(): Observable<UserProfile> {
+    return this.profileObs
+  }
+
+  getSettingsObservable(): Observable<UserSettings> {
+    return this.settingsObs
+  }
+}

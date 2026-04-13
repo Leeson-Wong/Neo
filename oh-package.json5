@@ -1,4 +1,5 @@
 {
+  "modelVersion": "6.0.2",
   "name": "neo-project",
   "version": "0.0.1",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS — Koin meets Spring for ArkUI",

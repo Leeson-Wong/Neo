@@ -1,6 +1,11 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "resOptions": {
+      "copyCodeResource": {
+        "enable": false
+      }
+    }
   },
   "buildOptionSet": [
     {
@@ -8,17 +13,21 @@
       "arkOptions": {
         "obfuscation": {
           "ruleOptions": {
-            "enable": true,
-            "files": ["./obfuscation-rules.txt"]
+            "enable": false,
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
           }
         }
       }
-    }
+    },
   ],
   "targets": [
     {
-      "name": "default",
-      "runtimeOS": "HarmonyOS"
+      "name": "default"
+    },
+    {
+      "name": "ohosTest",
     }
   ]
 }

@@ -2,16 +2,16 @@
  * ThemeService — 包装 ThemeManager，持久化主题偏好
  * GLOBAL_PHASE 服务
  */
-import { Service, StateBinder, themeManager, PreferenceRepository, LogService } from 'neo'
+import { Service, Observable, themeManager, PreferenceRepository, LogService } from 'neo'
 
 export class ThemeService extends Service {
   private log = new LogService('ThemeService')
   private prefs: PreferenceRepository<boolean> | undefined
 
   /** 主题名 Observable，供 UI 绑定 */
-  private themeNameObs = new StateBinder.Observable<string>('light')
+  private themeNameObs = new Observable<string>('light')
 
-  getThemeNameObservable() {
+  getThemeNameObservable(): Observable<string> {
     return this.themeNameObs
   }
 

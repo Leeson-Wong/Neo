@@ -1,0 +1,8 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Soul-style social app built with Neo" },
+    { "name": "ability_desc", "value": "SoulApp Main Ability" },
+    { "name": "ability_label", "value": "SoulApp" },
+    { "name": "app_name", "value": "SoulApp" }
+  ]
+}

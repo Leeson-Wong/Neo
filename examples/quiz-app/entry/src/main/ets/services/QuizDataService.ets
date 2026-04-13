@@ -2,7 +2,7 @@
  * QuizDataService — 题库数据加载 + 缓存
  * GLOBAL_PHASE 服务
  */
-import { Service, StateBinder, CacheService, LogService } from 'neo'
+import { Service, Observable, CacheService, LogService } from 'neo'
 import { QuizCategory, Question } from '../data/QuizModels'
 import { CATEGORIES, getQuestionsByCategory } from '../data/QuizCatalog'
 
@@ -11,9 +11,9 @@ export class QuizDataService extends Service {
   private cache = new CacheService(50, 300000)
 
   /** 分类列表 Observable */
-  private categoriesObs = new StateBinder.Observable<QuizCategory[]>([])
+  private categoriesObs = new Observable<QuizCategory[]>([])
 
-  getCategoriesObservable() {
+  getCategoriesObservable(): Observable<QuizCategory[]> {
     return this.categoriesObs
   }
 
@@ -55,7 +55,8 @@ export class QuizDataService extends Service {
 
   /** 获取单个分类信息 */
   getCategoryById(id: string): QuizCategory | undefined {
-    const categories = this.categoriesObs.getValue()
-    return categories.find(c => c.id === id)
+    const categories: QuizCategory[] = this.categoriesObs.getValue()
+    const found: QuizCategory | undefined = categories.find((c: QuizCategory) => c.id === id)
+    return found
   }
 }
