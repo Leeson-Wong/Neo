@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class ContactService extends Service {
   override tag = 'ContactService'
+  constructor() { super([]) }
   private contactsObs = new Observable<UserProfile[]>([])
   private requestsObs = new Observable<ContactRequest[]>([])
   private blacklistObs = new Observable<string[]>([])
@@ -37,7 +38,9 @@ export class ContactService extends Service {
       status: 'pending',
       createdAt: Date.now(),
     }
-    eventBus.emit('contact:requestReceived', { request: req })
+    const payload0 = new Map<string, Object>()
+    payload0.set('request', req as Object)
+    eventBus.emit('contact:requestReceived', payload0 as Object)
     return req
   }
 
@@ -48,15 +51,24 @@ export class ContactService extends Service {
     if (req) {
       req.status = 'accepted'
       this.requestsObs.setValue([...requests])
-      eventBus.emit('contact:friendAdded', { userId: req.fromUser.id })
+      const payload1 = new Map<string, Object>()
+      payload1.set('userId', req.fromUser.id)
+      eventBus.emit('contact:friendAdded', payload1 as Object)
     }
   }
 
   async rejectRequest(requestId: string): Promise<void> {
     await MockApi.delay(200)
-    const requests = this.requestsObs.getValue().map(r =>
-      r.id === requestId ? { ...r, status: 'rejected' as const } : r
-    )
+    const requests: ContactRequest[] = this.requestsObs.getValue().map((r: ContactRequest) => {
+      if (r.id === requestId) {
+        const updated: ContactRequest = {
+          id: r.id, fromUser: r.fromUser, toUserId: r.toUserId,
+          message: r.message, status: 'rejected', createdAt: r.createdAt,
+        }
+        return updated
+      }
+      return r
+    })
     this.requestsObs.setValue(requests)
   }
 

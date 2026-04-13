@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class MomentService extends Service {
   override tag = 'MomentService'
+  constructor() { super([]) }
   private momentsObs = new Observable<Moment[]>([])
 
   override init(): void {}
@@ -35,23 +36,43 @@ export class MomentService extends Service {
     }
     const current = this.momentsObs.getValue()
     this.momentsObs.setValue([moment, ...current])
-    eventBus.emit('moment:published', { moment })
+    const payload0 = new Map<string, Object>()
+    payload0.set('moment', moment as Object)
+    eventBus.emit('moment:published', payload0 as Object)
     return moment
   }
 
   async like(momentId: string): Promise<void> {
     await MockApi.delay(100)
-    const moments = this.momentsObs.getValue().map(m =>
-      m.id === momentId ? { ...m, likes: m.likes + 1, isLiked: true } : m
-    )
+    const moments = this.momentsObs.getValue().map((m: Moment): Moment => {
+      if (m.id === momentId) {
+        const updated: Moment = {
+          id: m.id, author: m.author, content: m.content, images: m.images,
+          tags: m.tags, likes: m.likes + 1, comments: m.comments,
+          isLiked: true, createdAt: m.createdAt, location: m.location,
+        }
+        return updated
+      }
+      return m
+    })
     this.momentsObs.setValue(moments)
-    eventBus.emit('moment:liked', { momentId })
+    const payload1 = new Map<string, Object>()
+    payload1.set('momentId', momentId)
+    eventBus.emit('moment:liked', payload1 as Object)
   }
 
   async unlike(momentId: string): Promise<void> {
-    const moments = this.momentsObs.getValue().map(m =>
-      m.id === momentId ? { ...m, likes: Math.max(0, m.likes - 1), isLiked: false } : m
-    )
+    const moments = this.momentsObs.getValue().map((m: Moment): Moment => {
+      if (m.id === momentId) {
+        const updated: Moment = {
+          id: m.id, author: m.author, content: m.content, images: m.images,
+          tags: m.tags, likes: Math.max(0, m.likes - 1), comments: m.comments,
+          isLiked: false, createdAt: m.createdAt, location: m.location,
+        }
+        return updated
+      }
+      return m
+    })
     this.momentsObs.setValue(moments)
   }
 
@@ -63,11 +84,22 @@ export class MomentService extends Service {
       content,
       createdAt: Date.now(),
     }
-    const moments = this.momentsObs.getValue().map(m =>
-      m.id === momentId ? { ...m, comments: [...m.comments, comment] } : m
-    )
+    const moments = this.momentsObs.getValue().map((m: Moment): Moment => {
+      if (m.id === momentId) {
+        const updated: Moment = {
+          id: m.id, author: m.author, content: m.content, images: m.images,
+          tags: m.tags, likes: m.likes, comments: [...m.comments, comment],
+          isLiked: m.isLiked, createdAt: m.createdAt, location: m.location,
+        }
+        return updated
+      }
+      return m
+    })
     this.momentsObs.setValue(moments)
-    eventBus.emit('moment:commented', { momentId, comment })
+    const payload2 = new Map<string, Object>()
+    payload2.set('momentId', momentId)
+    payload2.set('comment', comment as Object)
+    eventBus.emit('moment:commented', payload2 as Object)
     return comment
   }
 

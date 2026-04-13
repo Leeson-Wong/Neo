@@ -10,11 +10,11 @@ export struct MatchPage {
   @State profiles: MatchProfile[] = []
   @State currentIndex: number = 0
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     this.loadData()
   }
 
-  async loadData() {
+  async loadData(): Promise<void> {
     const matchSvc = serviceManager.get<MatchService>('MatchService')
     if (matchSvc) {
       this.profiles = await matchSvc.getRecommendations()

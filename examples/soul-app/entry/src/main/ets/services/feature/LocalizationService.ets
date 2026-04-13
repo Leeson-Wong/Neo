@@ -3,22 +3,35 @@ import { Service, Observable } from 'neo'
 
 export class LocalizationService extends Service {
   override tag = 'LocalizationService'
+  constructor() { super([]) }
   private langObs = new Observable<string>('zh-CN')
 
-  private translations: Record<string, Record<string, string>> = {
-    'zh-CN': {
-      'tab.explore': '探索', 'tab.chat': '消息', 'tab.match': '匹配', 'tab.me': '我的',
-      'search.placeholder': '搜索用户、动态...', 'moment.publish': '发布动态',
-      'settings.title': '设置', 'profile.edit': '编辑资料',
-    },
-    'en-US': {
-      'tab.explore': 'Explore', 'tab.chat': 'Chat', 'tab.match': 'Match', 'tab.me': 'Me',
-      'search.placeholder': 'Search users, moments...', 'moment.publish': 'Post',
-      'settings.title': 'Settings', 'profile.edit': 'Edit Profile',
-    },
-  }
+  private translations = new Map<string, Map<string, string>>()
 
-  override init(): void {}
+  override init(): void {
+    // Init translations
+    const zhMap = new Map<string, string>()
+    zhMap.set('tab.explore', '探索')
+    zhMap.set('tab.chat', '消息')
+    zhMap.set('tab.match', '匹配')
+    zhMap.set('tab.me', '我的')
+    zhMap.set('search.placeholder', '搜索用户、动态...')
+    zhMap.set('moment.publish', '发布动态')
+    zhMap.set('settings.title', '设置')
+    zhMap.set('profile.edit', '编辑资料')
+    this.translations.set('zh-CN', zhMap)
+
+    const enMap = new Map<string, string>()
+    enMap.set('tab.explore', 'Explore')
+    enMap.set('tab.chat', 'Chat')
+    enMap.set('tab.match', 'Match')
+    enMap.set('tab.me', 'Me')
+    enMap.set('search.placeholder', 'Search users, moments...')
+    enMap.set('moment.publish', 'Post')
+    enMap.set('settings.title', 'Settings')
+    enMap.set('profile.edit', 'Edit Profile')
+    this.translations.set('en-US', enMap)
+  }
 
   async load(): Promise<boolean> {
     this.langObs.setValue('zh-CN')
@@ -27,7 +40,14 @@ export class LocalizationService extends Service {
 
   t(key: string): string {
     const lang = this.langObs.getValue()
-    return this.translations[lang]?.[key] ?? key
+    const langMap = this.translations.get(lang)
+    if (langMap) {
+      const val = langMap.get(key)
+      if (val !== undefined) {
+        return val
+      }
+    }
+    return key
   }
 
   setLanguage(lang: string): void {

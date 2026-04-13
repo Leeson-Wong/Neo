@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class UserService extends Service {
   override tag = 'UserService'
+  constructor() { super([]) }
   private profileObs = new Observable<UserProfile>(MOCK_CURRENT_USER)
   private settingsObs = new Observable<UserSettings>(MOCK_SETTINGS)
 
@@ -26,13 +27,26 @@ export class UserService extends Service {
   async updateProfile(updates: Partial<UserProfile>): Promise<void> {
     await MockApi.delay(300)
     const current = this.profileObs.getValue()
-    this.profileObs.setValue({ ...current, ...updates })
+    const updated: UserProfile = {
+      id: updates.id ?? current.id, nickname: updates.nickname ?? current.nickname,
+      avatar: updates.avatar ?? current.avatar, gender: updates.gender ?? current.gender,
+      age: updates.age ?? current.age, signature: updates.signature ?? current.signature,
+      tags: updates.tags ?? current.tags, location: updates.location ?? current.location,
+      isOnline: updates.isOnline ?? current.isOnline, lastSeen: updates.lastSeen ?? current.lastSeen,
+    }
+    this.profileObs.setValue(updated)
   }
 
   async updateSettings(updates: Partial<UserSettings>): Promise<void> {
     await MockApi.delay(200)
     const current = this.settingsObs.getValue()
-    this.settingsObs.setValue({ ...current, ...updates })
+    const updated: UserSettings = {
+      theme: updates.theme ?? current.theme, language: updates.language ?? current.language,
+      notificationEnabled: updates.notificationEnabled ?? current.notificationEnabled,
+      locationEnabled: updates.locationEnabled ?? current.locationEnabled,
+      showOnline: updates.showOnline ?? current.showOnline,
+    }
+    this.settingsObs.setValue(updated)
   }
 
   getSettings(): UserSettings {

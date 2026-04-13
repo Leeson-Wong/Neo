@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class IMService extends Service {
   override tag = 'IMService'
+  constructor() { super([]) }
   private conversationsObs = new Observable<Conversation[]>([])
   private messagesObs = new Observable<ChatMessage[]>([])
 
@@ -32,37 +33,63 @@ export class IMService extends Service {
       conversationId,
       senderId: 'me',
       content,
-      type: type as ChatMessage['type'],
+      type: type as 'text' | 'image' | 'gift' | 'voice' | 'system',
       timestamp: Date.now(),
       isRead: false,
     }
     await MockApi.delay(100)
-    eventBus.emit('im:messageSent', { message: msg })
-    eventBus.emit('im:conversationUpdated', { conversationId })
+    const payload0 = new Map<string, Object>()
+    payload0.set('message', msg as Object)
+    eventBus.emit('im:messageSent', payload0 as Object)
+    const payload1 = new Map<string, Object>()
+    payload1.set('conversationId', conversationId)
+    eventBus.emit('im:conversationUpdated', payload1 as Object)
     return msg
   }
 
   async receiveMessage(msg: ChatMessage): Promise<void> {
     const convs = this.conversationsObs.getValue()
-    const updated = convs.map(c =>
-      c.id === msg.conversationId
-        ? { ...c, lastMessage: msg, unreadCount: c.unreadCount + 1, updatedAt: Date.now() }
-        : c
-    )
+    const updated = convs.map((c: Conversation): Conversation => {
+      if (c.id === msg.conversationId) {
+        const updatedConv: Conversation = {
+          id: c.id, targetUser: c.targetUser, lastMessage: msg,
+          unreadCount: c.unreadCount + 1, updatedAt: Date.now(), isPinned: c.isPinned,
+        }
+        return updatedConv
+      }
+      return c
+    })
     this.conversationsObs.setValue(updated)
-    eventBus.emit('im:newMessage', { message: msg })
+    const payload2 = new Map<string, Object>()
+    payload2.set('message', msg as Object)
+    eventBus.emit('im:newMessage', payload2 as Object)
   }
 
   emitTyping(conversationId: string, userId: string): void {
-    eventBus.emit('im:typing', { conversationId, userId, isTyping: true } as TypingIndicator)
+    const payload3 = new Map<string, Object>()
+    payload3.set('conversationId', conversationId)
+    payload3.set('userId', userId)
+    payload3.set('isTyping', true as Object)
+    eventBus.emit('im:typing', payload3 as Object)
   }
 
   async markAsRead(conversationId: string): Promise<void> {
     const convs = this.conversationsObs.getValue()
     this.conversationsObs.setValue(
-      convs.map(c => c.id === conversationId ? { ...c, unreadCount: 0 } : c)
+      convs.map((c: Conversation): Conversation => {
+        if (c.id === conversationId) {
+          const updatedConv: Conversation = {
+            id: c.id, targetUser: c.targetUser, lastMessage: c.lastMessage,
+            unreadCount: 0, updatedAt: c.updatedAt, isPinned: c.isPinned,
+          }
+          return updatedConv
+        }
+        return c
+      })
     )
-    eventBus.emit('im:conversationUpdated', { conversationId })
+    const payload4 = new Map<string, Object>()
+    payload4.set('conversationId', conversationId)
+    eventBus.emit('im:conversationUpdated', payload4 as Object)
   }
 
   getConversationsObservable(): Observable<Conversation[]> {

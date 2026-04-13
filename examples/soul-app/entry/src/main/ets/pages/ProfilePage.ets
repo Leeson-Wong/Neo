@@ -14,10 +14,10 @@ export struct ProfilePage {
   @State tags: string[] = []
   @State balance: number = 0
 
-  aboutToAppear() {
+  async aboutToAppear(): Promise<void> {
     const userSvc = serviceManager.get<UserService>('UserService')
     if (userSvc) {
-      const profile = userSvc.getCurrentUser()
+      const profile = await userSvc.getProfile()
       if (profile) {
         this.nickname = profile.nickname
         this.signature = profile.signature
@@ -46,7 +46,7 @@ export struct ProfilePage {
 
         // Profile card
         Column() {
-          Avatar({ avatar: this.nickname, size: 72, isOnline: true })
+          Avatar({ avatar: this.nickname, avatarSize: 72, isOnline: true })
 
           Text(this.nickname)
             .fontSize(20)

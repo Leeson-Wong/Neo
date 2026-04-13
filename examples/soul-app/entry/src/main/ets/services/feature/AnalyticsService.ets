@@ -5,6 +5,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class AnalyticsService extends Service {
   override tag = 'AnalyticsService'
+  constructor() { super([]) }
   private sessionId = MockApi.generateId()
   private eventQueue: AnalyticsEvent[] = []
 
@@ -14,15 +15,16 @@ export class AnalyticsService extends Service {
     return true
   }
 
-  track(name: string, params?: Record<string, string | number | boolean>): void {
+  track(name: string, params?: Map<string, string | number | boolean>): void {
+    const paramMap: Map<string, string | number | boolean> = params ?? new Map<string, string | number | boolean>()
     const event: AnalyticsEvent = {
       name,
-      params: params ?? {},
+      params: paramMap,
       timestamp: Date.now(),
       sessionId: this.sessionId,
     }
     this.eventQueue.push(event)
-    console.info(`[Analytics] ${name}`, JSON.stringify(params ?? {}))
+    console.info(`[Analytics] ${name}`)
   }
 
   async flush(): Promise<void> {

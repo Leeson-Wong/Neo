@@ -3,6 +3,7 @@ import { Service } from 'neo'
 
 export class StorageService extends Service {
   override tag = 'StorageService'
+  constructor() { super([]) }
   private store: Map<string, string> = new Map()
 
   override init(): void {}
@@ -30,9 +31,9 @@ export class StorageService extends Service {
     this.store.clear()
   }
 
-  async getAll(): Promise<Record<string, string>> {
-    const result: Record<string, string> = {}
-    this.store.forEach((v, k) => { result[k] = v })
+  async getAll(): Promise<Map<string, string>> {
+    const result: Map<string, string> = new Map()
+    this.store.forEach((v, k) => { result.set(k, v) })
     return result
   }
 }

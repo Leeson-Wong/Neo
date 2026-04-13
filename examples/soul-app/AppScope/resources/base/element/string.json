@@ -1,8 +1,0 @@
-{
-  "string": [
-    { "name": "module_desc", "value": "SoulApp Entry Module" },
-    { "name": "ability_desc", "value": "SoulApp Main Ability" },
-    { "name": "ability_label", "value": "SoulApp" },
-    { "name": "app_name", "value": "SoulApp" }
-  ]
-}

@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class GameService extends Service {
   override tag = 'GameService'
+  constructor() { super([]) }
   private gamesObs = new Observable<Game[]>([])
   private sessionsObs = new Observable<GameSession[]>([])
 
@@ -29,7 +30,7 @@ export class GameService extends Service {
       game,
       players,
       status: 'waiting',
-      scores: {},
+      scores: new Map<string, number>(),
       startedAt: Date.now(),
     }
     const current = this.sessionsObs.getValue()
@@ -39,9 +40,13 @@ export class GameService extends Service {
 
   async joinSession(sessionId: string, player: UserProfile): Promise<void> {
     await MockApi.delay(200)
-    const sessions = this.sessionsObs.getValue().map(s => {
+    const sessions = this.sessionsObs.getValue().map((s: GameSession): GameSession => {
       if (s.id === sessionId) {
-        return { ...s, players: [...s.players, player] }
+        const updated: GameSession = {
+          id: s.id, game: s.game, players: [...s.players, player],
+          status: s.status, scores: s.scores, startedAt: s.startedAt,
+        }
+        return updated
       }
       return s
     })

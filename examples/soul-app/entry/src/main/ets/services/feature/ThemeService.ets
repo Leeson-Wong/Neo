@@ -3,6 +3,7 @@ import { Service, Observable } from 'neo'
 
 export class ThemeService extends Service {
   override tag = 'ThemeService'
+  constructor() { super([]) }
   private themeObs = new Observable<string>('auto')
 
   override init(): void {}

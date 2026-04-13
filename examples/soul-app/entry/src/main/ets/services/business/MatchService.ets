@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class MatchService extends Service {
   override tag = 'MatchService'
+  constructor() { super([]) }
   private recommendationsObs = new Observable<MatchProfile[]>([])
   private matchedObs = new Observable<MatchResult[]>([])
 
@@ -19,7 +20,9 @@ export class MatchService extends Service {
   async getRecommendations(): Promise<MatchProfile[]> {
     const profiles = await MockApi.call(MOCK_MATCH_PROFILES, { delay: 300 })
     this.recommendationsObs.setValue(profiles)
-    eventBus.emit('match:recommendationReady', { profiles })
+    const payload0 = new Map<string, Object>()
+    payload0.set('profiles', profiles as Object)
+    eventBus.emit('match:recommendationReady', payload0 as Object)
     return profiles
   }
 
@@ -36,7 +39,9 @@ export class MatchService extends Service {
       }
       const current = this.matchedObs.getValue()
       this.matchedObs.setValue([...current, result])
-      eventBus.emit('match:matched', { match: result })
+      const payload1 = new Map<string, Object>()
+      payload1.set('match', result as Object)
+      eventBus.emit('match:matched', payload1 as Object)
     }
     return matched
   }

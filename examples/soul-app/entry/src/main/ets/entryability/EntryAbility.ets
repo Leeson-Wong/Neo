@@ -2,6 +2,7 @@ import { UIAbility, AbilityConstant, Want } from '@kit.AbilityKit'
 import { window } from '@kit.ArkUI'
 import { serviceManager } from 'neo'
 import { appModule } from '../modules/AppModule'
+import { LifecycleService } from '../services/infra/LifecycleService'
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -38,12 +39,12 @@ export default class EntryAbility extends UIAbility {
   onWindowStageDestroy(): void {}
 
   onForeground(): void {
-    const svc = serviceManager.get<{ setForeground: (fg: boolean) => void }>('LifecycleService')
-    svc?.setForeground(true)
+    const svc = serviceManager.get<LifecycleService>('LifecycleService')
+    if (svc) { svc.setForeground(true) }
   }
 
   onBackground(): void {
-    const svc = serviceManager.get<{ setForeground: (fg: boolean) => void }>('LifecycleService')
-    svc?.setForeground(false)
+    const svc = serviceManager.get<LifecycleService>('LifecycleService')
+    if (svc) { svc.setForeground(false) }
   }
 }

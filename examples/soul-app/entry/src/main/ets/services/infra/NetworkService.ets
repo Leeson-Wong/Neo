@@ -1,12 +1,18 @@
 // ========== NetworkService — GLOBAL_PHASE ==========
 import { Service, Observable } from 'neo'
-import { MockApi } from '../../data/MockApi'
+import { MockApi, MockCallOptions } from '../../data/MockApi'
+
+interface RetryPolicy {
+  maxRetries: number
+  baseDelay: number
+}
 
 export class NetworkService extends Service {
   override tag = 'NetworkService'
+  constructor() { super([]) }
   private onlineObs = new Observable<boolean>(true)
   private latencyObs = new Observable<number>(0)
-  private retryPolicy = { maxRetries: 3, baseDelay: 1000 }
+  private retryPolicy: RetryPolicy = { maxRetries: 3, baseDelay: 1000 }
 
   override init(): void {}
 
@@ -27,10 +33,7 @@ export class NetworkService extends Service {
     return this.latencyObs.getValue()
   }
 
-  async request<T>(url: string, mockData: T, options?: {
-    delay?: number
-    errorRate?: number
-  }): Promise<T> {
+  async request<T>(url: string, mockData: T, options?: MockCallOptions): Promise<T> {
     if (!this.onlineObs.getValue()) {
       throw new Error('Network offline')
     }
@@ -49,7 +52,7 @@ export class NetworkService extends Service {
       } catch (e) {
         lastError = e as Error
         if (i < maxRetries) {
-          await new Promise(r => setTimeout(r, this.retryPolicy.baseDelay * (i + 1)))
+          await new Promise<void>((resolve: Function) => { setTimeout(resolve, this.retryPolicy.baseDelay * (i + 1)) })
         }
       }
     }

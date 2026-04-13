@@ -14,7 +14,7 @@ struct SettingsPage {
   @State langValue: string = 'zh-CN'
   @State isOnline: boolean = true
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     const themeSvc = serviceManager.get<ThemeService>('ThemeService')
     if (themeSvc) {
       this.themeValue = themeSvc.getTheme()

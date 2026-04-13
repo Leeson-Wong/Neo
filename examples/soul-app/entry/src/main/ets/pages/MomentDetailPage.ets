@@ -11,14 +11,14 @@ struct MomentDetailPage {
   @State commentText: string = ''
   private momentSvc?: MomentService
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     this.momentSvc = serviceManager.get<MomentService>('MomentService')
-    const params = router.getParams() as Record<string, string>
-    const momentId = params?.['momentId'] ?? ''
+    const params = router.getParams() as Map<string, Object>
+    const momentId = (params?.get('momentId') as string) ?? ''
     this.loadMoment(momentId)
   }
 
-  async loadMoment(momentId: string) {
+  async loadMoment(momentId: string): Promise<void> {
     if (this.momentSvc) {
       const feed = await this.momentSvc.getFeed(1)
       const found = feed.find(m => m.id === momentId)
@@ -28,7 +28,7 @@ struct MomentDetailPage {
     }
   }
 
-  async submitComment() {
+  async submitComment(): Promise<void> {
     if (!this.commentText.trim() || !this.moment || !this.momentSvc) return
     await this.momentSvc.comment(this.moment.id, this.commentText.trim())
     this.commentText = ''

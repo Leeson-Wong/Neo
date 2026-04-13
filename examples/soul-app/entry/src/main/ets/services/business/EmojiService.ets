@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class EmojiService extends Service {
   override tag = 'EmojiService'
+  constructor() { super([]) }
   private packsObs = new Observable<EmojiPack[]>([])
 
   override init(): void {}

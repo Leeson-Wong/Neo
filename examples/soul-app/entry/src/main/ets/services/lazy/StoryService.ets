@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class StoryService extends Service {
   override tag = 'StoryService'
+  constructor() { super([]) }
   private storiesObs = new Observable<Story[]>([])
 
   override init(): void {}
@@ -22,7 +23,7 @@ export class StoryService extends Service {
     return MockApi.call(active, { delay: 200 })
   }
 
-  async publishStory(type: Story['type'], content: string, mediaUrl?: string): Promise<Story> {
+  async publishStory(type: 'image' | 'video' | 'text', content: string, mediaUrl?: string): Promise<Story> {
     await MockApi.delay(500)
     const story: Story = {
       id: MockApi.generateId(),
@@ -40,9 +41,14 @@ export class StoryService extends Service {
   }
 
   async viewStory(storyId: string): Promise<void> {
-    const stories = this.storiesObs.getValue().map(s => {
+    const stories = this.storiesObs.getValue().map((s: Story): Story => {
       if (s.id === storyId) {
-        return { ...s, viewers: [...s.viewers, 'me'] }
+        const updated: Story = {
+          id: s.id, author: s.author, type: s.type, content: s.content,
+          mediaUrl: s.mediaUrl, viewers: [...s.viewers, 'me'],
+          createdAt: s.createdAt, expiresAt: s.expiresAt,
+        }
+        return updated
       }
       return s
     })

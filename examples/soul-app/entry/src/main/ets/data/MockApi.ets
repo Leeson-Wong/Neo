@@ -1,22 +1,24 @@
 // ========== Mock API Utilities ==========
 // Simulates network delay and random errors for all service calls
 
+export interface MockCallOptions {
+  delay?: number
+  errorRate?: number
+  errorMessage?: string
+}
+
 export class MockApi {
-  private static defaultDelay = 300
-  private static errorRate = 0.05 // 5% chance of mock error
+  private static defaultDelay: number = 300
+  private static errorRate: number = 0.05
 
   static async delay(ms?: number): Promise<void> {
-    const d = ms ?? MockApi.defaultDelay + Math.random() * 200
-    return new Promise(resolve => setTimeout(resolve, d))
+    const d: number = ms ?? MockApi.defaultDelay + Math.random() * 200
+    return new Promise<void>(resolve => setTimeout(resolve, d))
   }
 
-  static async call<T>(mockData: T, options?: {
-    delay?: number
-    errorRate?: number
-    errorMessage?: string
-  }): Promise<T> {
+  static async call<T>(mockData: T, options?: MockCallOptions): Promise<T> {
     await MockApi.delay(options?.delay)
-    const rate = options?.errorRate ?? MockApi.errorRate
+    const rate: number = options?.errorRate ?? MockApi.errorRate
     if (Math.random() < rate) {
       throw new Error(options?.errorMessage ?? 'Network error: simulated failure')
     }
@@ -25,7 +27,7 @@ export class MockApi {
 
   static async paginate<T>(items: T[], page: number, pageSize: number): Promise<T[]> {
     await MockApi.delay(200)
-    const start = (page - 1) * pageSize
+    const start: number = (page - 1) * pageSize
     return items.slice(start, start + pageSize)
   }
 

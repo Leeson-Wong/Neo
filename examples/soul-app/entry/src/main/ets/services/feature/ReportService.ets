@@ -5,6 +5,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class ReportService extends Service {
   override tag = 'ReportService'
+  constructor() { super([]) }
 
   override init(): void {}
 
@@ -12,7 +13,7 @@ export class ReportService extends Service {
     return true
   }
 
-  async submitReport(targetId: string, targetType: Report['targetType'], reason: string, description: string = ''): Promise<Report> {
+  async submitReport(targetId: string, targetType: 'user' | 'moment' | 'message', reason: string, description: string = ''): Promise<Report> {
     await MockApi.delay(300)
     const report: Report = {
       id: MockApi.generateId(),

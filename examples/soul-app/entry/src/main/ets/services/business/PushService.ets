@@ -5,6 +5,7 @@ import { MOCK_NOTIFICATIONS } from '../../data/MockData'
 
 export class PushService extends Service {
   override tag = 'PushService'
+  constructor() { super([]) }
   private notificationsObs = new Observable<PushNotification[]>([])
 
   override init(): void {}
@@ -19,15 +20,28 @@ export class PushService extends Service {
   }
 
   async markAsRead(notifId: string): Promise<void> {
-    const notifs = this.notificationsObs.getValue().map(n =>
-      n.id === notifId ? { ...n, isRead: true } : n
-    )
+    const notifs = this.notificationsObs.getValue().map((n: PushNotification): PushNotification => {
+      if (n.id === notifId) {
+        const updated: PushNotification = {
+          id: n.id, title: n.title, body: n.body, type: n.type,
+          targetId: n.targetId, isRead: true, createdAt: n.createdAt,
+        }
+        return updated
+      }
+      return n
+    })
     this.notificationsObs.setValue(notifs)
   }
 
   async markAllRead(): Promise<void> {
     this.notificationsObs.setValue(
-      this.notificationsObs.getValue().map(n => ({ ...n, isRead: true }))
+      this.notificationsObs.getValue().map((n: PushNotification): PushNotification => {
+        const updated: PushNotification = {
+          id: n.id, title: n.title, body: n.body, type: n.type,
+          targetId: n.targetId, isRead: true, createdAt: n.createdAt,
+        }
+        return updated
+      })
     )
   }
 
@@ -38,7 +52,9 @@ export class PushService extends Service {
   pushNotification(notif: PushNotification): void {
     const current = this.notificationsObs.getValue()
     this.notificationsObs.setValue([notif, ...current])
-    eventBus.emit('notification:received', { notification: notif })
+    const payload0 = new Map<string, Object>()
+    payload0.set('notification', notif as Object)
+    eventBus.emit('notification:received', payload0 as Object)
   }
 
   getNotificationsObservable(): Observable<PushNotification[]> {

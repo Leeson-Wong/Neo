@@ -11,10 +11,10 @@ struct UserProfilePage {
   @State user: UserProfile | null = null
   @State isFriend: boolean = false
 
-  aboutToAppear() {
-    const params = router.getParams() as Record<string, string | UserProfile>
-    if (params?.['user']) {
-      this.user = params['user'] as UserProfile
+  aboutToAppear(): void {
+    const params = router.getParams() as Map<string, Object>
+    if (params?.get('user')) {
+      this.user = params.get('user') as UserProfile
     }
   }
 
@@ -47,7 +47,7 @@ struct UserProfilePage {
           Column() {
             // Profile
             Column() {
-              Avatar({ avatar: this.user.nickname, size: 72, isOnline: this.user.isOnline })
+              Avatar({ avatar: this.user.nickname, avatarSize: 72, isOnline: this.user.isOnline })
               Text(this.user.nickname)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)

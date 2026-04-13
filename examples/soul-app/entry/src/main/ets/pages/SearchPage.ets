@@ -13,14 +13,14 @@ struct SearchPage {
   @State moments: Moment[] = []
   @State hasSearched: boolean = false
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     const searchSvc = serviceManager.get<SearchService>('SearchService')
     if (searchSvc) {
-      searchSvc.getHotWords().then(words => { this.hotWords = words })
+      searchSvc.getHotWords().then((words: string[]) => { this.hotWords = words })
     }
   }
 
-  async doSearch() {
+  async doSearch(): Promise<void> {
     if (!this.query.trim()) return
     const searchSvc = serviceManager.get<SearchService>('SearchService')
     if (searchSvc) {

@@ -1,5 +1,5 @@
 // ========== Index Page — Main Tabs ==========
-import { serviceManager, StateBinder } from 'neo'
+import { serviceManager } from 'neo'
 import { IMService } from '../services/business/IMService'
 import { BottomNavBar } from '../components/CommonComponents'
 import { ExplorePage } from './ExplorePage'
@@ -12,28 +12,12 @@ import { ProfilePage } from './ProfilePage'
 struct Index {
   @State currentTab: number = 0
   @State unreadCount: number = 0
-  private unbindFns: (() => void)[] = []
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     const imSvc = serviceManager.get<IMService>('IMService')
     if (imSvc) {
-      this.unbindFns.push(
-        StateBinder.bind(
-          imSvc.getConversationsObservable(),
-          this as Record<string, Object>,
-          'unreadCount_proxy'
-        )
-      )
-      // Calculate unread
-      const updateUnread = () => {
-        this.unreadCount = imSvc.getTotalUnread()
-      }
-      updateUnread()
+      this.unreadCount = imSvc.getTotalUnread()
     }
-  }
-
-  aboutToDisappear() {
-    this.unbindFns.forEach(fn => fn())
   }
 
   build() {

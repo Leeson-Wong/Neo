@@ -193,7 +193,7 @@ export interface GameSession {
   game: Game
   players: UserProfile[]
   status: 'waiting' | 'playing' | 'finished'
-  scores: Record<string, number>
+  scores: Map<string, number>
   startedAt?: number
 }
 
@@ -222,7 +222,7 @@ export interface Report {
 // --- Analytics ---
 export interface AnalyticsEvent {
   name: string
-  params: Record<string, string | number | boolean>
+  params: Map<string, string | number | boolean>
   timestamp: number
   sessionId: string
 }

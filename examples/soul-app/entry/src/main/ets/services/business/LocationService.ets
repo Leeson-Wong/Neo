@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class LocationService extends Service {
   override tag = 'LocationService'
+  constructor() { super([]) }
   private locationObs = new Observable<GeoLocation>(MOCK_LOCATION)
   private nearbyObs = new Observable<NearbyUser[]>([])
 
@@ -20,7 +21,9 @@ export class LocationService extends Service {
   async getCurrentLocation(): Promise<GeoLocation> {
     await MockApi.delay(300)
     const loc = this.locationObs.getValue()
-    eventBus.emit('location:updated', { location: loc })
+    const payload0 = new Map<string, Object>()
+    payload0.set('location', loc as Object)
+    eventBus.emit('location:updated', payload0 as Object)
     return loc
   }
 
@@ -30,9 +33,14 @@ export class LocationService extends Service {
   }
 
   async updateLocation(lat: number, lng: number): Promise<void> {
-    const loc: GeoLocation = { ...MOCK_LOCATION, latitude: lat, longitude: lng }
+    const loc: GeoLocation = {
+      latitude: lat, longitude: lng,
+      city: MOCK_LOCATION.city, district: MOCK_LOCATION.district,
+    }
     this.locationObs.setValue(loc)
-    eventBus.emit('location:updated', { location: loc })
+    const payload1 = new Map<string, Object>()
+    payload1.set('location', loc as Object)
+    eventBus.emit('location:updated', payload1 as Object)
   }
 
   getLocationObservable(): Observable<GeoLocation> {

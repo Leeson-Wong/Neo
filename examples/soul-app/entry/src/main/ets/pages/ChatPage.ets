@@ -13,27 +13,30 @@ struct ChatPage {
   private conversationId: string = ''
   private imSvc?: IMService
 
-  aboutToAppear() {
-    const params = router.getParams() as Record<string, string | UserProfile>
+  aboutToAppear(): void {
+    const params = router.getParams() as Map<string, Object>
     if (params) {
-      this.conversationId = params['conversationId'] as string ?? ''
-      const target = params['targetUser'] as UserProfile
+      const convId = params.get('conversationId')
+      if (convId) {
+        this.conversationId = convId as string
+      }
+      const target = params.get('targetUser')
       if (target) {
-        this.targetName = target.nickname
+        this.targetName = (target as UserProfile).nickname
       }
     }
     this.imSvc = serviceManager.get<IMService>('IMService')
     this.loadMessages()
   }
 
-  async loadMessages() {
+  async loadMessages(): Promise<void> {
     if (this.imSvc && this.conversationId) {
       this.messages = await this.imSvc.getMessages(this.conversationId)
       await this.imSvc.markAsRead(this.conversationId)
     }
   }
 
-  async sendMessage() {
+  async sendMessage(): Promise<void> {
     if (!this.inputText.trim() || !this.imSvc) return
     const msg = await this.imSvc.sendMessage(this.conversationId, this.inputText.trim())
     this.messages = [...this.messages, msg]

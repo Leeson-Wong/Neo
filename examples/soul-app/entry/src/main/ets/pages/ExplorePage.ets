@@ -13,12 +13,12 @@ export struct ExplorePage {
   @State showNearby: boolean = false
   private momentSvc?: MomentService
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     this.momentSvc = serviceManager.get<MomentService>('MomentService')
     this.loadData()
   }
 
-  async loadData() {
+  async loadData(): Promise<void> {
     if (this.momentSvc) {
       this.moments = await this.momentSvc.getFeed(1)
     }

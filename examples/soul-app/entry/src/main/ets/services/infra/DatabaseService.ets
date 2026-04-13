@@ -3,6 +3,7 @@ import { Service } from 'neo'
 
 export class DatabaseService extends Service {
   override tag = 'DatabaseService'
+  constructor() { super([]) }
   private tables: Map<string, Map<string, Object>> = new Map()
 
   override init(): void {}

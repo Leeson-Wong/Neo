@@ -8,6 +8,7 @@ interface CacheEntry<T> {
 
 export class CacheService extends Service {
   override tag = 'CacheService'
+  constructor() { super([]) }
   private cache: Map<string, CacheEntry<Object>> = new Map()
   private defaultTTL = 300000 // 5 min
 

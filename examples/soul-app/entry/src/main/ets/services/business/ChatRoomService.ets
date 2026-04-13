@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class ChatRoomService extends Service {
   override tag = 'ChatRoomService'
+  constructor() { super([]) }
   private roomsObs = new Observable<ChatRoom[]>([])
   private currentRoomObs = new Observable<ChatRoom | null>(null)
 
@@ -25,14 +26,19 @@ export class ChatRoomService extends Service {
     const room = this.roomsObs.getValue().find(r => r.id === roomId)
     if (!room) throw new Error('Room not found')
     this.currentRoomObs.setValue(room)
-    eventBus.emit('chatroom:joined', { roomId, room })
+    const payload0 = new Map<string, Object>()
+    payload0.set('roomId', roomId)
+    payload0.set('room', room as Object)
+    eventBus.emit('chatroom:joined', payload0 as Object)
     return room
   }
 
   async leaveRoom(): Promise<void> {
     const room = this.currentRoomObs.getValue()
     if (room) {
-      eventBus.emit('chatroom:left', { roomId: room.id })
+      const payload1 = new Map<string, Object>()
+      payload1.set('roomId', room.id)
+      eventBus.emit('chatroom:left', payload1 as Object)
     }
     this.currentRoomObs.setValue(null)
   }

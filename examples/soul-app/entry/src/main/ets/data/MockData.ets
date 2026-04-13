@@ -2,48 +2,56 @@
 import {
   UserProfile, UserSettings, AuthToken, Conversation, ChatMessage,
   ContactRequest, Moment, MomentComment, MatchProfile, GeoLocation,
-  NearbyUser, Gift, GiftTransaction, ChatRoom, PushNotification,
-  Story, Game, EmojiPack, Gift as GiftModel
+  NearbyUser, Gift, ChatRoom, PushNotification,
+  Story, Game, EmojiPack
 } from './Models'
 import { MockApi } from './MockApi'
 
 // --- Mock Users ---
-const MOCK_AVATARS = [
+const MOCK_AVATARS: string[] = [
   'https://mock.img/avatar1.jpg', 'https://mock.img/avatar2.jpg',
   'https://mock.img/avatar3.jpg', 'https://mock.img/avatar4.jpg',
   'https://mock.img/avatar5.jpg', 'https://mock.img/avatar6.jpg',
 ]
 
-const MOCK_NAMES = [
+const MOCK_NAMES: string[] = [
   '星河漫步', '午夜旅人', '温柔暴风', '梦境旅者', '光年之外',
   '夏日晚风', '北极星辰', '深海鲸鱼', '森林精灵', '云端歌者',
   '月下独酌', '时光酿酒', '雨后彩虹', '清风明月', '落日飞车',
 ]
 
-const MOCK_TAGS = [
+const MOCK_TAGS: string[] = [
   '摄影', '旅行', '音乐', '读书', '电影', '美食', '健身', '编程',
   '绘画', '游戏', '咖啡', '猫咪', '追剧', '冥想', '滑板',
 ]
 
-const MOCK_SIGNATURES = [
+const MOCK_SIGNATURES: string[] = [
   '生活是一场旅行', '遇见有趣的灵魂', '在星空下思考人生',
   '用镜头记录世界', '每一天都值得期待', '保持热爱，奔赴山海',
 ]
 
 function randomUser(id?: string): UserProfile {
-  return {
-    id: id ?? MockApi.generateId(),
-    nickname: MockApi.randomFrom(MOCK_NAMES),
-    avatar: MockApi.randomFrom(MOCK_AVATARS),
-    gender: MockApi.randomFrom(['male', 'female', 'unknown'] as const),
+  const userId: string = id ?? MockApi.generateId()
+  const tags: string[] = []
+  const tagCount: number = MockApi.randomBetween(2, 5)
+  for (let t = 0; t < tagCount; t++) {
+    tags.push(MOCK_TAGS[MockApi.randomBetween(0, MOCK_TAGS.length - 1)])
+  }
+  const genderIdx: number = MockApi.randomBetween(0, 2)
+  const genders: ('male' | 'female' | 'unknown')[] = ['male', 'female', 'unknown']
+  const profile: UserProfile = {
+    id: userId,
+    nickname: MockApi.randomFrom<string>(MOCK_NAMES),
+    avatar: MockApi.randomFrom<string>(MOCK_AVATARS),
+    gender: genders[genderIdx],
     age: MockApi.randomBetween(18, 35),
-    signature: MockApi.randomFrom(MOCK_SIGNATURES),
-    tags: Array.from({ length: MockApi.randomBetween(2, 5) },
-      () => MOCK_TAGS[MockApi.randomBetween(0, MOCK_TAGS.length - 1)]),
+    signature: MockApi.randomFrom<string>(MOCK_SIGNATURES),
+    tags: tags,
     location: '上海市',
     isOnline: Math.random() > 0.4,
     lastSeen: Date.now() - MockApi.randomBetween(0, 86400000),
   }
+  return profile
 }
 
 export const MOCK_CURRENT_USER: UserProfile = {
@@ -74,82 +82,127 @@ export const MOCK_TOKEN: AuthToken = {
 }
 
 // --- Mock Users Pool ---
-export const MOCK_USERS: UserProfile[] = Array.from({ length: 30 }, (_, i) =>
-  randomUser(`user_${i + 1}`)
-)
+function buildMockUsers(): UserProfile[] {
+  const users: UserProfile[] = []
+  for (let i = 0; i < 30; i++) {
+    users.push(randomUser(`user_${i + 1}`))
+  }
+  return users
+}
+export const MOCK_USERS: UserProfile[] = buildMockUsers()
 
 // --- Mock Conversations ---
-export const MOCK_CONVERSATIONS: Conversation[] = MOCK_USERS.slice(0, 10).map((u, i) => ({
-  id: `conv_${i + 1}`,
-  targetUser: u,
-  lastMessage: {
-    id: `msg_last_${i}`,
-    conversationId: `conv_${i + 1}`,
-    senderId: Math.random() > 0.5 ? 'me' : u.id,
-    content: MockApi.randomFrom([
-      '在吗？', '今天天气真好！', '分享一首歌给你',
-      '明天有空吗？', '晚安 🌙', '哈哈，太有趣了',
-    ]),
-    type: 'text',
-    timestamp: Date.now() - MockApi.randomBetween(60000, 86400000),
-    isRead: Math.random() > 0.5,
-  },
-  unreadCount: MockApi.randomBetween(0, 5),
-  updatedAt: Date.now() - MockApi.randomBetween(0, 3600000),
-  isPinned: i < 2,
-}))
+function buildMockConversations(): Conversation[] {
+  const convs: Conversation[] = []
+  const msgTexts: string[] = [
+    '在吗？', '今天天气真好！', '分享一首歌给你',
+    '明天有空吗？', '晚安 🌙', '哈哈，太有趣了',
+  ]
+  for (let i = 0; i < 10; i++) {
+    const u: UserProfile = MOCK_USERS[i]
+    const lastMsg: ChatMessage = {
+      id: `msg_last_${i}`,
+      conversationId: `conv_${i + 1}`,
+      senderId: Math.random() > 0.5 ? 'me' : u.id,
+      content: MockApi.randomFrom<string>(msgTexts),
+      type: 'text',
+      timestamp: Date.now() - MockApi.randomBetween(60000, 86400000),
+      isRead: Math.random() > 0.5,
+    }
+    const conv: Conversation = {
+      id: `conv_${i + 1}`,
+      targetUser: u,
+      lastMessage: lastMsg,
+      unreadCount: MockApi.randomBetween(0, 5),
+      updatedAt: Date.now() - MockApi.randomBetween(0, 3600000),
+      isPinned: i < 2,
+    }
+    convs.push(conv)
+  }
+  return convs
+}
+export const MOCK_CONVERSATIONS: Conversation[] = buildMockConversations()
 
 // --- Mock Messages ---
 export function generateMessages(conversationId: string, count: number): ChatMessage[] {
-  const texts = [
+  const texts: string[] = [
     '你好呀', '在干嘛呢', '今天过得怎么样？', '分享一张照片',
     '最近在看什么书？', '一起去喝咖啡吧', '这首歌好好听',
     '周末有什么计划？', '刚看了一部好电影', '晚安，好梦',
   ]
-  return Array.from({ length: count }, (_, i) => ({
-    id: `msg_${conversationId}_${i}`,
-    conversationId,
-    senderId: i % 3 === 0 ? 'me' : conversationId.replace('conv_', 'user_'),
-    content: texts[i % texts.length],
-    type: 'text' as const,
-    timestamp: Date.now() - (count - i) * 60000,
-    isRead: i < count - 2,
-  }))
+  const msgs: ChatMessage[] = []
+  for (let i = 0; i < count; i++) {
+    const msg: ChatMessage = {
+      id: `msg_${conversationId}_${i}`,
+      conversationId: conversationId,
+      senderId: i % 3 === 0 ? 'me' : conversationId.replace('conv_', 'user_'),
+      content: texts[i % texts.length],
+      type: 'text',
+      timestamp: Date.now() - (count - i) * 60000,
+      isRead: i < count - 2,
+    }
+    msgs.push(msg)
+  }
+  return msgs
 }
 
 // --- Mock Moments ---
-export const MOCK_MOMENTS: Moment[] = Array.from({ length: 20 }, (_, i) => {
-  const author = MOCK_USERS[i % MOCK_USERS.length]
-  return {
-    id: `moment_${i + 1}`,
-    author,
-    content: MockApi.randomFrom([
-      '今天的天空好美', '分享我的旅行日记', '读了一本好书',
-      '一个人的下午茶', '深夜食堂', '周末的公园',
-      '日落时分的海边', '新学了一道菜', '城市的夜景',
-      '清晨的第一杯咖啡',
-    ]),
-    images: i % 3 === 0 ? [`https://mock.img/moment_${i}.jpg`] : [],
-    tags: [MockApi.randomFrom(MOCK_TAGS)],
-    likes: MockApi.randomBetween(0, 200),
-    comments: Array.from({ length: MockApi.randomBetween(0, 5) }, (_, j) => ({
-      id: `comment_${i}_${j}`,
-      author: MOCK_USERS[(i + j + 1) % MOCK_USERS.length],
-      content: MockApi.randomFrom(['好好看！', '在哪里呀？', '羡慕', '赞👍', '下次带上我']),
-      createdAt: Date.now() - MockApi.randomBetween(0, 86400000),
-    })),
-    isLiked: Math.random() > 0.7,
-    createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
+function buildMockMoments(): Moment[] {
+  const moments: Moment[] = []
+  const contents: string[] = [
+    '今天的天空好美', '分享我的旅行日记', '读了一本好书',
+    '一个人的下午茶', '深夜食堂', '周末的公园',
+    '日落时分的海边', '新学了一道菜', '城市的夜景',
+    '清晨的第一杯咖啡',
+  ]
+  const commentTexts: string[] = ['好好看！', '在哪里呀？', '羡慕', '赞👍', '下次带上我']
+  for (let i = 0; i < 20; i++) {
+    const author: UserProfile = MOCK_USERS[i % MOCK_USERS.length]
+    const images: string[] = i % 3 === 0 ? [`https://mock.img/moment_${i}.jpg`] : []
+    const comments: MomentComment[] = []
+    const commentCount: number = MockApi.randomBetween(0, 5)
+    for (let j = 0; j < commentCount; j++) {
+      const comment: MomentComment = {
+        id: `comment_${i}_${j}`,
+        author: MOCK_USERS[(i + j + 1) % MOCK_USERS.length],
+        content: MockApi.randomFrom<string>(commentTexts),
+        createdAt: Date.now() - MockApi.randomBetween(0, 86400000),
+      }
+      comments.push(comment)
+    }
+    const moment: Moment = {
+      id: `moment_${i + 1}`,
+      author: author,
+      content: MockApi.randomFrom<string>(contents),
+      images: images,
+      tags: [MockApi.randomFrom<string>(MOCK_TAGS)],
+      likes: MockApi.randomBetween(0, 200),
+      comments: comments,
+      isLiked: Math.random() > 0.7,
+      createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
+    }
+    moments.push(moment)
   }
-})
+  return moments
+}
+export const MOCK_MOMENTS: Moment[] = buildMockMoments()
 
 // --- Mock Match Profiles ---
-export const MOCK_MATCH_PROFILES: MatchProfile[] = MOCK_USERS.slice(0, 8).map(u => ({
-  user: u,
-  matchScore: MockApi.randomBetween(60, 99),
-  commonTags: u.tags.slice(0, 2),
-  distance: MockApi.randomBetween(1, 50),
-}))
+function buildMockProfiles(): MatchProfile[] {
+  const profiles: MatchProfile[] = []
+  for (let i = 0; i < 8; i++) {
+    const u: UserProfile = MOCK_USERS[i]
+    const profile: MatchProfile = {
+      user: u,
+      matchScore: MockApi.randomBetween(60, 99),
+      commonTags: u.tags.slice(0, 2),
+      distance: MockApi.randomBetween(1, 50),
+    }
+    profiles.push(profile)
+  }
+  return profiles
+}
+export const MOCK_MATCH_PROFILES: MatchProfile[] = buildMockProfiles()
 
 // --- Mock Location ---
 export const MOCK_LOCATION: GeoLocation = {
@@ -159,11 +212,21 @@ export const MOCK_LOCATION: GeoLocation = {
   district: '浦东新区',
 }
 
-export const MOCK_NEARBY_USERS: NearbyUser[] = MOCK_USERS.slice(0, 10).map(u => ({
-  user: u,
-  distance: MockApi.randomBetween(1, 30),
-  direction: MockApi.randomFrom(['东', '西', '南', '北']),
-}))
+// --- Mock Nearby Users ---
+function buildNearbyUsers(): NearbyUser[] {
+  const result: NearbyUser[] = []
+  const directions: string[] = ['东', '西', '南', '北']
+  for (let i = 0; i < 10; i++) {
+    const item: NearbyUser = {
+      user: MOCK_USERS[i],
+      distance: MockApi.randomBetween(1, 30),
+      direction: MockApi.randomFrom<string>(directions),
+    }
+    result.push(item)
+  }
+  return result
+}
+export const MOCK_NEARBY_USERS: NearbyUser[] = buildNearbyUsers()
 
 // --- Mock Gifts ---
 export const MOCK_GIFTS: Gift[] = [
@@ -177,28 +240,50 @@ export const MOCK_GIFTS: Gift[] = [
 ]
 
 // --- Mock Chat Rooms ---
-export const MOCK_CHATROOMS: ChatRoom[] = Array.from({ length: 6 }, (_, i) => ({
-  id: `room_${i + 1}`,
-  name: MockApi.randomFrom(['深夜情感电台', '音乐分享角', '读书会', '旅行俱乐部', '美食天地', '游戏开黑']),
-  owner: MOCK_USERS[i],
-  members: MOCK_USERS.slice(i, i + MockApi.randomBetween(3, 8)),
-  maxMembers: 20,
-  topic: MockApi.randomFrom(MOCK_TAGS),
-  isLive: Math.random() > 0.5,
-  createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
-}))
+function buildChatRooms(): ChatRoom[] {
+  const rooms: ChatRoom[] = []
+  const names: string[] = ['深夜情感电台', '音乐分享角', '读书会', '旅行俱乐部', '美食天地', '游戏开黑']
+  for (let i = 0; i < 6; i++) {
+    const memberCount: number = MockApi.randomBetween(3, 8)
+    const members: UserProfile[] = MOCK_USERS.slice(i, i + memberCount)
+    const room: ChatRoom = {
+      id: `room_${i + 1}`,
+      name: MockApi.randomFrom<string>(names),
+      owner: MOCK_USERS[i],
+      members: members,
+      maxMembers: 20,
+      topic: MockApi.randomFrom<string>(MOCK_TAGS),
+      isLive: Math.random() > 0.5,
+      createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
+    }
+    rooms.push(room)
+  }
+  return rooms
+}
+export const MOCK_CHATROOMS: ChatRoom[] = buildChatRooms()
 
 // --- Mock Stories ---
-export const MOCK_STORIES: Story[] = MOCK_USERS.slice(0, 8).map((u, i) => ({
-  id: `story_${i + 1}`,
-  author: u,
-  type: MockApi.randomFrom(['image', 'video', 'text'] as const),
-  content: MockApi.randomFrom(['美好的一天', '分享心情', '随手拍', '今日 vlog', '晚安世界']),
-  mediaUrl: i % 2 === 0 ? `https://mock.img/story_${i}.jpg` : undefined,
-  viewers: [MOCK_USERS[i + 1]?.id ?? 'user_1'],
-  createdAt: Date.now() - MockApi.randomBetween(0, 72000000),
-  expiresAt: Date.now() + MockApi.randomBetween(0, 14400000),
-}))
+function buildStories(): Story[] {
+  const stories: Story[] = []
+  const contents: string[] = ['美好的一天', '分享心情', '随手拍', '今日 vlog', '晚安世界']
+  const types: ('image' | 'video' | 'text')[] = ['image', 'video', 'text']
+  for (let i = 0; i < 8; i++) {
+    const u: UserProfile = MOCK_USERS[i]
+    const story: Story = {
+      id: `story_${i + 1}`,
+      author: u,
+      type: types[MockApi.randomBetween(0, 2)],
+      content: MockApi.randomFrom<string>(contents),
+      mediaUrl: i % 2 === 0 ? `https://mock.img/story_${i}.jpg` : undefined,
+      viewers: i + 1 < MOCK_USERS.length ? [MOCK_USERS[i + 1].id] : ['user_1'],
+      createdAt: Date.now() - MockApi.randomBetween(0, 72000000),
+      expiresAt: Date.now() + MockApi.randomBetween(0, 14400000),
+    }
+    stories.push(story)
+  }
+  return stories
+}
+export const MOCK_STORIES: Story[] = buildStories()
 
 // --- Mock Games ---
 export const MOCK_GAMES: Game[] = [
@@ -225,14 +310,24 @@ export const MOCK_NOTIFICATIONS: PushNotification[] = [
 ]
 
 // --- Mock Contact Requests ---
-export const MOCK_CONTACT_REQUESTS: ContactRequest[] = MOCK_USERS.slice(0, 5).map((u, i) => ({
-  id: `req_${i + 1}`,
-  fromUser: u,
-  toUserId: 'me',
-  message: MockApi.randomFrom(['很高兴认识你', '你的标签很有趣', '我们也喜欢音乐呢']),
-  status: MockApi.randomFrom(['pending', 'accepted', 'rejected'] as const),
-  createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
-}))
+function buildContactRequests(): ContactRequest[] {
+  const reqs: ContactRequest[] = []
+  const messages: string[] = ['很高兴认识你', '你的标签很有趣', '我们也喜欢音乐呢']
+  const statuses: ('pending' | 'accepted' | 'rejected')[] = ['pending', 'accepted', 'rejected']
+  for (let i = 0; i < 5; i++) {
+    const req: ContactRequest = {
+      id: `req_${i + 1}`,
+      fromUser: MOCK_USERS[i],
+      toUserId: 'me',
+      message: MockApi.randomFrom<string>(messages),
+      status: statuses[MockApi.randomBetween(0, 2)],
+      createdAt: Date.now() - MockApi.randomBetween(0, 604800000),
+    }
+    reqs.push(req)
+  }
+  return reqs
+}
+export const MOCK_CONTACT_REQUESTS: ContactRequest[] = buildContactRequests()
 
 // --- Hot Search Words ---
 export const MOCK_HOT_WORDS: string[] = [

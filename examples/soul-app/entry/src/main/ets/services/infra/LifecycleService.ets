@@ -3,6 +3,7 @@ import { Service, Observable } from 'neo'
 
 export class LifecycleService extends Service {
   override tag = 'LifecycleService'
+  constructor() { super([]) }
   private foregroundObs = new Observable<boolean>(true)
 
   override init(): void {}

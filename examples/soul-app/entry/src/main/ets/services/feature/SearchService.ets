@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class SearchService extends Service {
   override tag = 'SearchService'
+  constructor() { super([]) }
   private hotWordsObs = new Observable<string[]>(MOCK_HOT_WORDS)
   private resultsObs = new Observable<SearchResult | null>(null)
 

@@ -1,43 +1,59 @@
 // ========== LogService — GLOBAL_PHASE ==========
-import { Service, InterceptorChain } from 'neo'
+import { Service, InterceptorChain, Interceptor, InterceptorContext } from 'neo'
 
-// Minimal interceptors for demo
-class LogInterceptor {
-  intercept(ctx: Record<string, Object>, next: () => Promise<Object>): Promise<Object> {
-    console.info(`[Log] ${ctx['service'] ?? ''}.${ctx['method'] ?? ''} called`)
-    return next()
+class LogInterceptorImpl implements Interceptor {
+  readonly name: string = 'Log'
+  before(ctx: InterceptorContext): boolean {
+    console.info(`[Log] ${ctx.serviceName}.${ctx.methodName} called`)
+    return true
+  }
+  after(ctx: InterceptorContext, result: Object): void {
+    console.info(`[Log] ${ctx.serviceName}.${ctx.methodName} returned`)
+  }
+  onError(ctx: InterceptorContext, error: Error): boolean {
+    console.error(`[Log] ${ctx.serviceName}.${ctx.methodName} error: ${error.message}`)
+    return true
   }
 }
 
-class PerfInterceptor {
-  intercept(ctx: Record<string, Object>, next: () => Promise<Object>): Promise<Object> {
-    const start = Date.now()
-    return next().then(result => {
-      console.info(`[Perf] ${ctx['service'] ?? ''}.${ctx['method'] ?? ''} took ${Date.now() - start}ms`)
-      return result
-    })
+class PerfInterceptorImpl implements Interceptor {
+  readonly name: string = 'Perf'
+  private starts: Map<string, number> = new Map()
+  before(ctx: InterceptorContext): boolean {
+    this.starts.set(ctx.methodName, Date.now())
+    return true
+  }
+  after(ctx: InterceptorContext, result: Object): void {
+    const start = this.starts.get(ctx.methodName) ?? Date.now()
+    console.info(`[Perf] ${ctx.serviceName}.${ctx.methodName} took ${Date.now() - start}ms`)
+  }
+  onError(ctx: InterceptorContext, error: Error): boolean {
+    return true
   }
 }
 
-class ErrorInterceptor {
-  intercept(ctx: Record<string, Object>, next: () => Promise<Object>): Promise<Object> {
-    return next().catch(err => {
-      console.error(`[Error] ${ctx['service'] ?? ''}.${ctx['method'] ?? ''}: ${err}`)
-      throw err
-    })
+class ErrorInterceptorImpl implements Interceptor {
+  readonly name: string = 'Error'
+  before(ctx: InterceptorContext): boolean { return true }
+  after(ctx: InterceptorContext, result: Object): void {}
+  onError(ctx: InterceptorContext, error: Error): boolean {
+    console.error(`[Error] ${ctx.serviceName}.${ctx.methodName}: ${error.message}`)
+    return true
   }
 }
 
 export class AppLogService extends Service {
   override tag = 'LogService'
+  constructor() { super([]) }
   private chain: InterceptorChain = new InterceptorChain([])
 
   override init(): void {
-    this.chain = new InterceptorChain([
-      new LogInterceptor() as Object,
-      new PerfInterceptor() as Object,
-      new ErrorInterceptor() as Object,
-    ] as Object[])
+    const interceptors: Interceptor[] = [
+      new LogInterceptorImpl(),
+      new PerfInterceptorImpl(),
+      new ErrorInterceptorImpl(),
+    ]
+    this.chain = new InterceptorChain(interceptors)
   }
 
   async load(): Promise<boolean> {

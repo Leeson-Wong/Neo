@@ -11,6 +11,7 @@ export interface MediaUpload {
 
 export class MediaService extends Service {
   override tag = 'MediaService'
+  constructor() { super([]) }
   private uploadsObs = new Observable<MediaUpload[]>([])
 
   override init(): void {}

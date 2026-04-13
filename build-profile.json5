@@ -46,7 +46,7 @@
     },
     {
       "name": "entry",
-      "srcPath": "./examples/quiz-app/entry",
+      "srcPath": "./examples/soul-app/entry",
       "targets": [
         {
           "name": "default",

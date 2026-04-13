@@ -9,11 +9,11 @@ import { router } from '@kit.ArkUI'
 export struct ChatListPage {
   @State conversations: Conversation[] = []
 
-  aboutToAppear() {
+  aboutToAppear(): void {
     this.loadData()
   }
 
-  async loadData() {
+  async loadData(): Promise<void> {
     const imSvc = serviceManager.get<IMService>('IMService')
     if (imSvc) {
       this.conversations = await imSvc.getConversations()

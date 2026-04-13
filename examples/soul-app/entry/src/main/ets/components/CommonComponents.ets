@@ -3,18 +3,17 @@
 @Component
 export struct Avatar {
   @Prop avatar: string = ''
-  @Prop size: number = 40
+  @Prop avatarSize: number = 40
   @Prop isOnline: boolean = false
 
   build() {
     Stack() {
-      // Avatar placeholder with initials
       Text(this.avatar.length > 0 ? this.avatar.substring(0, 1) : '?')
-        .fontSize(this.size * 0.4)
+        .fontSize(this.avatarSize * 0.4)
         .fontColor(Color.White)
-        .width(this.size)
-        .height(this.size)
-        .borderRadius(this.size / 2)
+        .width(this.avatarSize)
+        .height(this.avatarSize)
+        .borderRadius(this.avatarSize / 2)
         .textAlign(TextAlign.Center)
         .backgroundColor('#6C5CE7')
 
@@ -23,12 +22,12 @@ export struct Avatar {
           .width(12)
           .height(12)
           .fill('#00B894')
-          .position({ x: this.size - 12, y: this.size - 12 })
+          .position({ x: this.avatarSize - 12, y: this.avatarSize - 12 })
           .border({ width: 2, color: Color.White })
       }
     }
-    .width(this.size)
-    .height(this.size)
+    .width(this.avatarSize)
+    .height(this.avatarSize)
   }
 }
 
@@ -106,7 +105,7 @@ export struct ChatListItem {
 
   build() {
     Row() {
-      Avatar({ avatar: this.nickname, size: 48, isOnline: this.isOnline })
+      Avatar({ avatar: this.nickname, avatarSize: 48, isOnline: this.isOnline })
 
       Column() {
         Text(this.nickname)
@@ -273,7 +272,11 @@ export struct BottomNavBar {
             .fontWeight(index === this.currentIndex ? FontWeight.Bold : FontWeight.Normal)
 
           if (index === 1 && this.unreadCount > 0) {
-            Badge({ count: this.unreadCount, maxCount: 99 }) {
+            Badge({
+              count: this.unreadCount,
+              maxCount: 99,
+              style: { fontSize: 10, badgeSize: 16, badgeColor: '#FF6B6B' }
+            }) {
               Text('')
                 .width(1)
                 .height(1)

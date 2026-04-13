@@ -6,6 +6,7 @@ import { MockApi } from '../../data/MockApi'
 
 export class GiftService extends Service {
   override tag = 'GiftService'
+  constructor() { super([]) }
   private balanceObs = new Observable<number>(1000)
   private giftsObs = new Observable<Gift[]>(MOCK_GIFTS)
   private historyObs = new Observable<GiftTransaction[]>([])
@@ -40,8 +41,13 @@ export class GiftService extends Service {
     }
     const history = this.historyObs.getValue()
     this.historyObs.setValue([...history, tx])
-    eventBus.emit('gift:sent', { transaction: tx })
-    eventBus.emit('gift:received', { transaction: tx, toUserId })
+    const payload0 = new Map<string, Object>()
+    payload0.set('transaction', tx as Object)
+    eventBus.emit('gift:sent', payload0 as Object)
+    const payload1 = new Map<string, Object>()
+    payload1.set('transaction', tx as Object)
+    payload1.set('toUserId', toUserId)
+    eventBus.emit('gift:received', payload1 as Object)
     return tx
   }
 
