@@ -1,733 +1,0 @@
-Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ+Gimport { ServiceLifeCycle } from "./ServiceLifeCycle";
-import { comparePhases } from "./PhaseConfig";
-/**
- * NOTE å°½é‡æŠŠè¿™ä¸ªç±»æ§åˆ¶åœ¨infraï¼Œå¦‚æœä¸å¾—ä¸å¾€ä¸Šç§»ï¼Œè¯´æ˜é¡¹ç›®åœ¨å¤±æ§
- * è®¾è®¡æ€è·¯å€Ÿé‰´äº†Springçš„BeanFactoryï¼ŒSceneäº‹å®ä¸Šæ˜¯ä¾èµ–æ£®æ—ï¼ˆæœ€å¥½æ˜¯åªæ˜¯ä¸€æ£µæ ‘ï¼‰
- *
- * å¤šé˜¶æ®µåŠ è½½æ”¯æŒ:
- * - æ”¯æŒé…ç½®å¤šä¸ªåŠ è½½é˜¶æ®µ
- * - æ¯ä¸ªé˜¶æ®µå¯é…ç½®æ˜¯å¦ç­‰å¾…å®Œæˆ(ä¸²è¡Œ/å¹¶è¡Œ)
- * - èŠ‚ç‚¹é—´ä¾èµ–å…³ç³»è‡ªåŠ¨è§£æå’Œç­‰å¾…
- */
-class ServiceManager {
-    constructor() {
-        this.tag = "BOOTSTRAP";
-        this.depServices = [];
-        this.phaseScenes = new Map(); // æŒ‰é˜¶æ®µåç§°åˆ†ç»„çš„åœºæ™¯é›†åˆ
-        this.serviceMap = new Map;
-        this.serviceLoginMark = new Map;
-        this.dependentMap = new Map;
-        this.lifecycleWaiters = new Map;
-        this.loginInvoked = new Set;
-        this.logoutInvoked = new Set;
-        this.loginTriggerPromises = new Map;
-        this.loginWorkingPromises = new Map;
-        this.logoutPromises = new Map;
-        this.register = (cxt) => {
-            this.context = cxt;
-            this.serviceMap.forEach(item => {
-                item.register(this.context);
-            });
-        };
-        /**
-         * æ„å»ºä¸€æ£µæ ‘
-         *
-         * 1ã€å¾…å®ç°ï¼Œä¸å½±å“å¯åŠ¨
-         * 2ã€å½“å‰çœ‹èµ·æ¥å¯ä»¥ç›´æ¥ä»declareDepså¼€å§‹é€’å½’ï¼Œä½†æ˜¯è¿™é‡Œä»å¯ä»¥åšä¸€äº›å…¶ä»–äº‹æƒ…ï¼ˆæ ¡éªŒã€æ—¥å¿—ï¼‰ï¼Œç•™ä¸‹æˆ˜æœ¯ç©ºé—´
-         */
-        this.declareDeps = (svc) => {
-            if (!svc) {
-                return;
-            }
-            if (svc.depServices && svc.depServices.length > 0) {
-                svc.depServices.forEach(item => {
-                    this.trackDependency(svc, item);
-                });
-            }
-            if (this.serviceMap.has(svc.tag)) {
-                return;
-            }
-            this.serviceMap.set(svc.tag, svc);
-            svc.register(this.context);
-            if (svc.depServices && svc.depServices.length > 0) {
-                svc.depServices.forEach(item => {
-                    this.declareDeps(item);
-                });
-            }
-        };
-        /**
-         * åŠ è½½åœºæ™¯é…ç½®
-         * æŒ‰é˜¶æ®µç»„ç»‡æœåŠ¡èŠ‚ç‚¹,æ”¯æŒå¤šé˜¶æ®µé…ç½®
-         */
-        this.load = (scene) => {
-            const phaseName = scene.phase.name;
-            // å¦‚æœè¯¥é˜¶æ®µä¸å­˜åœ¨,åˆ›å»ºæ–°çš„é˜¶æ®µåœºæ™¯é›†åˆ
-            if (!this.phaseScenes.has(phaseName)) {
-                this.phaseScenes.set(phaseName, {
-                    phase: scene.phase,
-                    nodes: new Set()
-                });
-            }
-            // å°†æœåŠ¡èŠ‚ç‚¹æ·»åŠ åˆ°å¯¹åº”é˜¶æ®µ
-            const phaseScene = this.phaseScenes.get(phaseName);
-            scene.sceneList.forEach((item) => {
-                this.declareDeps(item);
-                phaseScene.nodes.add(item);
-            });
-        };
-        /**
-         * åŠ è½½æ¨¡å—ï¼ˆKoin å¼å£°æ˜ï¼‰
-         * å°† NeoModule æ‹†åˆ†ä¸º Scene å¹¶é€ä¸ªåŠ è½½
-         */
-        this.loadModule = (module) => {
-            module.load(this.context);
-        };
-        /**
-         * å¤šé˜¶æ®µç™»å½•å›è°ƒ
-         * æŒ‰ç…§é˜¶æ®µä¼˜å…ˆçº§ä¾æ¬¡åŠ è½½:
-         * - å¦‚æœé˜¶æ®µé…ç½® waitForComplete=true,åˆ™ç­‰å¾…è¯¥é˜¶æ®µæ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-         * - å¦‚æœé˜¶æ®µé…ç½® waitForComplete=false,åˆ™è§¦å‘åç«‹å³è¿›å…¥ä¸‹ä¸€é˜¶æ®µ
-         *
-         * æ³¨æ„: èŠ‚ç‚¹é—´çš„ä¾èµ–å…³ç³»ä¼šè‡ªåŠ¨å¤„ç†,æ— è®ºé˜¶æ®µé…ç½®å¦‚ä½•
-         */
-        this.loginCallback = async () => {
-            this.resetLoginFlowState();
-            // æŒ‰ä¼˜å…ˆçº§æ’åºæ‰€æœ‰é˜¶æ®µ
-            const sortedPhases = Array.from(this.phaseScenes.values())
-                .sort((a, b) => comparePhases(a.phase, b.phase));
-            // ä¾æ¬¡å¤„ç†æ¯ä¸ªé˜¶æ®µ
-            for (const phaseScene of sortedPhases) {
-                const nodes = Array.from(phaseScene.nodes);
-                if (phaseScene.phase.waitForComplete) {
-                    // ä¸²è¡Œæ¨¡å¼: ç­‰å¾…è¯¥é˜¶æ®µæ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-                    console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] loading sequentially (waiting for completion)`);
-                    await this.ensureNodesCompleted(nodes);
-                }
-                else {
-                    // å¹¶è¡Œæ¨¡å¼: è§¦å‘åç«‹å³è¿›å…¥ä¸‹ä¸€é˜¶æ®µ,ä¸ç­‰å¾…å®Œæˆ
-                    console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] triggered in parallel (not waiting)`);
-                    this.ensureNodesTriggered(nodes);
-                }
-            }
-        };
-        this.logoutCallback = async () => {
-            this.resetLogoutFlowState();
-            await Promise.all(Array.from(this.serviceMap.values()).map(item => this.ensureLogout(item)));
-            this.resetLoginFlowState();
-        };
-    }
-    refreshNode(node, lifecycle) {
-        if (!this.serviceMap.has(node.tag)) {
-            return;
-        }
-        this.serviceLoginMark.set(node.tag, lifecycle);
-        this.resolveLifecycleWaiters(node.tag, lifecycle);
-    }
-    ready(node) {
-        if (!this.serviceMap.has(node.tag) || !this.serviceLoginMark.has(node.tag)) {
-            return false;
-        }
-        return this.serviceLoginMark.get(node.tag) === ServiceLifeCycle.WORKING;
-    }
-    /**
-     * æ ¹æ® tag è·å– Service
-     * ç±»ä¼¼ Spring çš„ getBean() æ–¹æ³•
-     */
-    get(tag) {
-        return this.serviceMap.get(tag);
-    }
-    /**
-     * é‡ç½® ServiceManager æ‰€æœ‰çŠ¶æ€
-     * ä¸»è¦ç”¨äºæµ‹è¯•åœºæ™¯,ç”Ÿäº§ç¯å¢ƒæ…ç”¨
-     */
-    reset() {
-        this.phaseScenes.clear();
-        this.serviceMap.clear();
-        this.serviceLoginMark.clear();
-        this.dependentMap.clear();
-        this.lifecycleWaiters.clear();
-        this.resetLoginFlowState();
-        this.resetLogoutFlowState();
-    }
-    resetLoginFlowState() {
-        this.loginTriggerPromises.clear();
-        this.loginWorkingPromises.clear();
-        this.loginInvoked.clear();
-    }
-    resetLogoutFlowState() {
-        this.logoutPromises.clear();
-        this.logoutInvoked.clear();
-    }
-    trackDependency(parent, dependency) {
-        if (!dependency) {
-            return;
-        }
-        if (!this.dependentMap.has(dependency.tag)) {
-            this.dependentMap.set(dependency.tag, new Set);
-        }
-        this.dependentMap.get(dependency.tag).add(parent.tag);
-    }
-    /**
-     * ç¡®ä¿å¤šä¸ªèŠ‚ç‚¹å®Œæˆ(ç­‰å¾…çŠ¶æ€å˜ä¸º WORKING)
-     * ç”¨äºä¸²è¡Œé˜¶æ®µ,éœ€è¦ç­‰å¾…æ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-     */
-    async ensureNodesCompleted(nodes) {
-        const tasks = nodes.map(node => this.ensureNodeWorking(node));
-        await Promise.all(tasks);
-    }
-    /**
-     * è§¦å‘å¤šä¸ªèŠ‚ç‚¹(ä¸ç­‰å¾…å®Œæˆ)
-     * ç”¨äºå¹¶è¡Œé˜¶æ®µ,è§¦å‘åç«‹å³è¿”å›
-     * æ³¨æ„: å³ä½¿æ˜¯å¹¶è¡Œè§¦å‘,èŠ‚ç‚¹é—´çš„ä¾èµ–å…³ç³»ä»ä¼šè‡ªåŠ¨ç­‰å¾…
-     */
-    ensureNodesTriggered(nodes) {
-        nodes.forEach(node => {
-            this.ensureNodeTriggered(node).catch((error) => {
-                console.error(`[ServiceManager] Node trigger error: ${node.tag}`, error);
-            });
-        });
-    }
-    ensureNodeTriggered(node) {
-        if (this.loginTriggerPromises.has(node.tag)) {
-            return this.loginTriggerPromises.get(node.tag);
-        }
-        const promise = (async () => {
-            const deps = node.depServices ?? [];
-            if (deps.length > 0) {
-                await Promise.all(deps.map(dep => this.ensureNodeWorking(dep)));
-            }
-            this.invokeLogin(node);
-        })();
-        this.loginTriggerPromises.set(node.tag, promise);
-        return promise;
-    }
-    ensureNodeWorking(node) {
-        if (this.loginWorkingPromises.has(node.tag)) {
-            return this.loginWorkingPromises.get(node.tag);
-        }
-        const promise = (async () => {
-            await this.ensureNodeTriggered(node);
-            await this.waitForLifecycle(node.tag, ServiceLifeCycle.WORKING);
-        })();
-        this.loginWorkingPromises.set(node.tag, promise);
-        return promise;
-    }
-    ensureLogout(node) {
-        if (this.logoutPromises.has(node.tag)) {
-            return this.logoutPromises.get(node.tag);
-        }
-        const promise = (async () => {
-            const dependents = this.getDependents(node.tag);
-            if (dependents.length > 0) {
-                await Promise.all(dependents.map(item => this.ensureLogout(item)));
-            }
-            this.invokeLogout(node);
-            await this.waitForLifecycle(node.tag, ServiceLifeCycle.INITIALIZED);
-        })();
-        this.logoutPromises.set(node.tag, promise);
-        return promise;
-    }
-    getDependents(tag) {
-        const dependents = this.dependentMap.get(tag);
-        if (!dependents || dependents.size === 0) {
-            return [];
-        }
-        const result = [];
-        dependents.forEach(depTag => {
-            const svc = this.serviceMap.get(depTag);
-            if (svc) {
-                result.push(svc);
-            }
-        });
-        return result;
-    }
-    invokeLogin(node) {
-        if (this.loginInvoked.has(node.tag)) {
-            return;
-        }
-        this.loginInvoked.add(node.tag);
-        try {
-            node.loginCallback();
-        }
-        catch (error) {
-            console.error(`[ServiceManager] loginCallback error: ${node.tag}`, error);
-        }
-    }
-    invokeLogout(node) {
-        if (this.logoutInvoked.has(node.tag)) {
-            return;
-        }
-        this.logoutInvoked.add(node.tag);
-        try {
-            node.logoutCallback();
-        }
-        catch (error) {
-            console.error(`[ServiceManager] logoutCallback error: ${node.tag}`, error);
-        }
-    }
-    waitForLifecycle(tag, target) {
-        if (this.serviceLoginMark.get(tag) === target) {
-            return Promise.resolve();
-        }
-        return new Promise(resolve => {
-            const waiters = this.lifecycleWaiters.get(tag) ?? [];
-            waiters.push({ target, resolve });
-            this.lifecycleWaiters.set(tag, waiters);
-        });
-    }
-    resolveLifecycleWaiters(tag, lifecycle) {
-        const waiters = this.lifecycleWaiters.get(tag);
-        if (!waiters || waiters.length === 0) {
-            return;
-        }
-        const remaining = [];
-        waiters.forEach(waiter => {
-            if (waiter.target === lifecycle) {
-                waiter.resolve();
-            }
-            else {
-                remaining.push(waiter);
-            }
-        });
-        if (remaining.length === 0) {
-            this.lifecycleWaiters.delete(tag);
-        }
-        else {
-            this.lifecycleWaiters.set(tag, remaining);
-        }
-    }
-}
-export { ServiceManager };
-export const serviceManager = new ServiceManager;
-//# sourceMappingURL=ServiceManager.js.mapÂ’Ù6F:\mime\Neo\neo\src\main\ets\core\ServiceLifeCycle.etsÙ1F:\mime\Neo\neo\src\main\ets\core\PhaseConfig.etsÙ4F:\mime\Neo\neo\src\main\ets\core\ServiceManager.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo¯hostModulesInfo°belongModulePath§checker¬shouldEmitJs£neoÃÂ¯F:\mime\Neo\neo«F:\mime\Neo£neo¥0.0.1ÔrC’§pkgNameªpkgVersion£neo¥0.0.1•ÔrD’²hostDependencyName®hostModuleNameÙ"./src/main/ets/core/ServiceManager£neoD°./ServiceManager£neoD°./ServiceManager£neoD°./ServiceManager£neoD¹../../core/ServiceManager£neo¯F:\mime\Neo\neoÔrEÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationºgetTypeAtLocationForLinterÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFileÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  ÃÃÚ*Aimport { ServiceLifeCycle } from "./ServiceLifeCycle";
-import { AppPropagation } from "./AppPropagation";
-import { Scene } from "./Scene";
-import { Phase, comparePhases } from "./PhaseConfig";
-import { NeoModule } from "./NeoModule";
-import { BusinessError } from "@kit.BasicServicesKit";
-
-interface LifecycleWaiter {
-  target: ServiceLifeCycle
-  resolve: () => void
-}
-
-/**
- * é˜¶æ®µåœºæ™¯é›†åˆ
- * ç”¨äºæŒ‰é˜¶æ®µç®¡ç†æœåŠ¡èŠ‚ç‚¹
- */
-interface PhaseScene {
-  phase: Phase
-  nodes: Set<AppPropagation>
-}
-
-/**
- * NOTE å°½é‡æŠŠè¿™ä¸ªç±»æ§åˆ¶åœ¨infraï¼Œå¦‚æœä¸å¾—ä¸å¾€ä¸Šç§»ï¼Œè¯´æ˜é¡¹ç›®åœ¨å¤±æ§
- * è®¾è®¡æ€è·¯å€Ÿé‰´äº†Springçš„BeanFactoryï¼ŒSceneäº‹å®ä¸Šæ˜¯ä¾èµ–æ£®æ—ï¼ˆæœ€å¥½æ˜¯åªæ˜¯ä¸€æ£µæ ‘ï¼‰
- *
- * å¤šé˜¶æ®µåŠ è½½æ”¯æŒ:
- * - æ”¯æŒé…ç½®å¤šä¸ªåŠ è½½é˜¶æ®µ
- * - æ¯ä¸ªé˜¶æ®µå¯é…ç½®æ˜¯å¦ç­‰å¾…å®Œæˆ(ä¸²è¡Œ/å¹¶è¡Œ)
- * - èŠ‚ç‚¹é—´ä¾èµ–å…³ç³»è‡ªåŠ¨è§£æå’Œç­‰å¾…
- */
-class ServiceManager implements AppPropagation {
-  tag: string = "BOOTSTRAP"
-  context: Context | undefined
-  depServices: AppPropagation[] = []
-  private phaseScenes: Map<string, PhaseScene> = new Map()  // æŒ‰é˜¶æ®µåç§°åˆ†ç»„çš„åœºæ™¯é›†åˆ
-  private serviceMap: Map<string, AppPropagation> = new Map
-  private serviceLoginMark: Map<string, ServiceLifeCycle> = new Map
-  private dependentMap: Map<string, Set<string>> = new Map
-  private lifecycleWaiters: Map<string, LifecycleWaiter[]> = new Map
-  private loginInvoked: Set<string> = new Set
-  private logoutInvoked: Set<string> = new Set
-  private loginTriggerPromises: Map<string, Promise<void>> = new Map
-  private loginWorkingPromises: Map<string, Promise<void>> = new Map
-  private logoutPromises: Map<string, Promise<void>> = new Map
-
-  public register = (cxt: Context) => {
-    this.context = cxt
-    this.serviceMap.forEach(item => {
-      item.register(this.context!)
-    })
-  }
-
-  /**
-   * æ„å»ºä¸€æ£µæ ‘
-   *
-   * 1ã€å¾…å®ç°ï¼Œä¸å½±å“å¯åŠ¨
-   * 2ã€å½“å‰çœ‹èµ·æ¥å¯ä»¥ç›´æ¥ä»declareDepså¼€å§‹é€’å½’ï¼Œä½†æ˜¯è¿™é‡Œä»å¯ä»¥åšä¸€äº›å…¶ä»–äº‹æƒ…ï¼ˆæ ¡éªŒã€æ—¥å¿—ï¼‰ï¼Œç•™ä¸‹æˆ˜æœ¯ç©ºé—´
-   */
-  public declareDeps = (svc: AppPropagation) => {
-    if (!svc) {
-      return
-    }
-    if (svc.depServices && svc.depServices.length > 0) {
-      svc.depServices.forEach(item => {
-        this.trackDependency(svc, item)
-      })
-    }
-    if (this.serviceMap.has(svc.tag)) {
-      return
-    }
-    this.serviceMap.set(svc.tag, svc)
-    svc.register(this.context!)
-    if (svc.depServices && svc.depServices.length > 0) {
-      svc.depServices.forEach(item => {
-        this.declareDeps(item)
-      })
-    }
-  }
-
-  /**
-   * åŠ è½½åœºæ™¯é…ç½®
-   * æŒ‰é˜¶æ®µç»„ç»‡æœåŠ¡èŠ‚ç‚¹,æ”¯æŒå¤šé˜¶æ®µé…ç½®
-   */
-  public load = (scene: Scene) => {
-    const phaseName = scene.phase.name
-
-    // å¦‚æœè¯¥é˜¶æ®µä¸å­˜åœ¨,åˆ›å»ºæ–°çš„é˜¶æ®µåœºæ™¯é›†åˆ
-    if (!this.phaseScenes.has(phaseName)) {
-      this.phaseScenes.set(phaseName, {
-        phase: scene.phase,
-        nodes: new Set()
-      })
-    }
-
-    // å°†æœåŠ¡èŠ‚ç‚¹æ·»åŠ åˆ°å¯¹åº”é˜¶æ®µ
-    const phaseScene = this.phaseScenes.get(phaseName)!
-    scene.sceneList.forEach((item: AppPropagation) => {
-      this.declareDeps(item)
-      phaseScene.nodes.add(item)
-    })
-  }
-
-  /**
-   * åŠ è½½æ¨¡å—ï¼ˆKoin å¼å£°æ˜ï¼‰
-   * å°† NeoModule æ‹†åˆ†ä¸º Scene å¹¶é€ä¸ªåŠ è½½
-   */
-  public loadModule = (module: NeoModule) => {
-    module.load(this.context)
-  }
-
-  /**
-   * å¤šé˜¶æ®µç™»å½•å›è°ƒ
-   * æŒ‰ç…§é˜¶æ®µä¼˜å…ˆçº§ä¾æ¬¡åŠ è½½:
-   * - å¦‚æœé˜¶æ®µé…ç½® waitForComplete=true,åˆ™ç­‰å¾…è¯¥é˜¶æ®µæ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-   * - å¦‚æœé˜¶æ®µé…ç½® waitForComplete=false,åˆ™è§¦å‘åç«‹å³è¿›å…¥ä¸‹ä¸€é˜¶æ®µ
-   *
-   * æ³¨æ„: èŠ‚ç‚¹é—´çš„ä¾èµ–å…³ç³»ä¼šè‡ªåŠ¨å¤„ç†,æ— è®ºé˜¶æ®µé…ç½®å¦‚ä½•
-   */
-  public loginCallback = async () => {
-    this.resetLoginFlowState()
-
-    // æŒ‰ä¼˜å…ˆçº§æ’åºæ‰€æœ‰é˜¶æ®µ
-    const sortedPhases = Array.from(this.phaseScenes.values())
-      .sort((a, b) => comparePhases(a.phase, b.phase))
-
-    // ä¾æ¬¡å¤„ç†æ¯ä¸ªé˜¶æ®µ
-    for (const phaseScene of sortedPhases) {
-      const nodes = Array.from(phaseScene.nodes)
-
-      if (phaseScene.phase.waitForComplete) {
-        // ä¸²è¡Œæ¨¡å¼: ç­‰å¾…è¯¥é˜¶æ®µæ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-        console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] loading sequentially (waiting for completion)`)
-        await this.ensureNodesCompleted(nodes)
-      } else {
-        // å¹¶è¡Œæ¨¡å¼: è§¦å‘åç«‹å³è¿›å…¥ä¸‹ä¸€é˜¶æ®µ,ä¸ç­‰å¾…å®Œæˆ
-        console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] triggered in parallel (not waiting)`)
-        this.ensureNodesTriggered(nodes)
-      }
-    }
-  }
-
-  public logoutCallback = async () => {
-    this.resetLogoutFlowState()
-    await Promise.all(Array.from(this.serviceMap.values()).map(item => this.ensureLogout(item)))
-    this.resetLoginFlowState()
-  }
-
-  refreshNode(node: AppPropagation, lifecycle: ServiceLifeCycle) {
-    if (!this.serviceMap.has(node.tag)) {
-      return
-    }
-    this.serviceLoginMark.set(node.tag, lifecycle)
-    this.resolveLifecycleWaiters(node.tag, lifecycle)
-  }
-
-  ready(node: AppPropagation): boolean {
-    if (!this.serviceMap.has(node.tag) || !this.serviceLoginMark.has(node.tag)) {
-      return false
-    }
-    return this.serviceLoginMark.get(node.tag) === ServiceLifeCycle.WORKING
-  }
-
-  /**
-   * æ ¹æ® tag è·å– Service
-   * ç±»ä¼¼ Spring çš„ getBean() æ–¹æ³•
-   */
-  get<T extends AppPropagation>(tag: string): T | undefined {
-    return this.serviceMap.get(tag) as T
-  }
-
-  /**
-   * é‡ç½® ServiceManager æ‰€æœ‰çŠ¶æ€
-   * ä¸»è¦ç”¨äºæµ‹è¯•åœºæ™¯,ç”Ÿäº§ç¯å¢ƒæ…ç”¨
-   */
-  reset(): void {
-    this.phaseScenes.clear()
-    this.serviceMap.clear()
-    this.serviceLoginMark.clear()
-    this.dependentMap.clear()
-    this.lifecycleWaiters.clear()
-    this.resetLoginFlowState()
-    this.resetLogoutFlowState()
-  }
-
-  private resetLoginFlowState() {
-    this.loginTriggerPromises.clear()
-    this.loginWorkingPromises.clear()
-    this.loginInvoked.clear()
-  }
-
-  private resetLogoutFlowState() {
-    this.logoutPromises.clear()
-    this.logoutInvoked.clear()
-  }
-
-  private trackDependency(parent: AppPropagation, dependency: AppPropagation) {
-    if (!dependency) {
-      return
-    }
-    if (!this.dependentMap.has(dependency.tag)) {
-      this.dependentMap.set(dependency.tag, new Set)
-    }
-    this.dependentMap.get(dependency.tag)!.add(parent.tag)
-  }
-
-  /**
-   * ç¡®ä¿å¤šä¸ªèŠ‚ç‚¹å®Œæˆ(ç­‰å¾…çŠ¶æ€å˜ä¸º WORKING)
-   * ç”¨äºä¸²è¡Œé˜¶æ®µ,éœ€è¦ç­‰å¾…æ‰€æœ‰èŠ‚ç‚¹å®Œæˆ
-   */
-  private async ensureNodesCompleted(nodes: AppPropagation[]): Promise<void> {
-    const tasks = nodes.map(node => this.ensureNodeWorking(node))
-    await Promise.all(tasks)
-  }
-
-  /**
-   * è§¦å‘å¤šä¸ªèŠ‚ç‚¹(ä¸ç­‰å¾…å®Œæˆ)
-   * ç”¨äºå¹¶è¡Œé˜¶æ®µ,è§¦å‘åç«‹å³è¿”å›
-   * æ³¨æ„: å³ä½¿æ˜¯å¹¶è¡Œè§¦å‘,èŠ‚ç‚¹é—´çš„ä¾èµ–å…³ç³»ä»ä¼šè‡ªåŠ¨ç­‰å¾…
-   */
-  private ensureNodesTriggered(nodes: AppPropagation[]): void {
-    nodes.forEach(node => {
-      this.ensureNodeTriggered(node).catch((error: BusinessError) => {
-        console.error(`[ServiceManager] Node trigger error: ${node.tag}`, error)
-      })
-    })
-  }
-
-  private ensureNodeTriggered(node: AppPropagation): Promise<void> {
-    if (this.loginTriggerPromises.has(node.tag)) {
-      return this.loginTriggerPromises.get(node.tag)!
-    }
-    const promise = (async () => {
-      const deps = node.depServices ?? []
-      if (deps.length > 0) {
-        await Promise.all(deps.map(dep => this.ensureNodeWorking(dep)))
-      }
-      this.invokeLogin(node)
-    })()
-    this.loginTriggerPromises.set(node.tag, promise)
-    return promise
-  }
-
-  private ensureNodeWorking(node: AppPropagation): Promise<void> {
-    if (this.loginWorkingPromises.has(node.tag)) {
-      return this.loginWorkingPromises.get(node.tag)!
-    }
-    const promise = (async () => {
-      await this.ensureNodeTriggered(node)
-      await this.waitForLifecycle(node.tag, ServiceLifeCycle.WORKING)
-    })()
-    this.loginWorkingPromises.set(node.tag, promise)
-    return promise
-  }
-
-  private ensureLogout(node: AppPropagation): Promise<void> {
-    if (this.logoutPromises.has(node.tag)) {
-      return this.logoutPromises.get(node.tag)!
-    }
-    const promise = (async () => {
-      const dependents = this.getDependents(node.tag)
-      if (dependents.length > 0) {
-        await Promise.all(dependents.map(item => this.ensureLogout(item)))
-      }
-      this.invokeLogout(node)
-      await this.waitForLifecycle(node.tag, ServiceLifeCycle.INITIALIZED)
-    })()
-    this.logoutPromises.set(node.tag, promise)
-    return promise
-  }
-
-  private getDependents(tag: string): AppPropagation[] {
-    const dependents = this.dependentMap.get(tag)
-    if (!dependents || dependents.size === 0) {
-      return []
-    }
-    const result: AppPropagation[] = []
-    dependents.forEach(depTag => {
-      const svc = this.serviceMap.get(depTag)
-      if (svc) {
-        result.push(svc)
-      }
-    })
-    return result
-  }
-
-  private invokeLogin(node: AppPropagation) {
-    if (this.loginInvoked.has(node.tag)) {
-      return
-    }
-    this.loginInvoked.add(node.tag)
-    try {
-      node.loginCallback()
-    } catch (error) {
-      console.error(`[ServiceManager] loginCallback error: ${node.tag}`, error)
-    }
-  }
-
-  private invokeLogout(node: AppPropagation) {
-    if (this.logoutInvoked.has(node.tag)) {
-      return
-    }
-    this.logoutInvoked.add(node.tag)
-    try {
-      node.logoutCallback()
-    } catch (error) {
-      console.error(`[ServiceManager] logoutCallback error: ${node.tag}`, error)
-    }
-  }
-
-  private waitForLifecycle(tag: string, target: ServiceLifeCycle): Promise<void> {
-    if (this.serviceLoginMark.get(tag) === target) {
-      return Promise.resolve()
-    }
-    return new Promise(resolve => {
-      const waiters = this.lifecycleWaiters.get(tag) ?? []
-      waiters.push({ target, resolve })
-      this.lifecycleWaiters.set(tag, waiters)
-    })
-  }
-
-  private resolveLifecycleWaiters(tag: string, lifecycle: ServiceLifeCycle) {
-    const waiters = this.lifecycleWaiters.get(tag)
-    if (!waiters || waiters.length === 0) {
-      return
-    }
-    const remaining: LifecycleWaiter[] = []
-    waiters.forEach(waiter => {
-      if (waiter.target === lifecycle) {
-        waiter.resolve()
-      } else {
-        remaining.push(waiter)
-      }
-    })
-    if (remaining.length === 0) {
-      this.lifecycleWaiters.delete(tag)
-    } else {
-      this.lifecycleWaiters.set(tag, remaining)
-    }
-  }
-}
-
-export { ServiceManager }
-export const serviceManager = new ServiceManagerÀÔrF’­./PhaseConfig²./ServiceLifeCycleÔrG—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÂÙ1F:\mime\Neo\neo\src\main\ets\core\PhaseConfig.etsAÃªoh-resolveÂGAÂÙ6F:\mime\Neo\neo\src\main\ets\core\ServiceLifeCycle.etsAÃªoh-resolveÂ“ÔrH–§version¤fileªsourceRoot§sources¥names¨mappings±ServiceManager.js ‘²ServiceManager.etsÜ-˜”    ”  ”	  	”  ”  ”!  !”5  5”6  6˜”   ” ”	 ” ” ” %”- 4”. 5‘”   ‘” “”   ” ” ‘”  •” ” ” ” ” •” !” !” !"” !$” !$™” "
-” "” "1” "5”" "8”$ ":”% ":”& "<”5 "ÌK–” #
-” #” #4” #8”! #;”" #;–” $
-” $”  $<”$ $Ì@”' $ÌC”( $ÌC–” %
-” %” %3”  %7”# %:”$ %:–” &
-” &”  &=”$ &ÌA”' &ÌD”( &ÌD–” '
-” '” '&”  '*”# '-”$ '-–” (
-” (” ('”! (+”$ (.”% (.–” )
-”! )”$ )=”( )ÌA”+ )ÌD”, )ÌD–” *
-”! *”$ *=”( *ÌA”+ *ÌD”, *ÌD–” +
-” +” +7”" +;”% +>”& +>—” -	” -” -” -” -!” -#”  -%—” .” .” .	” .” .” .” .š” /” /” /	” /” /”# /”$ /”( / ”) /!”+ /#š” 0” 0
-” 0” 0” 0”" 0”# 0”* 0!”+ 0"”, 0"”” 1” 1” 1” 1“” 2”	 2”
- 2‘” 4‘” 9—” :	” :” :” :” :+”! :-”# :/•” ;” ;” ;	” ;” ;’” <” <‘” =” >” >” >” >” >”# >”& >”' >”2 >*”3 >+”9 >1”< >4”= >5”? >7š” ?” ?	” ?
-” ?”  ?”' ?”( ?”, ?"”- ?#”/ ?%š” Ì@” Ì@” Ì@”( Ì@”) Ì@”, Ì@ ”. Ì@"”2 Ì@&”3 Ì@'”4 Ì@'”” ÌA” ÌA” ÌA” ÌA‘” ÌB” ÌC” ÌC” ÌC” ÌC” ÌC”  ÌC”# ÌC”$ ÌC”' ÌC”( ÌC ”+ ÌC#”, ÌC$”. ÌC&’” ÌD” ÌD‘” ÌE” ÌF” ÌF” ÌF	” ÌF” ÌF” ÌF”  ÌF”# ÌF”$ ÌF”' ÌF”) ÌF!”, ÌF$”- ÌF%”. ÌF%š” ÌG” ÌG” ÌG” ÌG” ÌG” ÌG” ÌG”% ÌG”& ÌG”' ÌG” ÌH” ÌH” ÌH” ÌH” ÌH”# ÌH”& ÌH”' ÌH”2 ÌH*”3 ÌH+”9 ÌH1”< ÌH4”= ÌH5”? ÌH7š” ÌI” ÌI	” ÌI
-” ÌI”  ÌI”' ÌI”( ÌI”, ÌI"”- ÌI#”/ ÌI%˜” ÌJ” ÌJ” ÌJ”$ ÌJ”% ÌJ”) ÌJ”* ÌJ”+ ÌJ”” ÌK” ÌK” ÌK” ÌK‘” ÌL“” ÌM”	 ÌM”
- ÌM‘” ÌO‘” ÌR—” ÌS	” ÌS” ÌS” ÌS” ÌS” ÌS” ÌS!š” ÌT” ÌT
-” ÌT” ÌT”# ÌT”$ ÌT”) ÌT!”* ÌT"”. ÌT&”/ ÌT&’” ÌV”" ÌVœ” ÌW” ÌW” ÌW	” ÌW” ÌW”! ÌW”" ÌW”% ÌW”& ÌW”/ ÌW'”0 ÌW(”2 ÌW*™” ÌX” ÌX
-” ÌX”  ÌX”! ÌX”$ ÌX”% ÌX”. ÌX$”0 ÌX&–” ÌY” ÌY” ÌY”  ÌY”! ÌY”& ÌY–” ÌZ” ÌZ” ÌZ” ÌZ”" ÌZ”$ ÌZ“” Ì[” Ì[” Ì[‘” Ì\’” Ì^” Ì^” Ì_” Ì_
-” Ì_” Ì_”# Ì_”$ Ì_”/ Ì_'”0 Ì_(”3 Ì_+”4 Ì_,”= Ì_5”> Ì_7”? Ì_7›” Ì`” Ì`	” Ì`
-” Ì`” Ì`”# Ì`”$ Ì`”% Ì`”) Ì`1”+ Ì`3”- Ì`5˜” Ìa” Ìa
-” Ìa”  Ìa”! Ìa”% Ìa”& Ìa”' Ìaš” Ìb” Ìb” Ìb”  Ìb”! Ìb”$ Ìb”% Ìb”) Ìb”* Ìb ”+ Ìb ”” Ìc” Ìc” Ìc” Ìc“” Ìd”	 Ìd”
- Ìd‘” Ìf‘” Ìi—” Ìj	” Ìj” Ìj” Ìj”! Ìj(”# Ìj*”% Ìj,š” Ìk” Ìk
-” Ìk” Ìk” Ìk” Ìk” Ìk”$ Ìk”% Ìk”& Ìk“” Ìl”	 Ìl”
- Ìl‘” Ìn‘” Ìu–” Ìv	” Ìv” Ìv”" Ìv”& Ìv"”( Ìv$–” Ìw” Ìw” Ìw	”$ Ìw”& Ìw”' Ìw’” Ìy” ÌyŸ” Ìz” Ìz
-” Ìz”! Ìz”& Ìz”' Ìz”+ Ìz#”, Ìz$”0 Ìz(”1 Ìz)”< Ìz4”= Ìz5”ÌC Ìz;”ÌE Ìz=”ÌF Ìz>Ü ” Ì{” Ì{” Ì{” Ì{” Ì{” Ì{” Ì{” Ì{” Ì{”  Ì{”- Ì{#”. Ì{$”/ Ì{%”0 Ì{&”5 Ì{+”7 Ì{-”8 Ì{.”9 Ì{/”> Ì{4”? Ì{5”Ì@ Ì{6”ÌA Ì{6’” Ì}” Ì}—” Ì~” Ì~	” Ì~”! Ì~”% Ì~”1 Ì~)”3 Ì~+” Ì” Ì” Ì” Ì”# Ì”$ Ì”( Ì”) Ì”3 Ì)”4 Ì*”9 Ì/”: Ì0”; Ì0˜” Ì” Ì
-” Ì” Ì”$ Ì”% Ì”4 Ì*”6 Ì,’” Ì‚”( Ì‚” Ìƒ” Ìƒ” Ìƒ” Ìƒ”  Ìƒ”; Ìƒ/”ÌE Ìƒ9”ÌF Ìƒ:”ÌK Ìƒ?”ÌL ÌƒÌ@”ÌP ÌƒÌD”Ì ÌƒÌu”Ì‚ ÌƒÌv”Ìƒ ÌƒÌv™” Ì„” Ì„” Ì„” Ì„”3 Ì„'”4 Ì„(”9 Ì„-”: Ì„.”; Ì„.‘” Ì…‘” Ì…’” Ì†”. Ì†"” Ì‡” Ì‡” Ì‡” Ì‡”  Ì‡”; Ì‡/”ÌE Ì‡9”ÌF Ì‡:”ÌK Ì‡?”ÌL Ì‡Ì@”ÌP Ì‡ÌD”Ìw Ì‡Ìk”Ìx Ì‡Ìl”Ìy Ì‡Ìl˜” Ìˆ” Ìˆ” Ìˆ”- Ìˆ!”. Ìˆ"”3 Ìˆ'”4 Ìˆ(”5 Ìˆ(‘” Ì‰‘” ÌŠ“” Ì‹”	 Ì‹”
- Ì‹–” Ì	” Ì” Ì”# Ì”' Ì#”) Ì%–” Ì” Ì” Ì	”% Ì”' Ì”( ÌÜ !” Ì” Ì
-” Ì” Ì” Ì” Ì”# Ì”$ Ì”( Ì ”) Ì!”- Ì%”. Ì&”8 Ì0”9 Ì1”? Ì7”ÌA Ì9”ÌB Ì:”ÌC Ì;”ÌF Ì>”ÌG Ì?”ÌK ÌÌC”ÌL ÌÌD”ÌN ÌÌF”ÌO ÌÌG”ÌS ÌÌK”ÌT ÌÌL”Ì` ÌÌX”Ìa ÌÌY”Ìe ÌÌ]”Ìf ÌÌ^”Ìg ÌÌ_”Ìh ÌÌ`”Ìi ÌÌ`–” Ì” Ì” Ì	”$ Ì”& Ì”' Ì“” Ì‘”	 Ì‘”
- Ì‘’” ÍS ” ÍS–” Ì“” Ì“” Ì“” Ì“"” Ì“$” Ì“?” Ì”” Ì”” Ì”	” Ì”” Ì”” Ì”” Ì””  Ì””! Ì””% Ì”!”& Ì”"”) Ì”%”* Ì”&”, Ì”(’” Ì•” Ì•‘”	 Ì–” Ì—” Ì—” Ì—	” Ì—” Ì—”! Ì—”" Ì—”& Ì—"”' Ì—#”* Ì—&”, Ì—(”5 Ì—1”6 Ì—2”7 Ì—2œ” Ì˜” Ì˜” Ì˜	”$ Ì˜ ”% Ì˜!”) Ì˜%”* Ì˜&”- Ì˜)”/ Ì˜+”8 Ì˜4”9 Ì˜5”: Ì˜5’” Ì™” Ì™”” Ì›”	 Ì›”
- Ì›” Ì›Ü ” Ìœ” Ìœ” Ìœ	” Ìœ” Ìœ” Ìœ” Ìœ”  Ìœ”! Ìœ”% Ìœ!”& Ìœ"”) Ìœ%”* Ìœ&”. Ìœ*”/ Ìœ+”3 Ìœ/”4 Ìœ0”ÌD ÌœÌ@”ÌE ÌœÌA”ÌH ÌœÌD”ÌI ÌœÌE”ÌM ÌœÌI”ÌN ÌœÌJ”ÌQ ÌœÌM”ÌR ÌœÌN”ÌT ÌœÌP”” Ì” Ì” Ì” Ì‘”	 ÌÜ ” ÌŸ” ÌŸ” ÌŸ” ÌŸ”$ ÌŸ ”% ÌŸ!”( ÌŸ$”) ÌŸ%”- ÌŸ)”. ÌŸ*”1 ÌŸ-”2 ÌŸ.”7 ÌŸ3”ÌG ÌŸÌC”ÌH ÌŸÌD”ÌO ÌŸÌK”ÌP ÌŸÌK’” Ì ” Ì ‘” Ì¢‘” Ì¥”” Ì¦” Ì¦” Ì¦ ” Ì¦+›” Ì§” Ì§” Ì§” Ì§” Ì§” Ì§”" Ì§”# Ì§”& Ì§"”' Ì§(”( Ì§(’” Ì¨” Ì¨‘” Ìª‘” Ì­’” Ì®”	 Ì®˜” Ì¯” Ì¯” Ì¯	” Ì¯” Ì¯” Ì¯”  Ì¯”! Ì¯˜” Ì°” Ì°” Ì°	” Ì°” Ì°” Ì°” Ì°”  Ì°˜” Ì±” Ì±” Ì±	” Ì±” Ì±”# Ì±”% Ì±!”& Ì±!˜” Ì²” Ì²” Ì²	” Ì²” Ì²” Ì²”! Ì²”" Ì²˜” Ì³” Ì³” Ì³	” Ì³” Ì³”# Ì³”% Ì³!”& Ì³!–” Ì´” Ì´” Ì´	”  Ì´”" Ì´”# Ì´–” Ìµ” Ìµ” Ìµ	”! Ìµ”# Ìµ”$ Ìµ’” Ì¶” Ì¶’” Ì¸
-” Ì¸˜” Ì¹” Ì¹” Ì¹	”! Ì¹”" Ì¹”' Ì¹#”) Ì¹%”* Ì¹%˜” Ìº” Ìº” Ìº	”! Ìº”" Ìº”' Ìº#”) Ìº%”* Ìº%˜” Ì»” Ì»” Ì»	” Ì»” Ì»” Ì»”! Ì»”" Ì»’” Ì¼” Ì¼’” Ì¾
-” Ì¾˜” Ì¿” Ì¿” Ì¿	” Ì¿” Ì¿”! Ì¿”# Ì¿”$ Ì¿˜” ÌÀ” ÌÀ” ÌÀ	” ÌÀ” ÌÀ”  ÌÀ”" ÌÀ”# ÌÀ’” ÌÁ” ÌÁ–” ÌÃ
-” ÌÃ” ÌÃ” ÌÃ0” ÌÃ2”& ÌÃÌL•” ÌÄ” ÌÄ” ÌÄ	” ÌÄ” ÌÄ’” ÌÅ” ÌÅ‘”	 ÌÆ” ÌÇ” ÌÇ” ÌÇ	” ÌÇ” ÌÇ” ÌÇ” ÌÇ”" ÌÇ”# ÌÇ”- ÌÇ)”. ÌÇ*”1 ÌÇ-”2 ÌÇ.”4 ÌÇ0Ÿ” ÌÈ” ÌÈ
-” ÌÈ” ÌÈ” ÌÈ”! ÌÈ”" ÌÈ”, ÌÈ&”- ÌÈ'”0 ÌÈ*”2 ÌÈ,”6 ÌÈ0”9 ÌÈ3”: ÌÈ4”; ÌÈ4‘”	 ÌÉÜ ” ÌÊ” ÌÊ” ÌÊ	” ÌÊ” ÌÊ” ÌÊ” ÌÊ”( ÌÊ$”) ÌÊ%”, ÌÊ(”- ÌÊ*”. ÌÊ+”1 ÌÊ.”2 ÌÊ/”8 ÌÊ5”9 ÌÊ6”< ÌÊ9”= ÌÊ:”> ÌÊ:’” ÌË” ÌË‘” ÌÍ‘” ÌĞ–” ÌÑ
-”	 ÌÑ”
- ÌÑ” ÌÑ$” ÌÑ%”$ ÌÑ<Ü ” ÌÒ” ÌÒ
-” ÌÒ” ÌÒ” ÌÒ” ÌÒ” ÌÒ”  ÌÒ”$ ÌÒ ”% ÌÒ!”' ÌÒ#”( ÌÒ$”, ÌÒ(”- ÌÒ)”> ÌÒ:”? ÌÒ;”ÌC ÌÒ?”ÌD ÌÒÌ@”ÌE ÌÒÌA”ÌF ÌÒÌA™” ÌÓ” ÌÓ
-” ÌÓ” ÌÓ” ÌÓ” ÌÓ” ÌÓ”  ÌÓ”! ÌÓ’” ÌÔ” ÌÔ‘” ÌÖ‘” ÌÚ”” ÌÛ
-” ÌÛ” ÌÛ” ÌÛ6˜” ÌÜ” ÌÜ	” ÌÜ
-” ÌÜ” ÌÜ” ÌÜ” ÌÜ” ÌÜ” Ìİ” Ìİ
-” Ìİ”$ Ìİ”% Ìİ”) Ìİ#”* Ìİ$”+ Ìİ%”0 Ìİ*”1 Ìİ+”2 Ìİ,”7 ÌİÌ@”9 ÌİÌB”; ÌİÌD” ÌŞ” ÌŞ” ÌŞ” ÌŞ” ÌŞ”ÌF ÌŞ>”ÌJ ÌŞÌB”ÌK ÌŞÌC”ÌN ÌŞÌF”ÌP ÌŞÌH”ÌR ÌŞÌJ”ÌW ÌŞÌO”ÌX ÌŞÌP”ÌY ÌŞÌP”” Ìß” Ìß” Ìß” Ìß”” Ìà”	 Ìà”
- Ìà” Ìà’” Ìá” Ìá”” Ìã
-” Ìã” Ìã” Ìã2” Ìä” Ìä” Ìä” Ìä”% Ìä!”& Ìä"”) Ìä%”* Ìä&”. Ìä*”/ Ìä+”2 Ìä.”3 Ìä/”5 Ìä1” Ìå” Ìå” Ìå” Ìå”, Ìå&”- Ìå'”0 Ìå*”1 Ìå+”5 Ìå/”6 Ìå0”9 Ìå3”: Ìå5”; Ìå5‘”	 Ìæ˜” Ìç” Ìç
-” Ìç” Ìç” Ìç” Ìç”" Ìç”$ Ìç š” Ìè” Ìè” Ìè” Ìè” Ìè” Ìè”) Ìè#”- Ìè'”/ Ìè)”0 Ìè)˜” Ìé” Ìé
-” Ìé” Ìé” Ìé” Ìé” Ìé”! ÌéÜ ” Ìê” Ìê” Ìê” Ìê”! Ìê”" Ìê”& Ìê”' Ìê”* Ìê"”+ Ìê#”. Ìê&”/ Ìê'”1 Ìê)”2 Ìê*”6 Ìê.”7 Ìê/”ÌH ÌêÌ@”ÌI ÌêÌA”ÌL ÌêÌD”ÌM ÌêÌE”ÌN ÌêÌF”ÌO ÌêÌG”ÌP ÌêÌG‘” Ìë˜” Ìì” Ìì
-” Ìì” Ìì” Ìì”! Ìì”" Ìì”# Ìì•” Ìí”	 Ìí”
- Ìí” Ìí” Ìí” Ìî” Ìî” Ìî	”! Ìî”" Ìî”% Ìî!”& Ìî"”* Ìî&”+ Ìî'”. Ìî*”0 Ìî,”7 Ìî3”8 Ìî4”9 Ìî4”” Ìï” Ìï” Ìï” Ìï’” Ìğ” Ìğ”” Ìò
-” Ìò” Ìò” Ìò0” Ìó” Ìó” Ìó” Ìó”% Ìó!”& Ìó"”) Ìó%”* Ìó&”. Ìó*”/ Ìó+”2 Ìó.”3 Ìó/”5 Ìó1” Ìô” Ìô” Ìô” Ìô”, Ìô&”- Ìô'”0 Ìô*”1 Ìô+”5 Ìô/”6 Ìô0”9 Ìô3”: Ìô5”; Ìô5‘”	 Ìõ˜” Ìö” Ìö
-” Ìö” Ìö” Ìö” Ìö”" Ìö”$ Ìö ™” Ì÷” Ì÷” Ì÷” Ì÷”* Ì÷$”+ Ì÷%”/ Ì÷)”0 Ì÷*”1 Ì÷*Ÿ” Ìø” Ìø” Ìø” Ìø”' Ìø!”( Ìø"”, Ìø&”- Ìø'”0 Ìø*”2 Ìø,”ÌB Ìø<”ÌC Ìø=”ÌJ ÌøÌD”ÌK ÌøÌE”ÌL ÌøÌE•” Ìù”	 Ìù”
- Ìù” Ìù” Ìù” Ìú” Ìú” Ìú	”! Ìú”" Ìú”% Ìú!”& Ìú"”* Ìú&”+ Ìú'”. Ìú*”0 Ìú,”7 Ìú3”8 Ìú4”9 Ìú4”” Ìû” Ìû” Ìû” Ìû’” Ìü” Ìü”” Ìş
-” Ìş” Ìş” Ìş+” Ìÿ” Ìÿ” Ìÿ” Ìÿ” Ìÿ”  Ìÿ”# Ìÿ”$ Ìÿ ”( Ìÿ$”) Ìÿ%”, Ìÿ(”- Ìÿ)”/ Ìÿ+” Í ” Í ” Í ” Í ”& Í  ”' Í !”* Í $”+ Í %”/ Í )”0 Í *”3 Í -”4 Í /”5 Í /‘”	 Í˜” Í” Í
-” Í” Í” Í” Í”" Í”$ Í ” Í” Í” Í” Í”# Í”$ Í”1 Í+”2 Í,”6 Í0”7 Í1”: Í4”; Í5”< Í5˜” Í” Í
-” Í” Í”! Í”$ Í”% Í”' Í!Ü ” Í” Í” Í” Í”! Í”" Í”, Í$”- Í%”0 Í(”1 Í)”5 Í-”6 Í.”8 Í0”9 Í1”= Í5”> Í6”ÌJ ÍÌB”ÌK ÍÌC”ÌO ÍÌG”ÌP ÍÌH”ÌQ ÍÌI”ÌR ÍÌJ”ÌS ÍÌJ‘” Í˜” Í” Í
-” Í” Í” Í”" Í”# Í”$ ÍŸ” Í” Í” Í” Í”' Í!”( Í"”, Í&”- Í'”0 Í*”2 Í,”ÌB Í<”ÌC Í=”ÌN ÍÌH”ÌO ÍÌI”ÌP ÍÌI•” Í	”	 Í	”
- Í	” Í	” Í	” Í
-” Í
-” Í
-	” Í
-” Í
-” Í
-”  Í
-”$ Í
- ”% Í
-!”( Í
-$”* Í
-&”1 Í
--”2 Í
-.”3 Í
-.”” Í” Í” Í” Í’” Í” Í”” Í
-” Í” Í” Í#” Í” Í
-” Í” Í” Í”  Í”, Í(”- Í)”0 Í,”1 Í-”4 Í0”5 Í1”6 Í1›” Í” Í” Í	” Í” Í”% Í!”& Í"”* Í&”/ Í+”0 Í,”2 Í.”” Í” Í” Í” Í‘”	 Í–” Í” Í
-” Í” Í%” Í'” Í'˜” Í” Í” Í” Í” Í”! Í”" Í”$ Í ” Í” Í” Í” Í” Í” Í”' Í!”( Í"”+ Í%”, Í&”2 Í,”3 Í-”4 Í-”” Í” Í
-” Í” Í˜” Í” Í” Í” Í” Í” Í”  Í”! Í‘” Í”” Í”	 Í”
- Í” Í”” Í” Í” Í” Í’” Í” Í”” Í
-” Í” Í” Í*” Í” Í” Í” Í” Í” Í”! Í”" Í”& Í"”' Í#”* Í&”+ Í'”- Í)’” Í” Í‘”	 Í œ” Í!” Í!” Í!	” Í!” Í!” Í!” Í!”" Í!”# Í!”& Í!"”' Í!#”( Í!#’” Í"” Í"–” Í#” Í#
-” Í#” Í#”  Í#”! Í#‘”	 Í$”” Í$” Í$” Í$” Í$” Í%” Í%” Í%” Í%” Í%”ÌC Í%=”ÌG Í%ÌA”ÌH Í%ÌB”ÌK Í%ÌE”ÌM Í%ÌG”ÌO Í%ÌI”ÌT Í%ÌN”ÌU Í%ÌO”ÌV Í%ÌO‘”	 Í&’” Í'” Í'”” Í)
-” Í)” Í)” Í)+” Í*” Í*” Í*” Í*” Í*” Í*”" Í*”# Í*”' Í*#”( Í*$”+ Í*'”, Í*(”. Í**’” Í+” Í+‘”	 Í,œ” Í-” Í-” Í-	” Í-” Í-” Í-” Í-”# Í-”$ Í- ”' Í-#”( Í-$”) Í-$’” Í.” Í.–” Í/” Í/
-” Í/” Í/”! Í/”" Í/‘”	 Í0”” Í0” Í0” Í0” Í0” Í1” Í1” Í1” Í1” Í1”ÌD Í1>”ÌH Í1ÌB”ÌI Í1ÌC”ÌL Í1ÌF”ÌN Í1ÌH”ÌP Í1ÌJ”ÌU Í1ÌO”ÌV Í1ÌP”ÌW Í1ÌP‘”	 Í2’” Í3” Í3–” Í5
-” Í5” Í5” Í5&” Í5(”  Í5Ì@” Í6” Í6” Í6” Í6”! Í6”" Í6”% Í6!”& Í6"”) Í6%”* Í6&”/ Í6+”5 Í61”7 Í63—” Í7” Í7” Í7” Í7”" Í7”$ Í7”% Í7‘”	 Í8˜” Í9” Í9” Í9” Í9” Í9”" Í9”# Í9”% Í9!Ÿ” Í:” Í:” Í:” Í:”  Í:”! Í:”1 Í:+”2 Í:,”5 Í:/”6 Í:0”9 Í:3”: Í:4”> Í:8”Ì@ Í::”ÌA Í::œ” Í;” Í;” Í;” Í;” Í;” Í;”! Í;”# Í;”* Í;$”, Í;&”- Í;'”. Í;'œ” Í<” Í<
-” Í<”! Í<”" Í<”% Í<”& Í< ”) Í<#”+ Í<%”2 Í<,”3 Í<-”4 Í<-”” Í=”	 Í=”
- Í=” Í=’” Í>” Í>–” Í@
-” Í@!” Í@"” Í@-”! Í@/”* Í@ÌJ” ÍA” ÍA
-” ÍA” ÍA” ÍA” ÍA”- ÍA)”. ÍA*”1 ÍA-”2 ÍA.”5 ÍA1”6 ÍA2”7 ÍA2›” ÍB” ÍB” ÍB	” ÍB” ÍB” ÍB”  ÍB”& ÍB"”+ ÍB'”, ÍB(”. ÍB*’” ÍC” ÍC‘”	 ÍD–” ÍE” ÍE
-” ÍE” ÍE)” ÍE+” ÍE+˜” ÍF” ÍF” ÍF” ÍF” ÍF” ÍF” ÍF”! ÍF˜” ÍG” ÍG
-” ÍG” ÍG” ÍG”" ÍG”+ ÍG%”- ÍG'–” ÍH” ÍH” ÍH” ÍH”  ÍH”! ÍH‘” ÍI‘” ÍI˜” ÍJ” ÍJ” ÍJ” ÍJ” ÍJ”% ÍJ”& ÍJ”' ÍJ‘” ÍK”” ÍL”	 ÍL”
- ÍL” ÍL˜” ÍM” ÍM” ÍM” ÍM” ÍM”! ÍM”" ÍM”$ ÍM š” ÍN” ÍN
-” ÍN”! ÍN”" ÍN”( ÍN"”) ÍN#”, ÍN&”- ÍN'”. ÍN'‘”	 ÍO‘” ÍOœ” ÍP” ÍP
-” ÍP”! ÍP”" ÍP”% ÍP”& ÍP ”) ÍP#”+ ÍP%”4 ÍP.”5 ÍP/”6 ÍP/‘”	 ÍQ’” ÍR” ÍR‘” ÍS–”  ÍU ” ÍU”	 ÍU	” ÍU” ÍU” ÍU™”  ÍV ” ÍV” ÍV” ÍV” ÍV” ÍV”" ÍV"”0 ÍV0”1 ÍV0ÔrI–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜ.‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
- ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ì ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ‘”  ÌÍ ‘”  ÌÎ ‘”  ÌÏ ‘”  ÌĞ ‘”  ÌÑ ‘”  ÌÒ ‘”  ÌÓ ‘”  ÌÔ ‘”  ÌÕ ‘”  ÌÖ ‘”  Ì× ‘”  ÌØ ‘”  ÌÙ ‘”  ÌÚ ‘”  ÌÛ ‘”  ÌÜ ‘”  Ìİ ‘”  ÌŞ ‘”  Ìß ‘”  Ìà ‘”  Ìá ‘”  Ìâ ‘”  Ìã ‘”  Ìä ‘”  Ìå ‘”  Ìæ ‘”  Ìç ‘”  Ìè ‘”  Ìé ‘”  Ìê ‘”  Ìë ‘”  Ìì ‘”  Ìí ‘”  Ìî ‘”  Ìï ‘”  Ìğ ‘”  Ìñ ‘”  Ìò ‘”  Ìó ‘”  Ìô ‘”  Ìõ ‘”  Ìö ‘”  Ì÷ ‘”  Ìø ‘”  Ìù ‘”  Ìú ‘”  Ìû ‘”  Ìü ‘”  Ìı ‘”  Ìş ‘”  Ìÿ ‘”  Í  ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í	 ‘”  Í
- ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í  ‘”  Í! ‘”  Í" ‘”  Í# ‘”  Í$ ‘”  Í% ‘”  Í& ‘”  Í' ‘”  Í( ‘”  Í) ‘”  Í* ‘”  Í+ ‘”  Í, ‘”  Í- ÔrJ’§missing¦pluginÃ¦genAbcÂÔ  ÔrK”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache’ÔrL–¤type¥start£end«declarationªspecifiers¦source¶ExportNamedDeclarationÍ'Í',À‘ÔrM•¤type¥start£end¥local¨exported¯ExportSpecifierÍ'Í')ÔrN”¤type¥start£end¤nameªIdentifierÍ'Í')®ServiceManagerNªIdentifierÍ'Í')®ServiceManagerÀL¶ExportNamedDeclarationÍ'.Í'_ÔrO•¤type¥start£end¬declarations¤kind³VariableDeclarationÍ'5Í'_‘ÔrP•¤type¥start£end¢id¤init²VariableDeclaratorÍ';Í'^NªIdentifierÍ';Í'I®serviceManagerÔrQ•¤type¥start£end¦callee©arguments­NewExpressionÍ'LÍ'^NªIdentifierÍ'PÍ'^®ServiceManager¥constÀ’ÔrR•¤type¥start£endªspecifiers¦source±ImportDeclaration 6‘ÔrS•¤type¥start£end¨imported¥local¯ImportSpecifier	NªIdentifier	°ServiceLifeCycleNªIdentifier	°ServiceLifeCycleÔrT•¤type¥start£end¥value£raw§Literal!5²./ServiceLifeCycle´"./ServiceLifeCycle"R±ImportDeclaration8Ìf‘S¯ImportSpecifierÌAÌNNªIdentifierÌAÌN­comparePhasesNªIdentifierÌAÌN­comparePhasesT§LiteralÌVÌe­./PhaseConfig¯"./PhaseConfig"

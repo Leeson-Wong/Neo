@@ -1,563 +1,0 @@
-Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ/àif (!("finalizeConstruction" in ViewPU.prototype)) {
-    Reflect.set(ViewPU.prototype, "finalizeConstruction", () => { });
-}
-// ========== SettingsPage â€” è®¾ç½®é¡µ ==========
-import { serviceManager } from 'neo';
-import router from "@ohos.router";
-import promptAction from "@ohos.promptAction";
-class SettingsPage extends ViewPU {
-    constructor(parent, params, __localStorage, elmtId = -1, paramsLambda = undefined, extraInfo) {
-        super(parent, __localStorage, elmtId, extraInfo);
-        if (typeof paramsLambda === "function") {
-            this.paramsGenerator_ = paramsLambda;
-        }
-        this.__themeValue = new ObservedPropertySimplePU('auto', this, "themeValue");
-        this.__langValue = new ObservedPropertySimplePU('zh-CN', this, "langValue");
-        this.__isOnline = new ObservedPropertySimplePU(true, this, "isOnline");
-        this.setInitiallyProvidedValue(params);
-        this.finalizeConstruction();
-    }
-    setInitiallyProvidedValue(params) {
-        if (params.themeValue !== undefined) {
-            this.themeValue = params.themeValue;
-        }
-        if (params.langValue !== undefined) {
-            this.langValue = params.langValue;
-        }
-        if (params.isOnline !== undefined) {
-            this.isOnline = params.isOnline;
-        }
-    }
-    updateStateVars(params) {
-    }
-    purgeVariableDependenciesOnElmtId(rmElmtId) {
-        this.__themeValue.purgeDependencyOnElmtId(rmElmtId);
-        this.__langValue.purgeDependencyOnElmtId(rmElmtId);
-        this.__isOnline.purgeDependencyOnElmtId(rmElmtId);
-    }
-    aboutToBeDeleted() {
-        this.__themeValue.aboutToBeDeleted();
-        this.__langValue.aboutToBeDeleted();
-        this.__isOnline.aboutToBeDeleted();
-        SubscriberManager.Get().delete(this.id__());
-        this.aboutToBeDeletedInternal();
-    }
-    get themeValue() {
-        return this.__themeValue.get();
-    }
-    set themeValue(newValue) {
-        this.__themeValue.set(newValue);
-    }
-    get langValue() {
-        return this.__langValue.get();
-    }
-    set langValue(newValue) {
-        this.__langValue.set(newValue);
-    }
-    get isOnline() {
-        return this.__isOnline.get();
-    }
-    set isOnline(newValue) {
-        this.__isOnline.set(newValue);
-    }
-    aboutToAppear() {
-        const themeSvc = serviceManager.get('ThemeService');
-        if (themeSvc) {
-            this.themeValue = themeSvc.getTheme();
-        }
-        const locSvc = serviceManager.get('LocalizationService');
-        if (locSvc) {
-            this.langValue = locSvc.getLanguage();
-        }
-        const lcSvc = serviceManager.get('LifecycleService');
-        if (lcSvc) {
-            this.isOnline = lcSvc.isForeground();
-        }
-    }
-    initialRender() {
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Column.create();
-            Column.width('100%');
-            Column.height('100%');
-            Column.backgroundColor('#F8F9FA');
-        }, Column);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            // Header
-            Row.create();
-            // Header
-            Row.width('100%');
-            // Header
-            Row.height(56);
-            // Header
-            Row.padding({ left: 16, right: 16 });
-            // Header
-            Row.backgroundColor(Color.White);
-            // Header
-            Row.alignItems(VerticalAlign.Center);
-        }, Row);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('<');
-            Text.fontSize(20);
-            Text.fontColor('#6C5CE7');
-            Text.onClick(() => router.back());
-            Text.padding({ right: 12 });
-        }, Text);
-        Text.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('è®¾ç½®');
-            Text.fontSize(18);
-            Text.fontWeight(FontWeight.Bold);
-            Text.fontColor('#2D3436');
-        }, Text);
-        Text.pop();
-        // Header
-        Row.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Scroll.create();
-            Scroll.layoutWeight(1);
-        }, Scroll);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Column.create();
-            Column.padding({ left: 16, right: 16 });
-        }, Column);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            // Theme
-            Column.create();
-            // Theme
-            Column.width('100%');
-            // Theme
-            Column.padding(16);
-            // Theme
-            Column.backgroundColor(Color.White);
-            // Theme
-            Column.borderRadius(12);
-            // Theme
-            Column.margin({ top: 12 });
-        }, Column);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('ä¸»é¢˜è®¾ç½®');
-            Text.fontSize(14);
-            Text.fontColor('#B2BEC3');
-            Text.margin({ bottom: 8 });
-        }, Text);
-        Text.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Row.create();
-        }, Row);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            ForEach.create();
-            const forEachItemGenFunction = _item => {
-                const theme = _item;
-                this.observeComponentCreation2((elmtId, isInitialRender) => {
-                    Text.create(theme === 'light' ? 'æµ…è‰²' : theme === 'dark' ? 'æ·±è‰²' : 'è·Ÿéšç³»ç»Ÿ');
-                    Text.fontSize(13);
-                    Text.fontColor(this.themeValue === theme ? '#6C5CE7' : '#636E72');
-                    Text.backgroundColor(this.themeValue === theme ? '#F0EDFF' : '#F0F0F0');
-                    Text.borderRadius(16);
-                    Text.padding({ left: 12, right: 12, top: 6, bottom: 6 });
-                    Text.margin({ right: 8 });
-                    Text.onClick(() => {
-                        this.themeValue = theme;
-                        serviceManager.get('ThemeService')?.setTheme(theme);
-                    });
-                }, Text);
-                Text.pop();
-            };
-            this.forEachUpdateFunction(elmtId, ['light', 'dark', 'auto'], forEachItemGenFunction);
-        }, ForEach);
-        ForEach.pop();
-        Row.pop();
-        // Theme
-        Column.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            // Language
-            Column.create();
-            // Language
-            Column.width('100%');
-            // Language
-            Column.padding(16);
-            // Language
-            Column.backgroundColor(Color.White);
-            // Language
-            Column.borderRadius(12);
-            // Language
-            Column.margin({ top: 12 });
-        }, Column);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('è¯­è¨€è®¾ç½®');
-            Text.fontSize(14);
-            Text.fontColor('#B2BEC3');
-            Text.margin({ bottom: 8 });
-        }, Text);
-        Text.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Row.create();
-        }, Row);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            ForEach.create();
-            const forEachItemGenFunction = _item => {
-                const lang = _item;
-                this.observeComponentCreation2((elmtId, isInitialRender) => {
-                    Text.create(lang === 'zh-CN' ? 'ä¸­æ–‡' : 'English');
-                    Text.fontSize(13);
-                    Text.fontColor(this.langValue === lang ? '#6C5CE7' : '#636E72');
-                    Text.backgroundColor(this.langValue === lang ? '#F0EDFF' : '#F0F0F0');
-                    Text.borderRadius(16);
-                    Text.padding({ left: 12, right: 12, top: 6, bottom: 6 });
-                    Text.margin({ right: 8 });
-                    Text.onClick(() => {
-                        this.langValue = lang;
-                        serviceManager.get('LocalizationService')?.setLanguage(lang);
-                    });
-                }, Text);
-                Text.pop();
-            };
-            this.forEachUpdateFunction(elmtId, ['zh-CN', 'en-US'], forEachItemGenFunction);
-        }, ForEach);
-        ForEach.pop();
-        Row.pop();
-        // Language
-        Column.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            // Other settings
-            Column.create();
-            // Other settings
-            Column.width('100%');
-            // Other settings
-            Column.backgroundColor(Color.White);
-            // Other settings
-            Column.borderRadius(12);
-            // Other settings
-            Column.margin({ top: 12 });
-            // Other settings
-            Column.padding({ top: 4, bottom: 4 });
-        }, Column);
-        this.SettingItem.bind(this)('é€šçŸ¥ç®¡ç†', true);
-        this.SettingItem.bind(this)('éšç§è®¾ç½®', true);
-        this.SettingItem.bind(this)('è´¦å·å®‰å…¨', true);
-        this.SettingItem.bind(this)('å…³äº Soul', true);
-        // Other settings
-        Column.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            // Logout
-            Button.createWithLabel('é€€å‡ºç™»å½•');
-            // Logout
-            Button.width('100%');
-            // Logout
-            Button.height(48);
-            // Logout
-            Button.backgroundColor('#FF6B6B');
-            // Logout
-            Button.fontColor(Color.White);
-            // Logout
-            Button.borderRadius(12);
-            // Logout
-            Button.margin({ top: 24 });
-            // Logout
-            Button.onClick(async () => {
-                const authSvc = serviceManager.get('AuthService');
-                if (authSvc) {
-                    await authSvc.logout();
-                    promptAction.showToast({ message: 'å·²é€€å‡ºç™»å½•' });
-                    router.replaceUrl({ url: 'pages/Index' });
-                }
-            });
-        }, Button);
-        // Logout
-        Button.pop();
-        Column.pop();
-        Scroll.pop();
-        Column.pop();
-    }
-    SettingItem(title, showArrow, parent = null) {
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Row.create();
-            Row.width('100%');
-            Row.padding({ left: 16, right: 16, top: 14, bottom: 14 });
-        }, Row);
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create(title);
-            Text.fontSize(15);
-            Text.fontColor('#2D3436');
-        }, Text);
-        Text.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Blank.create();
-        }, Blank);
-        Blank.pop();
-        this.observeComponentCreation2((elmtId, isInitialRender) => {
-            If.create();
-            if (showArrow) {
-                this.ifElseBranchUpdateFunction(0, () => {
-                    this.observeComponentCreation2((elmtId, isInitialRender) => {
-                        Text.create('>');
-                        Text.fontSize(14);
-                        Text.fontColor('#B2BEC3');
-                    }, Text);
-                    Text.pop();
-                });
-            }
-            else {
-                this.ifElseBranchUpdateFunction(1, () => {
-                });
-            }
-        }, If);
-        If.pop();
-        Row.pop();
-    }
-    rerender() {
-        this.updateDirtyElements();
-    }
-    static getEntryName() {
-        return "SettingsPage";
-    }
-}
-registerNamedRoute(() => new SettingsPage(undefined, {}), "", { bundleName: "com.neo.framework", moduleName: "entry", pagePath: "pages/SettingsPage", pageFullPath: "examples/soul-app/entry/src/main/ets/pages/SettingsPage", integratedHsp: "false", moduleType: "followWithHap" });
-//# sourceMappingURL=SettingsPage.js.mapÂ“¹F:\mime\Neo\neo\Index.etsÙa hvigor_ignore_E:_devtools_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.router.d.tsÙg hvigor_ignore_E:_devtools_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.promptAction.d.tsÙGF:\mime\Neo\examples\soul-app\entry\src\main\ets\pages\SettingsPage.etsÔrB›ªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo°belongModulePath§checker¬shouldEmitJs¥entryÃÂÙ#F:\mime\Neo\examples\soul-app\entry«F:\mime\Neo¥entry¥1.0.0Ô  Ù#F:\mime\Neo\examples\soul-app\entryÔrCÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationºgetTypeAtLocationForLinterÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFileÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  ÃÃÚ?// ========== SettingsPage â€” è®¾ç½®é¡µ ==========
-import { serviceManager } from 'neo'
-import { AuthService } from '../services/business/AuthService'
-import { ThemeService } from '../services/feature/ThemeService'
-import { LocalizationService } from '../services/feature/LocalizationService'
-import { LifecycleService } from '../services/infra/LifecycleService'
-import { router } from '@kit.ArkUI'
-import { promptAction } from '@kit.ArkUI'
-
-@Entry
-@Component
-struct SettingsPage {
-  @State themeValue: string = 'auto'
-  @State langValue: string = 'zh-CN'
-  @State isOnline: boolean = true
-
-  aboutToAppear(): void {
-    const themeSvc = serviceManager.get<ThemeService>('ThemeService')
-    if (themeSvc) {
-      this.themeValue = themeSvc.getTheme()
-    }
-    const locSvc = serviceManager.get<LocalizationService>('LocalizationService')
-    if (locSvc) {
-      this.langValue = locSvc.getLanguage()
-    }
-    const lcSvc = serviceManager.get<LifecycleService>('LifecycleService')
-    if (lcSvc) {
-      this.isOnline = lcSvc.isForeground()
-    }
-  }
-
-  build() {
-    Column() {
-      // Header
-      Row() {
-        Text('<')
-          .fontSize(20)
-          .fontColor('#6C5CE7')
-          .onClick(() => router.back())
-          .padding({ right: 12 })
-        Text('è®¾ç½®')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#2D3436')
-      }
-      .width('100%')
-      .height(56)
-      .padding({ left: 16, right: 16 })
-      .backgroundColor(Color.White)
-      .alignItems(VerticalAlign.Center)
-
-      Scroll() {
-        Column() {
-          // Theme
-          Column() {
-            Text('ä¸»é¢˜è®¾ç½®')
-              .fontSize(14)
-              .fontColor('#B2BEC3')
-              .margin({ bottom: 8 })
-
-            Row() {
-              ForEach(['light', 'dark', 'auto'] as string[], (theme: string) => {
-                Text(theme === 'light' ? 'æµ…è‰²' : theme === 'dark' ? 'æ·±è‰²' : 'è·Ÿéšç³»ç»Ÿ')
-                  .fontSize(13)
-                  .fontColor(this.themeValue === theme ? '#6C5CE7' : '#636E72')
-                  .backgroundColor(this.themeValue === theme ? '#F0EDFF' : '#F0F0F0')
-                  .borderRadius(16)
-                  .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-                  .margin({ right: 8 })
-                  .onClick(() => {
-                    this.themeValue = theme
-                    serviceManager.get<ThemeService>('ThemeService')?.setTheme(theme)
-                  })
-              })
-            }
-          }
-          .width('100%')
-          .padding(16)
-          .backgroundColor(Color.White)
-          .borderRadius(12)
-          .margin({ top: 12 })
-
-          // Language
-          Column() {
-            Text('è¯­è¨€è®¾ç½®')
-              .fontSize(14)
-              .fontColor('#B2BEC3')
-              .margin({ bottom: 8 })
-
-            Row() {
-              ForEach(['zh-CN', 'en-US'] as string[], (lang: string) => {
-                Text(lang === 'zh-CN' ? 'ä¸­æ–‡' : 'English')
-                  .fontSize(13)
-                  .fontColor(this.langValue === lang ? '#6C5CE7' : '#636E72')
-                  .backgroundColor(this.langValue === lang ? '#F0EDFF' : '#F0F0F0')
-                  .borderRadius(16)
-                  .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-                  .margin({ right: 8 })
-                  .onClick(() => {
-                    this.langValue = lang
-                    serviceManager.get<LocalizationService>('LocalizationService')?.setLanguage(lang)
-                  })
-              })
-            }
-          }
-          .width('100%')
-          .padding(16)
-          .backgroundColor(Color.White)
-          .borderRadius(12)
-          .margin({ top: 12 })
-
-          // Other settings
-          Column() {
-            this.SettingItem('é€šçŸ¥ç®¡ç†', true)
-            this.SettingItem('éšç§è®¾ç½®', true)
-            this.SettingItem('è´¦å·å®‰å…¨', true)
-            this.SettingItem('å…³äº Soul', true)
-          }
-          .width('100%')
-          .backgroundColor(Color.White)
-          .borderRadius(12)
-          .margin({ top: 12 })
-          .padding({ top: 4, bottom: 4 })
-
-          // Logout
-          Button('é€€å‡ºç™»å½•')
-            .width('100%')
-            .height(48)
-            .backgroundColor('#FF6B6B')
-            .fontColor(Color.White)
-            .borderRadius(12)
-            .margin({ top: 24 })
-            .onClick(async () => {
-              const authSvc = serviceManager.get<AuthService>('AuthService')
-              if (authSvc) {
-                await authSvc.logout()
-                promptAction.showToast({ message: 'å·²é€€å‡ºç™»å½•' })
-                router.replaceUrl({ url: 'pages/Index' })
-              }
-            })
-        }
-        .padding({ left: 16, right: 16 })
-      }
-      .layoutWeight(1)
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor('#F8F9FA')
-  }
-
-  @Builder
-  SettingItem(title: string, showArrow: boolean) {
-    Row() {
-      Text(title)
-        .fontSize(15)
-        .fontColor('#2D3436')
-      Blank()
-      if (showArrow) {
-        Text('>')
-          .fontSize(14)
-          .fontColor('#B2BEC3')
-      }
-    }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-  }
-}
-ÀÔrD“¬@ohos.router²@ohos.promptAction£neoÔrE—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÃÙa hvigor_ignore_E:_devtools_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.router.d.tsAÃªoh-resolveÂEAÃÙg hvigor_ignore_E:_devtools_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.promptAction.d.tsÔrF‘¯hostModulesInfo’ÔrG’²hostDependencyName®hostModuleName²@ohos.promptAction¥entryG²@ohos.promptAction¥entryÃªoh-resolveÂEAÂ¹F:\mime\Neo\neo\Index.etsAÃªoh-resolveÂ“ÔrH–§version¤fileªsourceRoot§sources¥names¨mappings¯SettingsPage.js ‘°SettingsPage.etsÜ3’”    ”+  +˜”   ” ”	 	” ” ” ”$ $”% $–”   ” 	” ” ”! #”" #–”   ” 	” ” ”- )”. )’” ” ‘” 	 ’”9 ”? $’”8 ”? $’”7 ”; !‘” )’” 	” ’” 	” ’” 	” ’” 	” ’” 	” ’” 	” ’” ” ›” ” 
-” ” ”' #”( $”+ '”, 6”: ÌD”; ÌE”< ÌE”” ” ” ” š” ” 
-” ” ” ”&  ”' !”/ )”1 +”2 +‘”	 ›” ” 
-” ” ”% !”& "”) %”* ;”? ÌP”Ì@ ÌQ”ÌA ÌQ”” ” ” ” š” ” 
-” ” ” ”# ”$ ”/ )”1 +”2 +‘”	 ›” ” 
-” ” ”$  ”% !”( $”) 7”; ÌI”< ÌJ”= ÌJ”” ” ” ” š” ” 
-” ” ” ”! ”" ”. (”0 *”1 *‘”	 ’” ” ‘” ’”  ”  
-–”  ”  
-” Ì‘” Ì‘
-” Ì‘” Ì‘–”  ”  
-” Ì’” Ì’” Ì’”  Ì’–”  ”  
-” Ì“”" Ì“”# Ì“”, Ì“’” !” !’” "” "	’” !” !–” "” "	” -” -” -” -’” !” !–” "” "	” .” .” .” .’” !” !” "” "	” /” /” /” /” /”  /”" /”$ /”) / ”+ /"”- /$”/ /&’” !” !˜” "” "	” 0” 0”  0”% 0”& 0”+ 0"’” !” !˜” "” "	” 1” 1” 1”( 1”) 1 ”/ 1&”” #” #” #” #–” #” #” $” $” $” $–” #” #” %” %” %”$ %œ” #” #” &” &” &” &” &” &”% &”& & ”* &$”, &&š” #” #” '” '” '” '”  '”" '”$ '”& ' ’” #” #”” (” (” (” (–” (” (” )” )” )” )˜” (” (” *” *” *”& * ”' *!”+ *%–” (” (” +” +” +”$ +’” (” (’” !” !’” "” "	’” 3” 3–” 3” 3” Ì” Ì”  Ì”! Ì’” 4” 4” 4” 4” Ì	” Ì” Ì” Ì”! Ì”# Ì”% Ì”' Ì”, Ì"”. Ì$”0 Ì&”2 Ì(’” 5
-” 5’” 6
-” 6’” 5
-” 5–” 6
-” 6” ÌL” ÌL” ÌL” ÌL’” 5
-” 5–” 6
-” 6” ÌM” ÌM” ÌM” ÌM’” 5
-” 5˜” 6
-” 6” ÌN”" ÌN”# ÌN”( ÌN ”) ÌN!”. ÌN&’” 5
-” 5–” 6
-” 6” ÌO” ÌO”  ÌO”" ÌO’” 5
-” 5š” 6
-” 6” ÌP” ÌP” ÌP” ÌP” ÌP”! ÌP”# ÌP”% ÌP”” 7” 7” 7” 7–” 7” 7” 8” 8” 8” 8–” 7” 7” 9” 9” 9”$ 9"š” 7” 7” :” :” :” :”  :”" : ”# :!”% :#’” 7” 7’” <” <’” =” =Ü ” >” >”  >”% >”* >”1 >&”2 >'”3 >(”4 >)”8 >-”9 >.”: >/”; >0”Ì@ >5”ÌE >:”ÌK >Ì@”ÌL >ÌA”ÌM >ÌB”ÌN >ÌC”ÌR >ÌG”ÌS >ÌH”ÌT >ÌI”ÌU >ÌJ”Ì[ >ÌP–” >” >” ?”! ?”" ?”$ ?Ü ” >” >” Ì@”" Ì@”# Ì@”' Ì@!”( Ì@"”2 Ì@,”7 Ì@1”< Ì@6”= Ì@7”> Ì@8”? Ì@9”ÌH Ì@ÌB”ÌI Ì@ÌC”ÌJ Ì@ÌD”ÌK Ì@ÌE”ÌT Ì@ÌNÜ ” >” >” ÌA”( ÌA"”) ÌA#”- ÌA'”. ÌA(”8 ÌA2”= ÌA7”ÌB ÌA<”ÌC ÌA=”ÌD ÌA>”ÌE ÌA?”ÌN ÌAÌH”ÌO ÌAÌI”ÌP ÌAÌJ”ÌQ ÌAÌK”ÌZ ÌAÌT–” >” >” ÌB”% ÌB”& ÌB ”( ÌB"Ü ” >” >” ÌC”  ÌC”! ÌC”# ÌC”' ÌC!”) ÌC#”+ ÌC%”- ÌC'”2 ÌC,”4 ÌC.”6 ÌC0”8 ÌC2”; ÌC5”= ÌC7”> ÌC8”Ì@ ÌC:”ÌF ÌCÌ@”ÌH ÌCÌB”ÌI ÌCÌC”ÌK ÌCÌEš” >” >” ÌD” ÌD”  ÌD”" ÌD”' ÌD!”) ÌD#”* ÌD$”, ÌD&—” >” >” ÌE”  ÌE”! ÌE”$ ÌE”& ÌE —” ÌF” ÌF” ÌF”' ÌF#”* ÌF&”/ ÌF+”0 ÌF+” ÌG”& ÌG"”' ÌG#”* ÌG&”+ ÌG5”9 ÌGÌC”: ÌGÌD”< ÌGÌF”ÌD ÌGÌN”ÌE ÌGÌO”ÌJ ÌGÌT”ÌK ÌGÌU”ÌL ÌGÌU’” ÌH” ÌH’” >” >˜”/ =”0 =”7 =”9 = ”? =&”ÌA =(”ÌG =.”ÌH =;’” =” =’” <” <’” 5
-” 5’” 6
-” 6’” ÌR
-” ÌR’” ÌS
-” ÌS’” ÌR
-” ÌR–” ÌS
-” ÌS” Ìi” Ìi” Ìi” Ìi’” ÌR
-” ÌR–” ÌS
-” ÌS” Ìj” Ìj” Ìj” Ìj’” ÌR
-” ÌR˜” ÌS
-” ÌS” Ìk”" Ìk”# Ìk”( Ìk ”) Ìk!”. Ìk&’” ÌR
-” ÌR–” ÌS
-” ÌS” Ìl” Ìl”  Ìl”" Ìl’” ÌR
-” ÌRš” ÌS
-” ÌS” Ìm” Ìm” Ìm” Ìm” Ìm”! Ìm”# Ìm”% Ìm”” ÌT” ÌT” ÌT” ÌT–” ÌT” ÌT” ÌU” ÌU” ÌU” ÌU–” ÌT” ÌT” ÌV” ÌV” ÌV”$ ÌV"š” ÌT” ÌT” ÌW” ÌW” ÌW” ÌW”  ÌW”" ÌW ”# ÌW!”% ÌW#’” ÌT” ÌT’” ÌY” ÌY’” ÌZ” ÌZ” Ì[” Ì[”  Ì[”$ Ì[”) Ì[”0 Ì[%”1 Ì[&”2 Ì['”3 Ì[(”7 Ì[,”8 Ì[-”9 Ì[.”: Ì[/”ÌC Ì[8–” Ì[” Ì[” Ì\”! Ì\”" Ì\”$ Ì\Ü ” Ì[” Ì[” Ì]”" Ì]”# Ì]”' Ì]!”( Ì]"”1 Ì]+”6 Ì]0”: Ì]4”; Ì]5”< Ì]6”= Ì]7”ÌF Ì]Ì@”ÌG Ì]ÌA”ÌH Ì]ÌB”ÌI Ì]ÌC”ÌR Ì]ÌLÜ ” Ì[” Ì[” Ì^”( Ì^"”) Ì^#”- Ì^'”. Ì^(”7 Ì^1”< Ì^6”Ì@ Ì^:”ÌA Ì^;”ÌB Ì^<”ÌC Ì^=”ÌL Ì^ÌF”ÌM Ì^ÌG”ÌN Ì^ÌH”ÌO Ì^ÌI”ÌX Ì^ÌR–” Ì[” Ì[” Ì_”% Ì_”& Ì_ ”( Ì_"Ü ” Ì[” Ì[” Ì`”  Ì`”! Ì`”# Ì`”' Ì`!”) Ì`#”+ Ì`%”- Ì`'”2 Ì`,”4 Ì`.”6 Ì`0”8 Ì`2”; Ì`5”= Ì`7”> Ì`8”Ì@ Ì`:”ÌF Ì`Ì@”ÌH Ì`ÌB”ÌI Ì`ÌC”ÌK Ì`ÌEš” Ì[” Ì[” Ìa” Ìa”  Ìa”" Ìa”' Ìa!”) Ìa#”* Ìa$”, Ìa&—” Ì[” Ì[” Ìb”  Ìb”! Ìb”$ Ìb”& Ìb —” Ìc” Ìc” Ìc”& Ìc"”) Ìc%”- Ìc)”. Ìc)” Ìd”& Ìd"”' Ìd#”* Ìd&”+ Ìd<”Ì@ ÌdÌQ”ÌA ÌdÌR”ÌC ÌdÌT”ÌN ÌdÌ_”ÌO ÌdÌ`”ÌS ÌdÌd”ÌT ÌdÌe”ÌU ÌdÌe’” Ìe” Ìe’” Ì[” Ì[–”/ ÌZ”0 ÌZ”7 ÌZ”9 ÌZ ”Ì@ ÌZ'”ÌA ÌZ4’” ÌZ” ÌZ’” ÌY” ÌY’” ÌR
-” ÌR’” ÌS
-” ÌS’” Ìo
-” Ìo’” Ìp
-” Ìp’” Ìo
-” Ìo–” Ìp
-” Ìp” Ìv” Ìv” Ìv” Ìv’” Ìo
-” Ìo˜” Ìp
-” Ìp” Ìw”" Ìw”# Ìw”( Ìw ”) Ìw!”. Ìw&’” Ìo
-” Ìo–” Ìp
-” Ìp” Ìx” Ìx”  Ìx”" Ìx’” Ìo
-” Ìoš” Ìp
-” Ìp” Ìy” Ìy” Ìy” Ìy” Ìy”! Ìy”# Ìy”% Ìy’” Ìo
-” Ìo” Ìp
-” Ìp” Ìz” Ìz” Ìz” Ìz”  Ìz”" Ìz”# Ìz”% Ìz”+ Ìz#”- Ìz%”. Ìz&”0 Ìz(™” Ìq” Ìq” Ìq” Ìq”$ Ìq”* Ìq#”, Ìq%”0 Ìq)”1 Ìq*™” Ìr” Ìr” Ìr” Ìr”$ Ìr”* Ìr#”, Ìr%”0 Ìr)”1 Ìr*™” Ìs” Ìs” Ìs” Ìs”$ Ìs”* Ìs#”, Ìs%”0 Ìs)”1 Ìs*™” Ìt” Ìt” Ìt” Ìt”$ Ìt”- Ìt&”/ Ìt(”3 Ìt,”4 Ìt-’” Ìo
-” Ìo’” Ìp
-” Ìp’” Ì|
-” Ì|”” Ì}
-” Ì}”# Ì}”) Ì}’” Ì|
-” Ì|–” Ì}
-” Ì}” Ì~” Ì~” Ì~” Ì~’” Ì|
-” Ì|–” Ì}
-” Ì}” Ì” Ì” Ì” Ì’” Ì|
-” Ì|–” Ì}
-” Ì}” Ì€”" Ì€”# Ì€”, Ì€&’” Ì|
-” Ì|˜” Ì}
-” Ì}” Ì” Ì” Ì”" Ì”# Ì”( Ì"’” Ì|
-” Ì|–” Ì}
-” Ì}” Ì‚” Ì‚”  Ì‚”" Ì‚’” Ì|
-” Ì|š” Ì}
-” Ì}” Ìƒ” Ìƒ” Ìƒ” Ìƒ” Ìƒ”! Ìƒ”# Ìƒ”% Ìƒ’” Ì|
-” Ì|˜” Ì}
-” Ì}” Ì„” Ì„” Ì„”  Ì„”$ Ì„”& Ì„ ›” Ì…” Ì…” Ì…”  Ì…”. Ì…,”/ Ì…-”2 Ì…0”3 Ì…>”Ì@ Ì…ÌK”ÌA Ì…ÌL”ÌB Ì…ÌL”” Ì†” Ì†” Ì†” Ì†—” Ì‡” Ì‡”! Ì‡”" Ì‡”( Ì‡$”* Ì‡&”+ Ì‡&œ” Ìˆ”  Ìˆ”! Ìˆ”* Ìˆ&”+ Ìˆ'”- Ìˆ)”4 Ìˆ0”6 Ìˆ2”= Ìˆ9”? Ìˆ;”Ì@ Ìˆ<”ÌA Ìˆ<œ” Ì‰” Ì‰” Ì‰”% Ì‰!”& Ì‰"”( Ì‰$”+ Ì‰'”- Ì‰)”: Ì‰6”< Ì‰8”= Ì‰9”> Ì‰9‘” ÌŠ’” Ì‹” Ì‹’” Ì|
-” Ì|’” Ì}
-” Ì}’” 4” 4’” 3” 3’”  ”  
-‘” Ì”–” Ì—” Ì—” Ì—” Ì—” Ì—”  Ì—/’” Ì˜” Ì˜–” Ì˜” Ì˜” Ì£” Ì£
-” Ì£” Ì£Ü ” Ì˜” Ì˜” Ì¤” Ì¤” Ì¤” Ì¤” Ì¤”  Ì¤”" Ì¤”$ Ì¤”) Ì¤”+ Ì¤ ”- Ì¤"”/ Ì¤$”2 Ì¤'”4 Ì¤)”6 Ì¤+”8 Ì¤-”> Ì¤3”Ì@ Ì¤5”ÌB Ì¤7”ÌD Ì¤9”” Ì™” Ì™
-” Ì™” Ì™–” Ì™” Ì™
-” Ìš	” Ìš” Ìš” Ìš–” Ì™” Ì™
-” Ì›	” Ì›” Ì›”$ Ì›’” Ì™” Ì™
-’” Ìœ” Ìœ’” Ìœ” Ìœ”” Ì” Ì
-” Ì” Ì”” Ì” Ì”$ Ì”' Ì–” Ì” Ì” ÌŸ”% ÌŸ”& ÌŸ”( ÌŸ–” Ì” Ì” Ì ”& Ì ”' Ì ”0 Ì ’” Ì” Ì‘” Ì¡‘” Ì¡’” Ì˜” Ì˜‘” Ì¥ÔrI–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜ<‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
- ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ì ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ‘”  ÌÍ ‘”  ÌÎ ‘”  ÌÏ ‘”  ÌĞ ‘”  ÌÑ ‘”  ÌÒ ‘”  ÌÓ ‘”  ÌÔ ‘”  ÌÕ ‘”  ÌÖ ‘”  Ì× ‘”  ÌØ ‘”  ÌÙ ‘”  ÌÚ ‘”  ÌÛ ‘”  ÌÜ ‘”  Ìİ ‘”  ÌŞ ‘”  Ìß ‘”  Ìà ‘”  Ìá ‘”  Ìâ ‘”  Ìã ‘”  Ìä ‘”  Ìå ‘”  Ìæ ‘”  Ìç ‘”  Ìè ‘”  Ìé ‘”  Ìê ‘”  Ìë ‘”  Ìì ‘”  Ìí ‘”  Ìî ‘”  Ìï ‘”  Ìğ ‘”  Ìñ ‘”  Ìò ‘”  Ìó ‘”  Ìô ‘”  Ìõ ‘”  Ìö ‘”  Ì÷ ‘”  Ìø ‘”  Ìù ‘”  Ìú ‘”  Ìû ‘”  Ìü ‘”  Ìı ‘”  Ìş ‘”  Ìÿ ‘”  Í  ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í	 ‘”  Í
- ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í  ‘”  Í! ‘”  Í" ‘”  Í# ‘”  Í$ ‘”  Í% ‘”  Í& ‘”  Í' ‘”  Í( ‘”  Í) ‘”  Í* ‘”  Í+ ‘”  Í, ‘”  Í- ‘”  Í. ‘”  Í/ ‘”  Í0 ‘”  Í1 ‘”  Í2 ‘”  Í3 ‘”  Í4 ‘”  Í5 ‘”  Í6 ‘”  Í7 ‘”  Í8 ‘”  Í9 ‘”  Í: ‘”  Í; ÔrJ’§missing¦pluginÃ¦genAbcÂÔ  ÔrK”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache“ÔrL•¤type¥start£endªspecifiers¦source±ImportDeclarationÌ­ÌÒ‘ÔrM•¤type¥start£end¨imported¥local¯ImportSpecifierÌ¶ÌÄÔrN”¤type¥start£end¤nameªIdentifierÌ¶ÌÄ®serviceManagerNªIdentifierÌ¶ÌÄ®serviceManagerÔrO•¤type¥start£end¥value£raw§LiteralÌÌÌÑ£neo¥'neo'L±ImportDeclarationÌÔÌö‘ÔrP”¤type¥start£end¥local¶ImportDefaultSpecifierÌÛÌáNªIdentifierÌÛÌá¦routerO§LiteralÌçÌõ¬@ohos.router®"@ohos.router"L±ImportDeclarationÌøÍ&‘P¶ImportDefaultSpecifierÌÿÍNªIdentifierÌÿÍ¬promptActionO§LiteralÍÍ%²@ohos.promptAction´"@ohos.promptAction"
