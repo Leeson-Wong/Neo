@@ -1,11 +1,12 @@
 # Changelog
 
-## [0.3.0] — 2026-04-11
+## [0.1.0] — 2026-04-14
 
 ### Added
 - **NeoModule** — Koin 式可组合模块系统，支持 `merge()`、`validate()`、`load()`
 - **Scope** — 页面级作用域，绑定 aboutToAppear/aboutDisappear 生命周期
 - **StateBinder** — Service→@State 响应式桥，neo 核心差异化功能
+- **Observable** — 顶层导出的响应式数据容器
 - **DataRepository** — 抽象数据访问层
   - PreferenceRepository（@ohos.data.preferences KV 存储）
   - RdbRepository（@ohos.data.relationalStore SQLite）
@@ -28,31 +29,10 @@
 - **LogService** — 统一日志服务（分级 + 模块标签）
 - **oh-package.json5** — OHPM 包配置
 - **Index.ets** — Barrel export
+- **soul-app** — Soul 风格社交 App 示例（27 services, 10 pages）
+- **quiz-app** — 简单问答 App 示例
 
 ### Fixed
 - DefaultPhases: `||` 短路 bug 修复，改为数组 `[GLOBAL_PHASE, BUSINESS_PHASE, FEATURE_PHASE, LAZY_PHASE]`
 - ServiceManager: 导出 class 本身（用于类型引用）
 - ServiceManager: 新增 `loadModule()` 方法
-
-### Changed
-- README 全面重写为 v0.3 API 文档
-- Agent.md 更新为 v0.3 架构准则
-
-## [0.2.0] — 2026-01-26
-
-### Added
-- ServiceManager 多阶段加载支持
-- PhaseConfig / Phase 类
-- DefaultPhases 预定义阶段（GLOBAL/BUSINESS/FEATURE/LAZY）
-- Scene 接口
-- PhaseExample 示例
-
-## [0.1.0] — 2026-01-25
-
-### Added
-- Service 基类 + 生命周期（init/load/unload）
-- ServiceManager IoC 容器
-- AppPropagation 核心接口
-- ServiceLifeCycle 枚举
-- Agent.md 架构准则
-- README 基础文档

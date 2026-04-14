@@ -1,4 +1,4 @@
-# neo 架构准则 (v0.3)
+# neo 架构准则 (v0.1.0)
 
 ## 1. 核心定位
 
@@ -47,17 +47,19 @@ module.merge(otherModule)  // 组合
 
 ## 4. StateBinder 模式
 
-Service 层持有 `StateBinder.Observable<T>`，页面通过 `StateBinder.bind()` 绑定。
+Service 层持有 `Observable<T>`（顶层导出），页面通过 `StateBinder.bind()` 绑定。
 
 ```typescript
 // Service 端
+import { Observable } from 'neo'
+
 class UserService extends Service {
-  private userObs = new StateBinder.Observable<User[]>([])
+  private userObs = new Observable<User[]>([])
   getUserObservable() { return this.userObs }
 }
 
 // 页面端
-StateBinder.bind(service.getUserObservable(), this, 'userList')
+StateBinder.bind<User[]>(service.getUserObservable(), this as Object, 'userList')
 ```
 
 **这是 neo 的核心差异化价值**：Service 数据变更自动触发 ArkUI 刷新。

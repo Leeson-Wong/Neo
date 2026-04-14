@@ -1,4 +1,4 @@
-# Migration Guide — 迁移到 neo v0.3
+# Migration Guide — 迁移到 neo v0.1.0
 
 本文档指导你将现有 HarmonyOS 应用迁移到 neo 框架。
 
@@ -39,7 +39,7 @@ struct Index {
 // domain/UserService.ets
 class UserService extends Service {
   private users: User[] = []
-  private userObs = new StateBinder.Observable<User[]>([])
+  private userObs = new Observable<User[]>([])
 
   getUserObservable() { return this.userObs }
 
@@ -59,7 +59,7 @@ struct Index {
 
   aboutToAppear() {
     const userService = serviceManager.get<UserService>('UserService')!
-    StateBinder.bind(userService.getUserObservable(), this, 'users')
+    StateBinder.bind<User[]>(userService.getUserObservable(), this as Object, 'users')
   }
 }
 ```
