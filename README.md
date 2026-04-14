@@ -105,7 +105,7 @@ struct Index {
   aboutToAppear() {
     const userService = serviceManager.get<UserService>('UserService')!
     // 响应式绑定：Service 数据变更自动刷新 UI
-    this.unbind = StateBinder.bind(userService.getObservable(), this, 'userList')
+    this.unbind = StateBinder.bind<UserInfo[]>(userService.getObservable(), this as Object, 'userList')
   }
 
   aboutToDisappear() {
@@ -170,8 +170,10 @@ aboutToAppear() {
 
 ```typescript
 // Service 端
+import { Observable } from 'neo'
+
 class UserService extends Service {
-  private userObs = new StateBinder.Observable<User[]>([])
+  private userObs = new Observable<User[]>([])
 
   getUserObservable() { return this.userObs }
 
@@ -181,8 +183,8 @@ class UserService extends Service {
   }
 }
 
-// 页面端
-StateBinder.bind(service.getUserObservable(), this, 'userList')
+// 页面端 — 需要显式泛型 + this as Object
+StateBinder.bind<User[]>(service.getUserObservable(), this as Object, 'userList')
 ```
 
 ### Infra — 基础设施
@@ -339,7 +341,65 @@ neo/
 │   ├── Theme.ets                #   Design Token
 │   └── ThemeManager.ets         #   主题管理
 └── examples/                    # 示例应用
+    ├── soul-app/                #   Soul 风格社交 App (27 services, 10 pages)
+    │   └── entry/
+    │       └── src/main/ets/
+    │           ├── services/    #     8 infra + 12 business + 5 feature + 2 lazy
+    │           ├── pages/       #     Index, Chat, Explore, Match, Profile, ...
+    │           ├── components/  #     Avatar, MatchCard, MomentCard, ...
+    │           ├── data/        #     Models, MockData, MockApi
+    │           └── modules/     #     AppModule (NeoModule 注册)
+    └── quiz-app/                #   简单问答 App (入门示例)
 ```
+
+通过修改根目录 `build-profile.json5` 的 `modules.srcPath` 即可切换示例应用。
+
+## 设计思想
+
+> 原文：[一种通用中小型基于ArkTS的鸿蒙应用开发框架](https://developer.huawei.com/consumer/cn/blog/topic/03202123323591269)
+
+### 背景
+
+软件工程不仅仅是编码和设计，在鸿蒙应用开发工作过程中，很容易接触到软件工程的其他方面，即项目管理、测试、部署。一般来说组织沟通方式会通过系统设计表达出来（康威定律），大部分系统是没有明确设计的，尤其是客户端。这些软件系统功能基本是平铺开发，整体结构不超过三层，层层耦合，处处不内聚，看似有面向对象，其实都是面向过程，补丁叠补丁都是常态。
+
+按照 Martin Fowler 的观点（《企业应用架构模式》2.1 抉择），随着领域逻辑的复杂程度的提升，领域建模程度较低的软件项目增加的工作量是近似指数级的。
+
+由此得到三个客观情况：
+
+1. 紧迫的任务与受限的预算
+2. 开发团队较低的组织程度和建模意识
+3. 随着项目不断平铺功能和补丁，增加的工作量越来越不受控制
+
+面对以上问题，提出两种约束：
+
+1. **相对完整的结构化设计**，在满足业务系统开发的基础上有较好的拓展性和约束，同时不能有过高的理解成本
+2. **功能模块的约束**，可以给一种规范的定义，并在此基础上得到功能基础单位，如有必要编排层次性的启动顺序
+
+### 关键设计一：结构化设计
+
+项目架构分为四层：
+
+- **应用入口（entry）**：功能聚集层，入口页面与一多方案等，既是所有页面、功能的门面，也是构建的集合
+- **features**：功能模块页面层，通过领域建模获取数据，自身只处理页面交互逻辑，自身不处理服务器、硬盘的数据
+- **domains / business**：领域建模层。培训整个团队领域驱动建模的概念和流程的成本很高，在中小型开发团队中基本是不可能的
+- **infra**：基础设施层，最简单的理解就是当做二方和三方，尽可能按照可迁移到其他项目的思路设计
+
+企业的最初和最终的目的都是**盈利**，项目最初和最终的定位都是**工具**。各层之间的设计都应考虑层级**边界渗透**的情况。
+
+### 关键设计二：模块约束与渐进式启动
+
+使用结构化架构方案的应用，假设存在一个 IM 软件，实际上有全局配置、请求、鉴权、消息、通话、文件等功能。功能编排有**两个问题**要解决：
+
+1. 确定哪些功能是启动时同步加载，哪些可以放到后台异步加载
+2. 加载某个功能模块时，其所有依赖的模块保证均已加载完成
+
+解决方案：所有领域建模被命名为 XXXService，实现 Service 接口类，多个 Service 聚合为 NeoModule，ServiceManager 管理 Module 和 Service。通过 Phase（阶段）配置控制同步/异步加载策略和优先级。
+
+### 总结
+
+这种概念明显借鉴了 JavaBean 和 IOC。后续也很容易在这种结构上拓展日志、埋点、状态监控等功能。适配该架构的应用，对功能模块的掌控、隔离能力很强，即满足了软件工程的最初也是最终目的——**对抗需求变更对软件体系的冲击**。
+
+十万行以上的代码或生命周期在三年以上的中小型项目，可以借鉴该设计思路。结构化不是为了"炫技"，而是为业务服务的工程手段。一个高内聚、低耦合的前端架构，能更从容地应对产品快速迭代、多端适配、性能优化等现实挑战。
 
 ## License
 

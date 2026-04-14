@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS ArkUI",
   "main": "Index.ets",
-  "types": "Index.ets",
   "type": "module",
   "author": "LeesonWong",
   "license": "MIT",

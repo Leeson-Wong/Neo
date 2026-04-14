@@ -16,7 +16,7 @@ constructor(services: Service[])
 tag: string
 context: Context | undefined
 depServices: AppPropagation[]
-register(cxt: Context): void
+register: (cxt: Context) => void    // 箭头函数属性，非方法
 init(): void
 load(): Promise<boolean>
 unload(): Promise<boolean>
