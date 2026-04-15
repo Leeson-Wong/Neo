@@ -1,0 +1,28 @@
+# Consumer rules — applied to apps that depend on neo
+# Keep all neo public API names intact
+-keep-global-name
+Service
+ServiceManager
+Observable
+StateBinder
+NeoModule
+Scope
+ScopeManager
+PhaseConfig
+DefaultPhases
+GLOBAL_PHASE
+BUSINESS_PHASE
+FEATURE_PHASE
+LAZY_PHASE
+createPhase
+AppPropagation
+ServiceLifeCycle
+EventBus
+eventBus
+serviceManager
+scopeManager
+Interceptor
+InterceptorChain
+InterceptorContext
+Theme
+ThemeManager

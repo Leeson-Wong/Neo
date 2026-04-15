@@ -1,0 +1,71 @@
+# Neo obfuscation rules
+# Keep all public API names, obfuscate internals
+
+-keep-global-name
+Service
+ServiceManager
+Observable
+StateBinder
+NeoModule
+Scope
+ScopeManager
+PhaseConfig
+DefaultPhases
+GLOBAL_PHASE
+BUSINESS_PHASE
+FEATURE_PHASE
+LAZY_PHASE
+createPhase
+AppPropagation
+ServiceLifeCycle
+EventBus
+eventBus
+serviceManager
+scopeManager
+Interceptor
+InterceptorChain
+InterceptorContext
+
+# Theme
+Theme
+ThemeManager
+ThemeTokens
+
+# Infra public APIs
+DataRepository
+MemoryRepository
+PreferenceRepository
+RdbRepository
+NetworkRepository
+CompositeRepository
+ConfigService
+ProfileManager
+CacheService
+SchedulerService
+LogService
+LogInterceptor
+PerfInterceptor
+ErrorInterceptor
+ValidationService
+ConverterService
+SerializationService
+TestHarness
+CoroutineScope
+RetryPolicy
+LifecycleService
+StorageService
+NavigationService
+PermissionService
+NotificationService
+AnalyticsService
+LocalizationService
+
+# Keep all export names
+-keep-property-name
+*
+
+# Enable name obfuscation for non-exported names
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation
