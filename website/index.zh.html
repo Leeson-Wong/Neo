@@ -68,9 +68,9 @@
           面向鸿蒙的开源 DI 框架
         </div>
         <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6">
-          <span class="bg-gradient-to-r from-primary-800 via-primary-500 to-primary-400 bg-clip-text text-transparent">构建 ArkUI 应用</span>
+          <span class="bg-gradient-to-r from-primary-800 via-primary-500 to-primary-400 bg-clip-text text-transparent">构建生命周期更可用的</span>
           <br>
-          <span class="text-gray-900 dark:text-white">的正确姿势</span>
+          <span class="text-gray-900 dark:text-white">鸿蒙应用</span>
         </h1>
         <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
           Neo 是一个轻量级依赖注入框架，内置 30+ 实用模块，助你构建可扩展的鸿蒙应用。
@@ -79,7 +79,7 @@
           <div class="relative flex-1 max-w-lg">
             <div class="bg-gray-900 dark:bg-gray-800 rounded-xl p-4 font-mono text-sm text-gray-300 overflow-x-auto">
               <span class="text-gray-500"># 安装</span><br>
-              <span class="text-primary-400">ohpm</span> install neo
+              <span class="text-primary-400">ohpm</span> install <span class="text-green-400">@LeesonWong/neo</span>
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@
             <div class="w-3 h-3 rounded-full bg-green-500"></div>
             <span class="ml-4 text-gray-500 text-sm font-mono">EntryAbility.ets</span>
           </div>
-          <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">import</span> { serviceManager } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+          <pre class="text-sm font-mono text-gray-300 overflow-x-auto"><code><span class="text-purple-400">import</span> { serviceManager } <span class="text-purple-400">from</span> <span class="text-green-400">'@LeesonWong/neo'</span>
 <span class="text-purple-400">import</span> { appModule } <span class="text-purple-400">from</span> <span class="text-green-400">'./modules/AppModule'</span>
 
 <span class="text-gray-500">// 3 行代码启动整个应用</span>
@@ -152,19 +152,22 @@ serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
       </div>
       <!-- Startup optimization -->
       <div class="mt-12 max-w-3xl mx-auto bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
-        <h3 class="text-lg font-semibold mb-3 text-primary-600">经过验证的启动优化</h3>
+        <h3 class="text-lg font-semibold mb-3 text-primary-600">可控的启动过程</h3>
         <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-          在已上线项目中，Neo 的分阶段加载将冷启动 TTID 从 675ms 降至 335ms。核心服务同步加载（应用立即可交互），非关键服务在后台继续加载。每个模块的生命周期可控、可观测。结构化不是为了"炫技"，而是为业务服务的工程手段。
+          Neo 通过分阶段加载让应用启动过程可控且可预测。核心基础设施服务同步加载，确保应用立即可交互；非关键服务在后台异步加载。每个服务声明自己的阶段和依赖——框架自动解析加载顺序，保证没有服务在依赖就绪前启动。每个模块的生命周期可观测、可独立重载。结构化不是为了"炫技"，而是为业务服务的工程手段。
         </p>
-        <div class="flex items-center justify-center gap-8 text-center">
-          <div>
-            <div class="text-3xl font-bold text-red-500 line-through">675ms</div>
-            <div class="text-xs text-gray-500">优化前</div>
+        <div class="grid grid-cols-3 gap-4 text-center text-sm">
+          <div class="p-4 rounded-lg bg-primary-50 dark:bg-primary-900/20">
+            <div class="font-bold text-primary-600">核心先行</div>
+            <div class="text-gray-500 mt-1">核心服务在 UI 前就绪</div>
           </div>
-          <div class="text-2xl text-gray-400">&#x2192;</div>
-          <div>
-            <div class="text-3xl font-bold text-green-500">335ms</div>
-            <div class="text-xs text-gray-500">使用 Neo 后</div>
+          <div class="p-4 rounded-lg bg-primary-50 dark:bg-primary-900/20">
+            <div class="font-bold text-primary-600">非核心异步</div>
+            <div class="text-gray-500 mt-1">非关键服务后台加载</div>
+          </div>
+          <div class="p-4 rounded-lg bg-primary-50 dark:bg-primary-900/20">
+            <div class="font-bold text-primary-600">自动排序</div>
+            <div class="text-gray-500 mt-1">依赖关系自动解析</div>
           </div>
         </div>
       </div>
@@ -194,7 +197,7 @@ serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
         <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
           <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">1</div>
           <h3 class="text-lg font-semibold mb-3">安装</h3>
-          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>ohpm install neo</code></pre>
+          <pre class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-300 overflow-x-auto"><code>ohpm install @LeesonWong/neo</code></pre>
         </div>
         <div class="bg-white dark:bg-neo-card rounded-2xl p-8 shadow-lg">
           <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xl mb-6">2</div>
@@ -251,7 +254,7 @@ serviceManager.<span class="text-yellow-300">loginCallback</span>()</code></pre>
         </div>
         <div class="mt-8 bg-gray-100 dark:bg-gray-800 rounded-xl p-6">
           <pre class="text-sm font-mono text-gray-700 dark:text-gray-300 overflow-x-auto"><code><span class="text-gray-500">// 在默认阶段之间创建自定义阶段</span>
-<span class="text-purple-400">import</span> { createPhase } <span class="text-purple-400">from</span> <span class="text-green-400">'neo'</span>
+<span class="text-purple-400">import</span> { createPhase } <span class="text-purple-400">from</span> <span class="text-green-400">'@LeesonWong/neo'</span>
 
 <span class="text-purple-400">const</span> CACHE_PHASE = <span class="text-yellow-300">createPhase</span>({
   name: <span class="text-green-400">'CACHE'</span>,
