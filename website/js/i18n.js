@@ -3,8 +3,8 @@
 const translations = {
   en: {
     hero_badge: 'Open-source DI for HarmonyOS',
-    hero_title: 'Build HarmonyOS Apps',
-    hero_title_sub: 'with Managed Lifecycle',
+    hero_title: 'HarmonyOS Apps',
+    hero_title_sub: 'Domain Lifecycle Framework',
     hero_desc: 'Neo is a lightweight dependency injection framework with 30+ utility modules — everything you need to build scalable HarmonyOS applications.',
     features_title: 'Everything You Need',
     features_desc: '30+ production-ready modules covering DI, state, data, networking, and more.',
@@ -46,8 +46,8 @@ const translations = {
   },
   zh: {
     hero_badge: '面向鸿蒙的开源 DI 框架',
-    hero_title: '构建生命周期更可用的',
-    hero_title_sub: '鸿蒙应用',
+    hero_title: '鸿蒙应用',
+    hero_title_sub: '领域生命周期框架',
     hero_desc: 'Neo 是一个轻量级依赖注入框架，内置 30+ 实用模块，助你构建可扩展的鸿蒙应用。',
     features_title: '一站式工具集',
     features_desc: '30+ 生产就绪模块，覆盖 DI、状态管理、数据持久化、网络、主题等。',
