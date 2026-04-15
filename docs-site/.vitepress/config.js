@@ -7,7 +7,7 @@ export default {
       { text: '指南', link: '/guide/getting-started' },
       { text: 'API', link: '/api/service-manager' },
       { text: '示例', link: '/examples/minimal' },
-      { text: 'GitHub', link: 'https://github.com/Leeson-Wong/Neo' },
+      { text: 'GitHub', link: 'https://gitcode.com/LeesonWong/Neo' },
     ],
     sidebar: {
       '/guide/': [
@@ -62,7 +62,7 @@ export default {
       ],
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/Leeson-Wong/Neo' },
+      { icon: 'github', link: 'https://gitcode.com/LeesonWong/Neo' },
     ],
   },
 }
