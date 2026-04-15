@@ -1,5 +1,5 @@
 {
-  "name": "@LeesonWong/neo",
+  "name": "neo",
   "version": "0.1.0",
   "description": "Lightweight DI framework + utility ecosystem for HarmonyOS ArkUI",
   "main": "Index.ets",
