@@ -4,3 +4,4 @@ build/
 oh_modules/
 .hvigor/
 local.properties
+BuildProfile.ets
