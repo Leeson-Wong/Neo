@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { serviceManager } from "../../core/ServiceManager"
 import { eventBus } from "../event/EventBus"
 
@@ -28,7 +29,7 @@ export class LifecycleService {
   /**
    * 应用创建 — 初始化 ServiceManager
    */
-  async onAppCreate(context: Context): Promise<void> {
+  async onAppCreate(context: common.Context): Promise<void> {
     serviceManager.register(context)
     eventBus.emit('lifecycle:create')
     console.info('[LifecycleService] App created')

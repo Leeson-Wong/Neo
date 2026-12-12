@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { DataRepository, SaveAllItem } from "./DataRepository"
 import { preferences } from "@kit.ArkData"
 
@@ -9,12 +10,12 @@ import { preferences } from "@kit.ArkData"
  */
 export class PreferenceRepository<T> implements DataRepository<T> {
   private storeName: string
-  private context: Context
+  private context: common.Context
   private prefs: preferences.Preferences | undefined
   private cache: Map<string, string> = new Map()
   private knownKeys: Set<string> = new Set()
 
-  constructor(storeName: string, context: Context) {
+  constructor(storeName: string, context: common.Context) {
     this.storeName = storeName
     this.context = context
   }

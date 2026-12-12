@@ -12,6 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # core 的逻辑测试不需要 DevEco 和设备，见 tests/README.md
+      - name: Core logic tests
+        run: node scripts/test-core.mjs
+
       - name: Check ArkTS syntax
         run: |
           echo "Checking .ets files for basic syntax issues..."

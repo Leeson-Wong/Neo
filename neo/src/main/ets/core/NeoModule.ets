@@ -1,3 +1,4 @@
+import { common } from '@kit.AbilityKit'
 import { AppPropagation } from "./AppPropagation"
 import { Phase } from "./PhaseConfig"
 import { Scene } from "./Scene"
@@ -65,13 +66,21 @@ export class NeoModule {
 
   /**
    * 校验模块完整性
-   * 1. 检测缺失依赖（依赖的 tag 不在本模块内）
-   * 2. 检测循环依赖
+   * 1. 检测重复 tag
+   * 2. 检测缺失依赖（依赖的 tag 不在本模块内）
+   * 3. 检测循环依赖
    * 返回错误列表，空数组表示校验通过
    */
   validate(): string[] {
     const errors: string[] = []
-    const tagSet = new Set(this.declarations.map(d => d.tag))
+    // 同一个 tag 声明两次时，第二个工厂不会被调用、它的依赖却会盖掉第一个的，所以直接算错误
+    const tagSet = new Set<string>()
+    for (const decl of this.declarations) {
+      if (tagSet.has(decl.tag)) {
+        errors.push(`[${this.name}] Service '${decl.tag}' is declared more than once`)
+      }
+      tagSet.add(decl.tag)
+    }
 
     // 检测缺失依赖
     for (const decl of this.declarations) {
@@ -122,14 +131,21 @@ export class NeoModule {
   /**
    * 将模块加载到 ServiceManager
    * 自动按 Phase 分组创建 Scene，调用 serviceManager.load()
+   *
+   * @param context 可选。传了它、而 ServiceManager 还没有上下文时，会先 serviceManager.register(context)
    */
-  load(context?: Context): void {
+  load(context?: common.Context): void {
     // 先校验
     const errors = this.validate()
     if (errors.length > 0) {
       console.error(`[NeoModule] Module '${this.name}' validation failed:`)
       errors.forEach(e => console.error(`  - ${e}`))
       return
+    }
+
+    // 传了这个参数它就该有用：serviceManager.register(context) 还没调过的话，在这里补上
+    if (context !== undefined && serviceManager.context === undefined) {
+      serviceManager.register(context)
     }
 
     // 创建服务实例缓存
@@ -158,6 +174,10 @@ export class NeoModule {
       }
       const instance = getOrCreate(decl.tag)
       if (instance) {
+        if (instance.tag !== decl.tag) {
+          // serviceManager 以实例自己的 tag 为键，两边不一致时 get(decl.tag) 拿到的是 undefined
+          console.error(`[NeoModule] Declaration '${decl.tag}' creates a service whose tag is '${instance.tag}': serviceManager.get() and dependencies use different names. Set 'override tag' on the service, or rename the declaration.`)
+        }
         // 解析依赖，注入到 depServices
         if (decl.dependencies && decl.dependencies.length > 0) {
           const deps: AppPropagation[] = []

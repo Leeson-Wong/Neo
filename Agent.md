@@ -1,4 +1,4 @@
-# neo 架构准则 (v0.1.0)
+# neo 架构准则 (v0.2.0)
 
 ## 1. 核心定位
 
@@ -27,6 +27,8 @@ core/           → 框架核心（ServiceManager / Module / Scope / StateBinder
 - 继承 `Service` 抽象类
 - 实现 `init()` / `load()` / `unload()` 生命周期
 - 通过构造函数 `depServices` 声明依赖
+- `load()` / `unload()` 返回 `false` 或抛错 = 失败（`FAILED`）：框架打日志、不启动依赖它的服务，不会卡住启动
+- 公开 API 里的上下文类型写 `common.Context`（来自 `@kit.AbilityKit`），不用全局的 `Context`：打成 HAR 后全局类型不带过去，使用方会被推成 `any`
 
 ### 3.2 NeoModule
 ```typescript

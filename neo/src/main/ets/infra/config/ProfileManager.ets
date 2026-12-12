@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { ConfigService } from "./ConfigService"
 
 /**
@@ -24,13 +25,13 @@ import { ConfigService } from "./ConfigService"
  *   const host = config.get<string>('database.host')
  */
 export class ProfileManager {
-  private context: Context
+  private context: common.Context
   private profiles: Map<string, ConfigService> = new Map()
   private baseConfig: ConfigService
   private activeProfile: string = 'dev'
   private mergedConfig: ConfigService
 
-  constructor(context: Context) {
+  constructor(context: common.Context) {
     this.context = context
     this.baseConfig = new ConfigService(context)
     this.mergedConfig = new ConfigService(context)

@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { resourceManager } from "@kit.LocalizationKit"
 
 /**
@@ -20,11 +21,11 @@ import { resourceManager } from "@kit.LocalizationKit"
  *   }
  */
 export class ConfigService {
-  private context: Context
+  private context: common.Context
   private configData: Record<string, Object> = {}
   private loadedFiles: Set<string> = new Set()
 
-  constructor(context: Context) {
+  constructor(context: common.Context) {
     this.context = context
   }
 

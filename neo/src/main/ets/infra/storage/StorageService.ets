@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { preferences } from "@kit.ArkData"
 
 /**
@@ -20,14 +21,14 @@ import { preferences } from "@kit.ArkData"
  */
 export class StorageService {
   private storeName: string
-  private context: Context
+  private context: common.Context
   private prefs: preferences.Preferences | undefined
   private cache: Map<string, string> = new Map()
   private knownKeys: Set<string> = new Set()
   private migrations: Map<number, MigrationFn> = new Map()
   private currentVersion: number = 1
 
-  constructor(storeName: string, context: Context) {
+  constructor(storeName: string, context: common.Context) {
     this.storeName = storeName
     this.context = context
   }

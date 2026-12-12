@@ -7,29 +7,37 @@
 ```typescript
 // core/Service.ets
 export abstract class Service {
-  protected depServices: Service[]
-  protected context: Context
+  tag: string                                // 默认取类名；正式项目建议显式声明
+  context: common.Context | undefined        // register 之后才可用
+  depServices: AppPropagation[]
 
-  constructor(services: Service[] = []) {
+  constructor(services: Service[]) {         // 注意：参数必填，子类要写 constructor() { super([]) }
     this.depServices = services
   }
 
-  abstract init(): void
-  abstract load(): Promise<boolean>
-  abstract unload(): Promise<boolean>
+  init(): void {}                            // 三个都有默认实现，按需覆盖
+  async load(): Promise<boolean> { return true }
+  async unload(): Promise<boolean> { return true }
 }
 ```
 
 ## 生命周期阶段
 
-Service 的生命周期分为四个阶段：
+Service 的状态（`ServiceLifeCycle`）：
 
 ```
-┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐
-│  NONE    │ -> │INITIALIZED│ -> │ WORKING  │ -> │INITIALIZED│
-└──────────┘    └──────────┘    └──────────┘    └──────────┘
-                   (init)         (load)         (unload)
+NONE ──register──▶ INITIALIZED ──load() 返回 true──▶ WORKING ──unload() 返回 true──▶ INITIALIZED
+
+load() / unload() 返回 false 或抛错 ──▶ FAILED（打 error 日志；下次登录时从 INITIALIZED 重新开始）
 ```
+
+失败时框架会做的事：
+
+- 打 error 日志，服务标成 `FAILED`，可以用 `serviceManager.getFailedTags()` 查到
+- 依赖它的服务**不会被启动**（它们的 `load()` 不会被调用），日志里写明是谁失败
+- `await serviceManager.loginCallback()` / `logoutCallback()` 照常结束，不会 reject，也不会一直挂起
+- 「需要等待」的阶段（GLOBAL、BUSINESS 这类）里有服务失败时，后面的阶段不再触发
+- 需要“稍后才就绪”的服务，请在 `load()` 里 `await` 到就绪再返回 `true`，不要用返回 `false` 表示“还没好”
 
 ### 1. 构造阶段
 
@@ -152,8 +160,9 @@ async load(): Promise<boolean> {
 - ✅ 可以进行数据库操作
 - ✅ 可以进行耗时计算
 - ✅ 依赖的服务会自动先完成
-- ❌ 不能抛出异常（使用 try-catch）
+- ❌ 不要把异常抛出来（用 try-catch 接住后返回 `false`）；真抛出来也会被当成失败处理
 - ✅ 必须返回 `Promise<boolean>`
+- ❌ 返回 `false` 表示**加载失败**（标成 `FAILED`），不是“还没加载完”
 
 ### 4. 卸载阶段 (unload)
 
@@ -210,7 +219,7 @@ async unload(): Promise<boolean> {
 | 网络IO | ❌ | ✅ | ✅ |
 | 数据库操作 | ❌ | ✅ | ✅ |
 | 返回值 | void | Promise<boolean> | Promise<boolean> |
-| 异常处理 | 不抛异常 | 不抛异常 | 不抛异常 |
+| 异常处理 | 不抛异常 | 返回 false 或抛错都算失败（FAILED） | 返回 false 或抛错都算失败（FAILED） |
 
 ## 依赖关系处理
 
@@ -259,7 +268,11 @@ new UserService([
 
 ### 循环依赖检测
 
-框架会自动检测循环依赖：
+框架会自动检测循环依赖，分两处：
+
+- `NeoModule.validate()`：加载模块**之前**就能查出来（`dependencies` 里声明的环），返回错误列表，模块不会加载
+- `serviceManager.loginCallback()` / `logoutCallback()`：直接 `load(scene)` 传进来的依赖、或者运行时改过的 `depServices`，
+  在这时按真实的依赖图检测。日志是 `[ServiceManager] Circular dependency detected: A -> B -> C -> A`，环上的服务不会被启动
 
 ```typescript
 // ❌ 错误：循环依赖
@@ -269,7 +282,7 @@ new ServiceA([serviceB])
 new ServiceB([serviceC])
 new ServiceC([serviceA])
 
-// 框架会抛出异常：Circular dependency detected
+// 框架报出：Circular dependency detected: A -> B -> C -> A
 ```
 
 ## 常见场景

@@ -26,11 +26,20 @@ export class Scope {
 
   /**
    * 注册服务到此作用域
+   * 服务还没有上下文时，在这里用 ServiceManager 的上下文完成注册（init() 就是在这一步执行）
    */
   register(service: AppPropagation): void {
     if (!this.active) {
       console.warn(`[Scope] Attempted to register service on closed scope '${this.id}'`)
       return
+    }
+    if (service.context === undefined) {
+      const context = serviceManager.context
+      if (context !== undefined) {
+        service.register(context)
+      } else {
+        console.warn(`[Scope] No context for '${service.tag}': call serviceManager.register(context) before creating scoped services`)
+      }
     }
     this.services.set(service.tag, service)
   }
@@ -65,6 +74,7 @@ export class Scope {
   /**
    * 关闭作用域 — unload 所有服务并清理
    * 应在 aboutToDisappear 中调用
+   * 走的是 logoutCallback()，服务的生命周期标记会跟着回到 INITIALIZED（卸载失败则是 FAILED）
    */
   async close(): Promise<void> {
     if (!this.active) {
@@ -73,10 +83,10 @@ export class Scope {
     this.active = false
 
     // 并行 unload 所有作用域内的服务
-    const unloadTasks: Promise<boolean>[] = []
+    const unloadTasks: Promise<void>[] = []
     this.services.forEach(service => {
       if (service instanceof Service) {
-        unloadTasks.push(service.unload())
+        unloadTasks.push(service.logoutCallback())
       }
     })
 
@@ -99,14 +109,20 @@ export class Scope {
    *   }
    */
   bindTo(page: PageLifecycle): void {
-    const originalDisappear = page.aboutToDisappear
+    if (!this.active) {
+      console.warn(`[Scope] Attempted to bind closed scope '${this.id}'`)
+      return
+    }
     const scopeRef = this
+    const originalDisappear = page.aboutToDisappear
 
     page.aboutToDisappear = () => {
+      // 先把页面原来的 aboutToDisappear 放回去，再通过页面对象去调它。
+      // 不能直接调存下来的那个函数：那样会丢掉 this，页面自己的清理逻辑一碰 this 就报错。
+      // 放回去之后这个钩子也就只生效一次。
+      page.aboutToDisappear = originalDisappear
       scopeRef.close()
-      if (originalDisappear) {
-        originalDisappear()
-      }
+      page.aboutToDisappear?.()
     }
   }
 }

@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { Observable } from "../../core/Observable"
 import { resourceManager } from "@kit.LocalizationKit"
 
@@ -17,12 +18,12 @@ import { resourceManager } from "@kit.LocalizationKit"
  *   await i18n.switchLang('en')
  */
 export class LocalizationService {
-  private context: Context
+  private context: common.Context
   private currentLang: string = 'zh'
   private translations: Map<string, Record<string, Object>> = new Map()
   private langObservable: Observable<string>
 
-  constructor(context: Context) {
+  constructor(context: common.Context) {
     this.context = context
     this.langObservable = new Observable<string>('zh')
   }

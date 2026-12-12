@@ -174,16 +174,20 @@ onDestroy(): void {
 
 ### Q: Service 加载失败会怎样？
 
-**A:** 取决于失败的服务。如果被其他服务依赖，依赖它的服务的 `load()` 也会失败。
+**A:** 框架接得住，不会卡住启动：
+
+- 失败的服务标成 `FAILED`（`serviceManager.getFailedTags()` 能查到），并打一条 error 日志
+- 依赖它的服务**不会被启动**，日志里写明是因为谁失败
+- `await serviceManager.loginCallback()` 照常结束，不会 reject
+- 「需要等待」的阶段（GLOBAL、BUSINESS）里有服务失败时，后面的阶段不再触发；不需要等待的阶段里失败只打日志
+
+依赖关系在模块里声明（`dependencies` 或构造参数），框架保证依赖先加载完，所以**不要**在 `load()` 里手动去调依赖服务的 `load()`（那样会把依赖加载两遍）。
+确实要判断依赖是否就绪，用 `serviceManager.ready()`：
 
 ```typescript
-// AuthService 加载失败
-// UserService 依赖 AuthService，UserService.load() 也会受影响
-
 async load(): Promise<boolean> {
-  const authResult = await this.authService.load()
-  if (!authResult) {
-    console.error('Auth service failed, user service cannot load')
+  if (!serviceManager.ready(this.authService)) {
+    console.error('Auth service is not ready, user service cannot load')
     return false  // 返回 false
   }
 
@@ -616,6 +620,8 @@ export class NetworkService extends Service {
 
 **A:** 在 `load()` 中使用 try-catch，返回 `false` 表示失败。
 
+返回 `false` 和让异常抛出来，框架都记为失败：服务标成 `FAILED`、依赖它的服务不启动、打一条 error 日志。推荐前一种，日志更干净。
+
 ```typescript
 async load(): Promise<boolean> {
   try {
@@ -633,14 +639,15 @@ async load(): Promise<boolean> {
 
 ### Q: 如何处理 Service 加载失败？
 
-**A:** 在依赖该 Service 的其他 Service 中处理。
+**A:** 一般不用自己处理：依赖的服务加载失败时，框架不会启动依赖它的服务，并打日志说明是谁失败。
+
+想在 `load()` 里判断依赖是否就绪，用 `serviceManager.ready()`，不要手动去调依赖的 `load()`（那样会把依赖加载两遍）：
 
 ```typescript
 async load(): Promise<boolean> {
   try {
-    // 检查依赖服务是否加载成功
-    const authLoaded = await this.authService.load()
-    if (!authLoaded) {
+    // 依赖服务没就绪就不加载
+    if (!serviceManager.ready(this.authService)) {
       console.error('Auth service failed, cannot load user service')
       return false
     }

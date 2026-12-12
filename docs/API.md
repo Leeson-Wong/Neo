@@ -1,4 +1,4 @@
-# API Reference — neo v0.1.0
+# API Reference — neo v0.2.0
 
 ## Core
 
@@ -10,33 +10,48 @@ setValue(newValue: T): void
 onChange(listener: (value: T) => void): () => void
 ```
 
+### ServiceLifeCycle
+```
+NONE            // 还没注册
+INITIALIZED     // 已注册（init 已执行），未加载 / 已卸载
+WORKING         // load() 返回 true
+FAILED          // load() 或 unload() 返回 false / 抛错
+```
+
 ### Service (abstract class)
 ```
 constructor(services: Service[])
-tag: string
-context: Context | undefined
+tag: string                           // 默认取类名；正式项目建议显式声明
+context: common.Context | undefined
 depServices: AppPropagation[]
-register: (cxt: Context) => void    // 箭头函数属性，非方法
+register: (cxt: common.Context) => void    // 箭头函数属性，非方法
 init(): void
-load(): Promise<boolean>
-unload(): Promise<boolean>
-reload(): void
-loginCallback(): void
-logoutCallback(): void
+load(): Promise<boolean>              // 返回 false = 加载失败（FAILED）
+unload(): Promise<boolean>            // 返回 false = 卸载失败（FAILED）
+reload(): Promise<void>               // 先卸载再加载，都结束才 resolve
+loginCallback(): Promise<void>        // 不会 reject
+logoutCallback(): Promise<void>       // 不会 reject
 ```
 
 ### ServiceManager (singleton: `serviceManager`)
 ```
-register(cxt: Context): void
+register(cxt: common.Context): void
 load(scene: Scene): void
 loadModule(module: NeoModule): void
-loginCallback(): Promise<void>
+loginCallback(): Promise<void>        // 不会 reject，也不会一直挂起
 logoutCallback(): Promise<void>
 get<T>(tag: string): T | undefined
 ready(node: AppPropagation): boolean
+getFailedTags(): string[]             // 处于 FAILED 的服务 tag
 refreshNode(node: AppPropagation, lifecycle: ServiceLifeCycle): void
 reset(): void
+slowWarningMs: number                 // 默认 10000；等一个服务超时后打 warning，<= 0 关闭
 ```
+
+登录时的失败处理：
+- 某个服务 `load()` 失败 → 标成 `FAILED`、打 error 日志；依赖它的服务不会被启动
+- 「需要等待」的阶段（`waitForComplete: true`）里有服务没变成 WORKING → 后面的阶段不再触发
+- 不需要等待的阶段里失败 → 只打日志，不挡后面的阶段
 
 ### NeoModule
 ```
@@ -44,8 +59,8 @@ constructor(name: string, declarations: ModuleDeclaration[])
 readonly name: string
 readonly declarations: ModuleDeclaration[]
 merge(other: NeoModule): NeoModule
-validate(): string[]
-load(context?: Context): void
+validate(): string[]                  // 重复 tag、缺失依赖、循环依赖
+load(context?: common.Context): void  // ServiceManager 还没有上下文时，先用 context 注册
 ```
 
 ### ModuleDeclaration
@@ -56,16 +71,20 @@ factory: () => AppPropagation
 dependencies?: string[]
 ```
 
+声明的 `tag` 要和服务自己的 `tag` 一致（`serviceManager.get()` 以服务自己的 tag 为键），不一致时加载会打 error 日志。
+
 ### Scope
 ```
 readonly id: string
-register(service: AppPropagation): void
+register(service: AppPropagation): void   // 服务还没有上下文时，补上 ServiceManager 的上下文并执行 init()
 get<T>(tag: string): T | undefined
 getGlobal<T>(tag: string): T | undefined
 isActive(): boolean
-close(): Promise<void>
+close(): Promise<void>                    // 走 logoutCallback()，不会 reject
 bindTo(page: { aboutToDisappear?: () => void }): void
 ```
+
+`bindTo()` 接管页面的 `aboutToDisappear`：触发时先关闭作用域，再调用页面原来的 `aboutToDisappear`（`this` 是页面自己），然后这个钩子自行撤销。
 
 ### ScopeManager (singleton: `scopeManager`)
 ```

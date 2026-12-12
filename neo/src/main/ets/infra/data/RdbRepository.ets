@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { DataRepository, SaveAllItem } from "./DataRepository"
 import { relationalStore } from "@kit.ArkData"
 
@@ -9,7 +10,7 @@ import { relationalStore } from "@kit.ArkData"
  */
 export class RdbRepository<T> implements DataRepository<T> {
   private storeName: string
-  private context: Context
+  private context: common.Context
   private tableName: string
   private rdbStore: relationalStore.RdbStore | undefined
   private createSql: string
@@ -20,7 +21,7 @@ export class RdbRepository<T> implements DataRepository<T> {
    * @param context    应用上下文
    * @param createSql  建表 SQL
    */
-  constructor(storeName: string, tableName: string, context: Context, createSql: string) {
+  constructor(storeName: string, tableName: string, context: common.Context, createSql: string) {
     this.storeName = storeName
     this.tableName = tableName
     this.context = context

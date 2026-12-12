@@ -1,13 +1,15 @@
+import { common } from '@kit.AbilityKit'
 import { ServiceLifeCycle } from "./ServiceLifeCycle";
 import { AppPropagation } from "./AppPropagation";
 import { Scene } from "./Scene";
 import { Phase, comparePhases } from "./PhaseConfig";
 import { NeoModule } from "./NeoModule";
-import { BusinessError } from "@kit.BasicServicesKit";
 
 interface LifecycleWaiter {
   target: ServiceLifeCycle
   resolve: () => void
+  /** 等太久时的提醒；等到了就取消 */
+  timer: number
 }
 
 /**
@@ -17,6 +19,19 @@ interface LifecycleWaiter {
 interface PhaseScene {
   phase: Phase
   nodes: Set<AppPropagation>
+}
+
+function lifecycleName(lifecycle: ServiceLifeCycle): string {
+  switch (lifecycle) {
+    case ServiceLifeCycle.NONE:
+      return 'NONE'
+    case ServiceLifeCycle.INITIALIZED:
+      return 'INITIALIZED'
+    case ServiceLifeCycle.WORKING:
+      return 'WORKING'
+    default:
+      return 'FAILED'
+  }
 }
 
 /**
@@ -30,8 +45,13 @@ interface PhaseScene {
  */
 class ServiceManager implements AppPropagation {
   tag: string = "BOOTSTRAP"
-  context: Context | undefined
+  context: common.Context | undefined
   depServices: AppPropagation[] = []
+  /**
+   * 等一个服务变状态超过这个毫秒数，就打一条 warning 指出卡在谁身上（<= 0 关闭）。
+   * load() 一直不返回时框架没法替它失败，但至少要让人看得见。
+   */
+  slowWarningMs: number = 10000
   private phaseScenes: Map<string, PhaseScene> = new Map()  // 按阶段名称分组的场景集合
   private serviceMap: Map<string, AppPropagation> = new Map
   private serviceLoginMark: Map<string, ServiceLifeCycle> = new Map
@@ -42,8 +62,10 @@ class ServiceManager implements AppPropagation {
   private loginTriggerPromises: Map<string, Promise<void>> = new Map
   private loginWorkingPromises: Map<string, Promise<void>> = new Map
   private logoutPromises: Map<string, Promise<void>> = new Map
+  private loginStack: string[] = []   // 正在同步展开依赖的服务：又走回自己 = 依赖成环
+  private logoutStack: string[] = []  // 同上，卸载时沿「谁依赖我」展开
 
-  public register = (cxt: Context) => {
+  public register = (cxt: common.Context): void => {
     this.context = cxt
     this.serviceMap.forEach(item => {
       item.register(this.context!)
@@ -115,25 +137,42 @@ class ServiceManager implements AppPropagation {
    * - 如果阶段配置 waitForComplete=false,则触发后立即进入下一阶段
    *
    * 注意: 节点间的依赖关系会自动处理,无论阶段配置如何
+   *
+   * 不会 reject,也不会一直挂起:
+   * - load() 返回 false 或抛错的服务会被标成 FAILED 并打 error 日志,依赖它的服务不会被启动
+   * - 「需要等待」的阶段里只要有服务没变成 WORKING,后面的阶段就不再触发
+   * - 失败的服务可以用 getFailedTags() 查到
    */
-  public loginCallback = async () => {
+  public loginCallback = async (): Promise<void> => {
     this.resetLoginFlowState()
 
     // 按优先级排序所有阶段
     const sortedPhases = Array.from(this.phaseScenes.values())
       .sort((a, b) => comparePhases(a.phase, b.phase))
 
+    let blockedBy: string = ""
     // 依次处理每个阶段
     for (const phaseScene of sortedPhases) {
       const nodes = Array.from(phaseScene.nodes)
+      const phaseName = phaseScene.phase.name
+
+      if (blockedBy !== "") {
+        console.error(`[ServiceManager] Phase [${phaseName}] is not started: phase [${blockedBy}] did not become ready`)
+        continue
+      }
 
       if (phaseScene.phase.waitForComplete) {
         // 串行模式: 等待该阶段所有节点完成
-        console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] loading sequentially (waiting for completion)`)
+        console.log(`[ServiceManager] Phase [${phaseName}] loading sequentially (waiting for completion)`)
         await this.ensureNodesCompleted(nodes)
+        const notReady = this.notReadyTags(nodes)
+        if (notReady.length > 0) {
+          console.error(`[ServiceManager] Phase [${phaseName}] did not become ready: ${notReady.join(', ')}`)
+          blockedBy = phaseName
+        }
       } else {
         // 并行模式: 触发后立即进入下一阶段,不等待完成
-        console.log(`[ServiceManager] Phase [${phaseScene.phase.name}] triggered in parallel (not waiting)`)
+        console.log(`[ServiceManager] Phase [${phaseName}] triggered in parallel (not waiting)`)
         this.ensureNodesTriggered(nodes)
       }
     }
@@ -168,16 +207,27 @@ class ServiceManager implements AppPropagation {
     return this.serviceMap.get(tag) as T
   }
 
+  /** 处于 FAILED 的服务 tag（load()/unload() 返回 false 或抛错） */
+  getFailedTags(): string[] {
+    const failed: string[] = []
+    this.serviceLoginMark.forEach((lifecycle: ServiceLifeCycle, tag: string) => {
+      if (lifecycle === ServiceLifeCycle.FAILED) {
+        failed.push(tag)
+      }
+    })
+    return failed
+  }
+
   /**
    * 重置 ServiceManager 所有状态
    * 主要用于测试场景,生产环境慎用
    */
   reset(): void {
+    this.clearLifecycleWaiters()
     this.phaseScenes.clear()
     this.serviceMap.clear()
     this.serviceLoginMark.clear()
     this.dependentMap.clear()
-    this.lifecycleWaiters.clear()
     this.resetLoginFlowState()
     this.resetLogoutFlowState()
   }
@@ -186,11 +236,13 @@ class ServiceManager implements AppPropagation {
     this.loginTriggerPromises.clear()
     this.loginWorkingPromises.clear()
     this.loginInvoked.clear()
+    this.loginStack = []
   }
 
   private resetLogoutFlowState() {
     this.logoutPromises.clear()
     this.logoutInvoked.clear()
+    this.logoutStack = []
   }
 
   private trackDependency(parent: AppPropagation, dependency: AppPropagation) {
@@ -205,10 +257,14 @@ class ServiceManager implements AppPropagation {
 
   /**
    * 确保多个节点完成(等待状态变为 WORKING)
-   * 用于串行阶段,需要等待所有节点完成
+   * 用于串行阶段,需要等待所有节点完成。不会 reject:没启动起来的节点在这里打日志
    */
   private async ensureNodesCompleted(nodes: AppPropagation[]): Promise<void> {
-    const tasks = nodes.map(node => this.ensureNodeWorking(node))
+    const tasks: Promise<void>[] = nodes.map(node =>
+      this.ensureNodeWorking(node).catch((error: Error) => {
+        console.error(`[ServiceManager] Service '${node.tag}' was not started: ${error.message}`)
+      })
+    )
     await Promise.all(tasks)
   }
 
@@ -219,53 +275,112 @@ class ServiceManager implements AppPropagation {
    */
   private ensureNodesTriggered(nodes: AppPropagation[]): void {
     nodes.forEach(node => {
-      this.ensureNodeTriggered(node).catch((error: BusinessError) => {
-        console.error(`[ServiceManager] Node trigger error: ${node.tag}`, error)
+      this.ensureNodeTriggered(node).catch((error: Error) => {
+        console.error(`[ServiceManager] Service '${node.tag}' was not started: ${error.message}`)
       })
     })
   }
 
   private ensureNodeTriggered(node: AppPropagation): Promise<void> {
-    if (this.loginTriggerPromises.has(node.tag)) {
-      return this.loginTriggerPromises.get(node.tag)!
+    const memo = this.loginTriggerPromises.get(node.tag)
+    if (memo !== undefined) {
+      return memo
     }
-    const promise = (async () => {
-      const deps = node.depServices ?? []
-      if (deps.length > 0) {
-        await Promise.all(deps.map(dep => this.ensureNodeWorking(dep)))
-      }
-      this.invokeLogin(node)
-    })()
+    // 展开依赖是在同步段里递归进行的，走回自己说明依赖成环；
+    // 不拦的话会无限递归直到栈溢出
+    const cycleAt = this.loginStack.indexOf(node.tag)
+    if (cycleAt >= 0) {
+      return Promise.reject(new Error(`Circular dependency detected: ${this.cyclePath(this.loginStack, cycleAt, node.tag)}`))
+    }
+    const promise = this.triggerNode(node)
     this.loginTriggerPromises.set(node.tag, promise)
     return promise
   }
 
-  private ensureNodeWorking(node: AppPropagation): Promise<void> {
-    if (this.loginWorkingPromises.has(node.tag)) {
-      return this.loginWorkingPromises.get(node.tag)!
+  /** 等依赖都 WORKING 之后再触发 loginCallback() */
+  private async triggerNode(node: AppPropagation): Promise<void> {
+    const deps = node.depServices ?? []
+    const missing = deps.find(dep => !this.serviceMap.has(dep.tag))
+    if (missing !== undefined) {
+      throw new Error(`Service '${node.tag}' depends on '${missing.tag}', which is not registered`)
     }
-    const promise = (async () => {
-      await this.ensureNodeTriggered(node)
-      await this.waitForLifecycle(node.tag, ServiceLifeCycle.WORKING)
-    })()
+    let depTasks: Promise<void>[] = []
+    this.loginStack.push(node.tag)
+    try {
+      depTasks = deps.map(dep => this.ensureNodeWorking(dep))
+    } finally {
+      this.loginStack.pop()
+    }
+    if (depTasks.length > 0) {
+      await Promise.all(depTasks)
+      // 依赖自己加载失败时 ensureNodeWorking 不会 reject，所以再看一眼标记
+      const failedDep = deps.find(dep => this.serviceLoginMark.get(dep.tag) !== ServiceLifeCycle.WORKING)
+      if (failedDep !== undefined) {
+        throw new Error(`Service '${failedDep.tag}' failed to load`)
+      }
+    }
+    this.invokeLogin(node)
+  }
+
+  private ensureNodeWorking(node: AppPropagation): Promise<void> {
+    const memo = this.loginWorkingPromises.get(node.tag)
+    if (memo !== undefined) {
+      return memo
+    }
+    const promise = this.workNode(node)
     this.loginWorkingPromises.set(node.tag, promise)
     return promise
   }
 
+  /**
+   * 让节点变成 WORKING。
+   * 节点自己的 load() 失败时不会 reject（结果看 serviceLoginMark）；
+   * 只有它依赖的服务更深处失败、或依赖成环时才 reject。
+   */
+  private async workNode(node: AppPropagation): Promise<void> {
+    await this.ensureNodeTriggered(node)
+    await this.waitForLifecycle(node.tag, ServiceLifeCycle.WORKING)
+  }
+
   private ensureLogout(node: AppPropagation): Promise<void> {
-    if (this.logoutPromises.has(node.tag)) {
-      return this.logoutPromises.get(node.tag)!
+    const memo = this.logoutPromises.get(node.tag)
+    if (memo !== undefined) {
+      return memo
     }
-    const promise = (async () => {
-      const dependents = this.getDependents(node.tag)
-      if (dependents.length > 0) {
-        await Promise.all(dependents.map(item => this.ensureLogout(item)))
-      }
-      this.invokeLogout(node)
-      await this.waitForLifecycle(node.tag, ServiceLifeCycle.INITIALIZED)
-    })()
+    const cycleAt = this.logoutStack.indexOf(node.tag)
+    if (cycleAt >= 0) {
+      // 卸载是尽量而为：成环的每个服务照样各卸载一次，只是不再沿环递归
+      console.error(`[ServiceManager] Circular dependency detected (unloading anyway): ${this.cyclePath(this.logoutStack, cycleAt, node.tag)}`)
+      return Promise.resolve()
+    }
+    const promise = this.logoutNode(node)
     this.logoutPromises.set(node.tag, promise)
     return promise
+  }
+
+  /**
+   * 依赖它的服务先卸载，再卸载自己。
+   * 不会 reject：谁卸载失败只打日志，不挡别的服务释放资源。
+   */
+  private async logoutNode(node: AppPropagation): Promise<void> {
+    const dependents = this.getDependents(node.tag)
+    let depTasks: Promise<void>[] = []
+    this.logoutStack.push(node.tag)
+    try {
+      depTasks = dependents.map(item => this.ensureLogout(item))
+    } finally {
+      this.logoutStack.pop()
+    }
+    if (depTasks.length > 0) {
+      await Promise.all(depTasks)
+    }
+    // 先登记等待、再触发卸载：加载失败过的服务标记是 FAILED，
+    // 晚登记的话会被当成「已经卸载完」直接放行
+    const settled = this.serviceLoginMark.get(node.tag) === ServiceLifeCycle.INITIALIZED
+      ? Promise.resolve()
+      : this.registerWaiter(node.tag, ServiceLifeCycle.INITIALIZED)
+    this.invokeLogout(node)
+    await settled
   }
 
   private getDependents(tag: string): AppPropagation[] {
@@ -292,6 +407,8 @@ class ServiceManager implements AppPropagation {
       node.loginCallback()
     } catch (error) {
       console.error(`[ServiceManager] loginCallback error: ${node.tag}`, error)
+      // 同步抛错的服务不会再变状态了，标成 FAILED 才能唤醒在等它的服务
+      this.refreshNode(node, ServiceLifeCycle.FAILED)
     }
   }
 
@@ -304,28 +421,61 @@ class ServiceManager implements AppPropagation {
       node.logoutCallback()
     } catch (error) {
       console.error(`[ServiceManager] logoutCallback error: ${node.tag}`, error)
+      this.refreshNode(node, ServiceLifeCycle.FAILED)
     }
   }
 
+  /**
+   * 等服务变成 target；服务变成 FAILED 也算等到（由调用方去看标记），失败的服务不会把启动卡死。
+   */
   private waitForLifecycle(tag: string, target: ServiceLifeCycle): Promise<void> {
-    if (this.serviceLoginMark.get(tag) === target) {
+    const current = this.serviceLoginMark.get(tag)
+    if (current === target || current === ServiceLifeCycle.FAILED) {
       return Promise.resolve()
     }
-    return new Promise(resolve => {
+    return this.registerWaiter(tag, target)
+  }
+
+  /** 无条件登记一个等待，不看当前标记 */
+  private registerWaiter(tag: string, target: ServiceLifeCycle): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const waiter: LifecycleWaiter = {
+        target: target,
+        resolve: resolve,
+        timer: this.armSlowWarning(tag, target)
+      }
       const waiters = this.lifecycleWaiters.get(tag) ?? []
-      waiters.push({ target, resolve })
+      waiters.push(waiter)
       this.lifecycleWaiters.set(tag, waiters)
     })
   }
 
-  private resolveLifecycleWaiters(tag: string, lifecycle: ServiceLifeCycle) {
+  private armSlowWarning(tag: string, target: ServiceLifeCycle): number {
+    if (this.slowWarningMs <= 0) {
+      return -1
+    }
+    const ms = this.slowWarningMs
+    return setTimeout(() => {
+      const now = lifecycleName(this.serviceLoginMark.get(tag) ?? ServiceLifeCycle.NONE)
+      console.warn(`[ServiceManager] '${tag}' is still ${now} after ${ms}ms, waiting for it to become ${lifecycleName(target)}. Its load()/unload() may never settle.`)
+    }, ms)
+  }
+
+  private dismiss(waiter: LifecycleWaiter): void {
+    if (waiter.timer >= 0) {
+      clearTimeout(waiter.timer)
+    }
+  }
+
+  private resolveLifecycleWaiters(tag: string, lifecycle: ServiceLifeCycle): void {
     const waiters = this.lifecycleWaiters.get(tag)
     if (!waiters || waiters.length === 0) {
       return
     }
     const remaining: LifecycleWaiter[] = []
     waiters.forEach(waiter => {
-      if (waiter.target === lifecycle) {
+      if (waiter.target === lifecycle || lifecycle === ServiceLifeCycle.FAILED) {
+        this.dismiss(waiter)
         waiter.resolve()
       } else {
         remaining.push(waiter)
@@ -336,6 +486,25 @@ class ServiceManager implements AppPropagation {
     } else {
       this.lifecycleWaiters.set(tag, remaining)
     }
+  }
+
+  private clearLifecycleWaiters(): void {
+    this.lifecycleWaiters.forEach(waiters => {
+      waiters.forEach(waiter => this.dismiss(waiter))
+    })
+    this.lifecycleWaiters.clear()
+  }
+
+  private notReadyTags(nodes: AppPropagation[]): string[] {
+    return nodes
+      .filter(node => this.serviceLoginMark.get(node.tag) !== ServiceLifeCycle.WORKING)
+      .map(node => node.tag)
+  }
+
+  private cyclePath(stack: string[], from: number, tag: string): string {
+    const path: string[] = stack.slice(from)
+    path.push(tag)
+    return path.join(' -> ')
   }
 }
 

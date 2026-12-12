@@ -1,3 +1,4 @@
+import { common } from "@kit.AbilityKit"
 import { PreferenceRepository } from "./PreferenceRepository"
 import { MemoryRepository } from "./MemoryRepository"
 
@@ -49,7 +50,7 @@ export interface DataRepository<T> {
  * Repository 工厂 — 根据类型快速创建 Repository
  */
 export class RepositoryFactory {
-  static createPreference<T>(name: string, context: Context): DataRepository<T> {
+  static createPreference<T>(name: string, context: common.Context): DataRepository<T> {
     return new PreferenceRepository<T>(name, context)
   }
 

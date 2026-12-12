@@ -1,4 +1,4 @@
-import { abilityAccessCtrl, bundleManager, Permissions } from "@kit.AbilityKit"
+import { abilityAccessCtrl, bundleManager, common, Permissions } from "@kit.AbilityKit"
 
 /**
  * PermissionService — 统一权限管理服务
@@ -18,9 +18,9 @@ export class PermissionService {
   private atManager: abilityAccessCtrl.AtManager
   private tokenID: number
   private grantedCache: Set<string> = new Set()
-  private context: Context
+  private context: common.Context
 
-  constructor(context: Context) {
+  constructor(context: common.Context) {
     this.context = context
     this.atManager = abilityAccessCtrl.createAtManager()
     const bundleInfo = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT)
